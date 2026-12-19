@@ -51,7 +51,7 @@ export class BillingController {
   @Post('portal')
   @ApiBearerAuth()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Abrir Customer Portal de Stripe para tarjeta/facturas/cancelar' })
+  @ApiOperation({ summary: 'Abrir Customer Portal externo del proveedor para tarjeta/facturas/cancelar (si aplica)' })
   portal(
     @Body() dto: CreatePortalDto,
     @CurrentUser() user: User,
@@ -62,13 +62,24 @@ export class BillingController {
   }
 
   @Public()
+  @Post('webhook/onvo')
+  @ApiOperation({ summary: 'Webhook firmado HMAC-SHA256 de ONVO Pay (requiere rawBody)' })
+  onvoWebhook(
+    @Req() req: RawBodyRequest<Request>,
+    @Headers('x-onvo-signature') signature: string | undefined,
+    @Headers('x-onvo-event-id') eventId: string | undefined,
+  ) {
+    return this.billingService.handleWebhook('onvo', req.rawBody, signature, clientIp(req), eventId);
+  }
+
+  @Public()
   @Post('webhook/stripe')
   @ApiOperation({ summary: 'Webhook firmado HMAC-SHA256 de Stripe (requiere rawBody)' })
   stripeWebhook(
     @Req() req: RawBodyRequest<Request>,
     @Headers('stripe-signature') signature: string | undefined,
   ) {
-    return this.billingService.handleStripeWebhook(req.rawBody, signature, clientIp(req));
+    return this.billingService.handleWebhook('stripe', req.rawBody, signature, clientIp(req));
   }
 
   @Get('audit')

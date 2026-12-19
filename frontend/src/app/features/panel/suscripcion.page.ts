@@ -18,12 +18,12 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
         </p>
       </div>
 
-      <!-- Resultado de retorno desde Stripe Checkout -->
+      <!-- Resultado de retorno desde Checkout -->
       @if (checkoutState() === 'success') {
         <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
           <p class="font-bold">¡Pago enviado a verificación segura!</p>
           <p class="mt-0.5 text-xs text-emerald-800">
-            Tu suscripción se activa automáticamente en cuanto el webhook firmado de Stripe confirma el cobro.
+            Tu suscripción se activa automáticamente en cuanto el webhook firmado de {{ providerLabel() }} confirma el cobro.
           </p>
         </div>
       } @else if (checkoutState() === 'cancel') {
@@ -61,7 +61,7 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
             </div>
           </div>
 
-          @if (sub.provider_customer_id) {
+          @if (sub.card_last4 || (billingStatus()?.supportsPortal && sub.provider === 'stripe' && sub.provider_customer_id)) {
             <div class="flex flex-col justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
               <div class="text-sm text-slate-700">
                 <p class="text-xs font-medium text-slate-500">Método de pago guardado (tokenizado)</p>
@@ -72,14 +72,16 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
                   }
                 </p>
               </div>
-              <button
-                type="button"
-                [disabled]="openingPortal()"
-                (click)="abrirPortal()"
-                class="h-10 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
-              >
-                {{ openingPortal() ? 'Abriendo portal...' : 'Administrar tarjeta / facturas' }}
-              </button>
+              @if (billingStatus()?.supportsPortal && sub.provider === 'stripe' && sub.provider_customer_id) {
+                <button
+                  type="button"
+                  [disabled]="openingPortal()"
+                  (click)="abrirPortal()"
+                  class="h-10 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  {{ openingPortal() ? 'Abriendo portal...' : 'Administrar tarjeta / facturas' }}
+                </button>
+              }
             </div>
           }
         </div>
@@ -90,15 +92,22 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
         <section class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-lg font-semibold text-slate-900">Planes disponibles</h2>
-            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-              🔒 3D Secure 2 · 0 datos de tarjeta en AgendaFlow
-            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              @if (billingStatus()?.mode === 'test') {
+                <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">
+                  Modo Sandbox
+                </span>
+              }
+              <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                🔒 3D Secure 2 · 0 datos de tarjeta en AgendaFlow
+              </span>
+            </div>
           </div>
 
           @if (billingStatus() && !billingStatus()!.configured) {
             <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              El cobro automático con tarjeta estará activo apenas se configuren las llaves de Stripe Sandbox en Render.
-              Mientras tanto, podés usar renovación por SINPE Móvil.
+              El cobro en línea estará activo apenas se configuren las llaves de {{ providerLabel() }} en Render.
+              Mientras tanto, podés usar renovación manual por SINPE Móvil.
             </div>
           }
 
@@ -128,13 +137,15 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
                 <button
                   type="button"
                   [disabled]="!billingStatus()?.configured || checkoutPlanId() !== null"
-                  (click)="pagarConStripe(plan)"
+                  (click)="iniciarPago(plan)"
                   class="h-10 w-full rounded-lg bg-slate-900 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
                 >
                   {{
                     checkoutPlanId() === plan.id
                       ? 'Redirigiendo a pago seguro...'
-                      : 'Pagar con tarjeta (Stripe)'
+                      : billingStatus()?.provider === 'stripe'
+                        ? 'Pagar con tarjeta (Stripe)'
+                        : 'Pagar con tarjeta / SINPE (ONVO Pay)'
                   }}
                 </button>
               </div>
@@ -143,11 +154,11 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
         </section>
       }
 
-      <!-- Alternativa SINPE -->
+      <!-- Alternativa SINPE manual -->
       <div class="rounded-2xl border border-sky-200 bg-sky-50 p-5 text-sky-950">
-        <h2 class="text-base font-bold">Alternativa: SINPE Móvil / transferencia</h2>
+        <h2 class="text-base font-bold">Alternativa: SINPE Móvil / transferencia manual</h2>
         <p class="mt-1 text-sm text-sky-900">
-          Si preferís pagar sin tarjeta, realizá el pago e indicá el enlace de tu negocio:
+          Si preferís pagar sin usar el checkout en línea, realizá la transferencia e indicá el enlace de tu negocio:
           <strong class="font-mono">{{ auth.negocio()?.slug }}</strong>.
         </p>
       </div>
@@ -205,6 +216,10 @@ export class SuscripcionPage implements OnInit {
   readonly formatPrecio = formatPrecio;
   readonly formatFechaCorta = formatFechaCorta;
 
+  readonly providerLabel = computed(() =>
+    this.billingStatus()?.provider === 'stripe' ? 'Stripe' : 'ONVO Pay',
+  );
+
   readonly diasRestantes = computed(() => {
     const fin = this.auth.suscripcion()?.fecha_fin;
     if (!fin) return 0;
@@ -238,7 +253,7 @@ export class SuscripcionPage implements OnInit {
     }
   }
 
-  async pagarConStripe(plan: Plan): Promise<void> {
+  async iniciarPago(plan: Plan): Promise<void> {
     const neg = this.auth.negocio();
     if (!neg) return;
     this.checkoutPlanId.set(plan.id);

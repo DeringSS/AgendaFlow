@@ -11,7 +11,7 @@ import { SupabaseService } from '../../config/supabase.service';
 import { throwIfSupabaseError } from '../../common/filters/supabase-exception.filter';
 import { redactSensitive } from '../../common/utils/redact.util';
 import type { Json } from '../../common/types/database.types';
-import type { BillingProvider } from './providers/billing-provider.interface';
+import type { BillingProvider, BillingProviderName } from './providers/billing-provider.interface';
 import { StripeBillingProvider } from './providers/stripe-billing.provider';
 import { OnvoBillingProvider } from './providers/onvo-billing.provider';
 
@@ -27,8 +27,8 @@ export class BillingService {
     private readonly stripeProvider: StripeBillingProvider,
     private readonly onvoProvider: OnvoBillingProvider,
   ) {
-    const selected = this.config.get<string>('BILLING_PROVIDER', 'stripe').toLowerCase();
-    this.activeProvider = selected === 'onvo' ? this.onvoProvider : this.stripeProvider;
+    const selected = this.config.get<string>('BILLING_PROVIDER', 'onvo').toLowerCase();
+    this.activeProvider = selected === 'stripe' ? this.stripeProvider : this.onvoProvider;
     const rawFrontend = this.config.get<string>('FRONTEND_URL', 'http://localhost:4200');
     this.frontendBaseUrl = rawFrontend.split(',')[0].trim().replace(/\/+$/, '');
   }
@@ -43,6 +43,7 @@ export class BillingService {
         onvo: this.onvoProvider.isConfigured(),
       },
       webhookReady: this.supabase.hasServiceClient(),
+      supportsPortal: this.activeProvider.name === 'stripe',
     };
   }
 
@@ -174,25 +175,33 @@ export class BillingService {
     return { portalUrl: portal.url };
   }
 
-  async handleStripeWebhook(rawBody: Buffer | undefined, signature: string | undefined, ip: string) {
+  async handleWebhook(
+    providerName: BillingProviderName,
+    rawBody: Buffer | undefined,
+    signature: string | undefined,
+    ip: string,
+    eventIdHeader?: string,
+  ) {
     if (!rawBody || !signature) {
       await this.safeAudit({
-        provider: 'stripe',
+        provider: providerName,
         action: 'webhook_missing_signature',
         ip,
       });
       throw new BadRequestException({
         code: 'WEBHOOK_FIRMA_INVALIDA',
-        message: 'Falta el cuerpo crudo o la firma stripe-signature.',
+        message: `Falta el cuerpo crudo o la firma del webhook (${providerName}).`,
       });
     }
 
+    const provider = providerName === 'onvo' ? this.onvoProvider : this.stripeProvider;
+
     let parsed;
     try {
-      parsed = await this.stripeProvider.verifyAndParseWebhook(rawBody, signature);
+      parsed = await provider.verifyAndParseWebhook(rawBody, signature, eventIdHeader);
     } catch (err) {
       await this.safeAudit({
-        provider: 'stripe',
+        provider: providerName,
         action: 'webhook_signature_rejected',
         ip,
       });
@@ -216,9 +225,9 @@ export class BillingService {
         p_moneda: parsed.moneda,
         p_periodo_desde: parsed.periodoDesde,
         p_periodo_hasta: parsed.periodoHasta,
-        p_customer_id: parsed.customerId ?? '',
-        p_subscription_id: parsed.subscriptionId ?? '',
-        p_payment_intent_id: parsed.paymentIntentId ?? '',
+        p_customer_id: (parsed.customerId || null) as unknown as string,
+        p_subscription_id: (parsed.subscriptionId || null) as unknown as string,
+        p_payment_intent_id: (parsed.paymentIntentId || null) as unknown as string,
         p_card_brand: parsed.cardBrand ?? undefined,
         p_card_last4: parsed.cardLast4 ?? undefined,
         p_ip: ip,
@@ -244,8 +253,8 @@ export class BillingService {
       p_provider: parsed.provider,
       p_event_id: parsed.eventId,
       p_event_type: parsed.eventType,
-      p_subscription_id: parsed.subscriptionId ?? '',
-      p_customer_id: parsed.customerId ?? '',
+      p_subscription_id: (parsed.subscriptionId || null) as unknown as string,
+      p_customer_id: (parsed.customerId || null) as unknown as string,
       p_nuevo_estado: parsed.nuevoEstado ?? undefined,
       p_cancel_at_period_end: parsed.cancelAtPeriodEnd ?? undefined,
       p_motivo: parsed.motivo ?? undefined,

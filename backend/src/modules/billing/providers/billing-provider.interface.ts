@@ -70,5 +70,9 @@ export interface BillingProvider {
   getMode(): 'test' | 'live' | 'unconfigured';
   createCheckoutSession(params: CreateCheckoutParams): Promise<{ url: string; sessionId: string }>;
   createCustomerPortalSession(params: CreatePortalParams): Promise<{ url: string }>;
-  verifyAndParseWebhook(rawBody: Buffer, signature: string): Promise<VerifiedWebhookResult>;
+  verifyAndParseWebhook(
+    rawBody: Buffer,
+    signature: string,
+    eventIdHeader?: string,
+  ): Promise<VerifiedWebhookResult>;
 }

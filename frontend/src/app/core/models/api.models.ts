@@ -287,6 +287,7 @@ export interface BillingStatus {
     onvo: boolean;
   };
   webhookReady: boolean;
+  supportsPortal?: boolean;
 }
 
 export interface BillingAuditEntry {

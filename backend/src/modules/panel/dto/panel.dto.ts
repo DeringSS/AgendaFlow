@@ -179,6 +179,52 @@ export class ProfesionalDto {
   activo?: boolean;
 }
 
+export class ActualizarProfesionalDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  nombre?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  bio?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  orden?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  activo?: boolean;
+}
+
+export class ActualizarClienteDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  nombre?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  email?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  notas?: string | null;
+}
+
 export class AsignarServiciosDto {
   @ApiProperty()
   @IsUUID()
@@ -288,6 +334,7 @@ export class ActualizarNegocioDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsInt()
+  @IsIn([5, 10, 15, 20, 30, 60])
   intervalo_slots_min?: number;
 
   @ApiPropertyOptional()

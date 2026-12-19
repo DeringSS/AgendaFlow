@@ -5,7 +5,9 @@ import { SupabaseService } from '../../config/supabase.service';
 import { throwIfSupabaseError } from '../../common/filters/supabase-exception.filter';
 import type { Json } from '../../common/types/database.types';
 import {
+  ActualizarClienteDto,
   ActualizarNegocioDto,
+  ActualizarProfesionalDto,
   ActualizarServicioDto,
   AsignarServiciosDto,
   BloqueoDto,
@@ -197,6 +199,41 @@ export class PanelController {
     return data;
   }
 
+  @Patch('profesionales/:id')
+  @ApiOperation({ summary: 'Actualizar un profesional' })
+  async actualizarProfesional(
+    @Param('id') id: string,
+    @Body() dto: ActualizarProfesionalDto,
+    @AccessToken() token: string,
+  ) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .from('profesionales')
+      .update({
+        ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
+        ...(dto.bio !== undefined ? { bio: dto.bio } : {}),
+        ...(dto.orden !== undefined ? { orden: dto.orden } : {}),
+        ...(dto.activo !== undefined ? { activo: dto.activo } : {}),
+      })
+      .eq('id', id)
+      .select('*, profesional_servicios(servicio_id)')
+      .single();
+    throwIfSupabaseError(error);
+    return data;
+  }
+
+  @Delete('profesionales/:id')
+  @ApiOperation({ summary: 'Eliminar un profesional' })
+  async eliminarProfesional(@Param('id') id: string, @AccessToken() token: string) {
+    const { error } = await this.supabase
+      .getUserClient(token)
+      .from('profesionales')
+      .delete()
+      .eq('id', id);
+    throwIfSupabaseError(error);
+    return { ok: true };
+  }
+
   @Put('profesionales/:id/servicios')
   @ApiOperation({ summary: 'Reemplazar servicios asignados a un profesional' })
   async asignarServicios(
@@ -305,6 +342,41 @@ export class PanelController {
       .select('*')
       .eq('negocio_id', negocioId)
       .order('nombre', { ascending: true });
+    throwIfSupabaseError(error);
+    return data ?? [];
+  }
+
+  @Patch('clientes/:id')
+  @ApiOperation({ summary: 'Actualizar datos y notas de un cliente' })
+  async actualizarCliente(
+    @Param('id') id: string,
+    @Body() dto: ActualizarClienteDto,
+    @AccessToken() token: string,
+  ) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .from('clientes')
+      .update({
+        ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
+        ...(dto.email !== undefined ? { email: dto.email } : {}),
+        ...(dto.notas !== undefined ? { notas: dto.notas } : {}),
+      })
+      .eq('id', id)
+      .select()
+      .single();
+    throwIfSupabaseError(error);
+    return data;
+  }
+
+  @Get('pagos')
+  @ApiOperation({ summary: 'Listar historial de pagos de la suscripción del negocio' })
+  async listarPagos(@Query('suscripcionId') suscripcionId: string, @AccessToken() token: string) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .from('pagos_suscripcion')
+      .select('id, monto, metodo, referencia, periodo_desde, periodo_hasta, created_at, planes(nombre, codigo)')
+      .eq('suscripcion_id', suscripcionId)
+      .order('created_at', { ascending: false });
     throwIfSupabaseError(error);
     return data ?? [];
   }

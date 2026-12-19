@@ -26,6 +26,27 @@ export function formatHoraLocal(iso: string, zonaHoraria = 'America/Costa_Rica')
   }).format(new Date(iso));
 }
 
+export function formatFechaCorta(iso: string, zonaHoraria = 'America/Costa_Rica'): string {
+  return new Intl.DateTimeFormat('es-CR', {
+    timeZone: zonaHoraria,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(new Date(iso));
+}
+
+export function formatFechaHoraLocal(iso: string, zonaHoraria = 'America/Costa_Rica'): string {
+  return new Intl.DateTimeFormat('es-CR', {
+    timeZone: zonaHoraria,
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(new Date(iso));
+}
+
 export function hoyEnZona(zonaHoraria = 'America/Costa_Rica'): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: zonaHoraria,
@@ -37,6 +58,26 @@ export function hoyEnZona(zonaHoraria = 'America/Costa_Rica'): string {
   const m = parts.find((p) => p.type === 'month')?.value;
   const d = parts.find((p) => p.type === 'day')?.value;
   return `${y}-${m}-${d}`;
+}
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 50);
+}
+
+export function normalizarWhatsappCR(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw.replace(/[\s\-()]/g, '').trim();
+  if (!cleaned) return null;
+  if (/^[0-9]{8}$/.test(cleaned)) {
+    return `+506${cleaned}`;
+  }
+  return cleaned;
 }
 
 export function getApiErrorMessage(err: unknown, fallback = 'Ocurrió un error inesperado.'): string {

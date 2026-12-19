@@ -76,11 +76,8 @@ export const routes: Routes = [
   {
     path: 'onboarding',
     canActivate: [authGuard],
-    loadComponent: loadPlaceholder,
-    data: {
-      title: 'Configurá tu negocio',
-      description: 'Wizard conectado a GET /api/onboarding/slug/:slug y POST /api/onboarding/negocio.',
-    },
+    loadComponent: () =>
+      import('./features/onboarding/onboarding.page').then((m) => m.OnboardingPage),
   },
   {
     path: 'panel',
@@ -109,51 +106,32 @@ export const routes: Routes = [
       },
       {
         path: 'servicios',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Servicios',
-          description: 'CRUD conectado a /api/panel/servicios.',
-        },
+        loadComponent: () =>
+          import('./features/panel/servicios.page').then((m) => m.ServiciosPage),
       },
       {
         path: 'profesionales',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Profesionales',
-          description: 'Gestión del equipo y servicios asignados (/api/panel/profesionales).',
-        },
+        loadComponent: () =>
+          import('./features/panel/profesionales.page').then((m) => m.ProfesionalesPage),
       },
       {
         path: 'horarios',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Horarios y bloqueos',
-          description: 'Editor semanal conectado a /api/panel/horarios y /api/panel/bloqueos.',
-        },
+        loadComponent: () =>
+          import('./features/panel/horarios.page').then((m) => m.HorariosPage),
       },
       {
         path: 'clientes',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Clientes',
-          description: 'Lista e historial conectado a GET /api/panel/clientes.',
-        },
+        loadComponent: () =>
+          import('./features/panel/clientes.page').then((m) => m.ClientesPage),
       },
       {
         path: 'negocio',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Perfil de mi negocio',
-          description: 'Marca, contacto, reglas de reserva y QR descargable.',
-        },
+        loadComponent: () => import('./features/panel/negocio.page').then((m) => m.NegocioPage),
       },
       {
         path: 'suscripcion',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Mi suscripción',
-          description: 'Plan actual, vencimiento e instrucciones SINPE Móvil.',
-        },
+        loadComponent: () =>
+          import('./features/panel/suscripcion.page').then((m) => m.SuscripcionPage),
       },
     ],
   },

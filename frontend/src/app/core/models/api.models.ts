@@ -131,3 +131,76 @@ export interface ApiErrorBody {
   code?: string;
   message?: string | string[];
 }
+
+export interface VerificarSlugResponse {
+  disponible: boolean;
+  motivo?: 'FORMATO_INVALIDO' | 'RESERVADO' | 'EN_USO' | string;
+}
+
+export interface Servicio {
+  id: string;
+  negocio_id: string;
+  nombre: string;
+  descripcion: string | null;
+  duracion_min: number;
+  buffer_min: number;
+  precio: number;
+  orden: number;
+  activo: boolean;
+}
+
+export interface Profesional {
+  id: string;
+  negocio_id: string;
+  nombre: string;
+  foto_url: string | null;
+  bio: string | null;
+  orden: number;
+  activo: boolean;
+  profesional_servicios?: Array<{ servicio_id: string }>;
+}
+
+export interface HorarioLaboral {
+  id: string;
+  negocio_id: string;
+  profesional_id: string;
+  dia_semana: number;
+  hora_inicio: string;
+  hora_fin: string;
+}
+
+export interface IntervaloHorarioInput {
+  dia_semana: number;
+  hora_inicio: string;
+  hora_fin: string;
+}
+
+export interface Bloqueo {
+  id: string;
+  negocio_id: string;
+  profesional_id: string | null;
+  inicio_ts: string;
+  fin_ts: string;
+  motivo: string | null;
+}
+
+export interface Cliente {
+  id: string;
+  negocio_id: string;
+  nombre: string;
+  whatsapp: string;
+  email: string | null;
+  notas: string | null;
+  created_at: string;
+}
+
+export interface PagoSuscripcion {
+  id: string;
+  monto: number;
+  metodo: string;
+  referencia: string | null;
+  periodo_desde: string;
+  periodo_hasta: string;
+  created_at: string;
+  planes: { nombre: string; codigo: string } | null;
+}

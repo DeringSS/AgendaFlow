@@ -1,8 +1,7 @@
 node_modules/
 dist/
 .env
-.env.local
-.env.*.local
+.env.*
 *.log
 .DS_Store
 
@@ -10,7 +9,6 @@ dist/
 backend/dist/
 backend/.env
 backend/.env.*
-!backend/.env.example
 backend/supabase/.branches
 backend/supabase/.temp
 backend/supabase/.env
@@ -20,4 +18,3 @@ frontend/dist/
 frontend/.angular/
 frontend/.env
 frontend/.env.*
-!frontend/.env.example

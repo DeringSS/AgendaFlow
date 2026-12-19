@@ -17,7 +17,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.use(helmet());
   app.enableCors({
-    origin: frontendUrl.split(',').map((origin) => origin.trim()),
+    origin: frontendUrl.split(',').map((origin) => origin.trim().replace(/\/+$/, '')),
     credentials: true,
   });
 
@@ -42,7 +42,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, document);
 
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
   Logger.log(`AgendaFlow API running on http://localhost:${port}/api`, 'Bootstrap');
   Logger.log(`Swagger docs available on http://localhost:${port}/api/docs`, 'Bootstrap');
 }

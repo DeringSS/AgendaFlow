@@ -1,0 +1,541 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "bloqueos": {
+                  Row: {
+                    "created_at": string,"fin_ts": string,"id": string,"inicio_ts": string,"motivo": string | null,"negocio_id": string,"profesional_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"fin_ts": string,"id"?: string,"inicio_ts": string,"motivo"?: string | null,"negocio_id": string,"profesional_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"fin_ts"?: string,"id"?: string,"inicio_ts"?: string,"motivo"?: string | null,"negocio_id"?: string,"profesional_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bloqueos_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bloqueos_negocio_id_profesional_id_fkey"
+      columns: ["negocio_id","profesional_id"]
+isOneToOne: false
+      referencedRelation: "profesionales"
+      referencedColumns: ["negocio_id","id"]
+    }
+                  ]
+                },"citas": {
+                  Row: {
+                    "buffer_congelado": number,"cancelada_en": string | null,"cliente_id": string,"created_at": string,"duracion_congelada": number,"estado": Database["public"]['Enums']["estado_cita"],"fin_ts": string,"id": string,"inicio_ts": string,"motivo_cancelacion": string | null,"negocio_id": string,"notas_cliente": string | null,"notas_internas": string | null,"ocupado_hasta": string,"origen": Database["public"]['Enums']["origen_cita"],"precio_congelado": number,"profesional_id": string,"servicio_id": string,"servicio_nombre_snapshot": string,"token_acceso": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "buffer_congelado"?: number,"cancelada_en"?: string | null,"cliente_id": string,"created_at"?: string,"duracion_congelada": number,"estado"?: Database["public"]['Enums']["estado_cita"],"fin_ts": string,"id"?: string,"inicio_ts": string,"motivo_cancelacion"?: string | null,"negocio_id": string,"notas_cliente"?: string | null,"notas_internas"?: string | null,"ocupado_hasta": string,"origen": Database["public"]['Enums']["origen_cita"],"precio_congelado": number,"profesional_id": string,"servicio_id": string,"servicio_nombre_snapshot": string,"token_acceso"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "buffer_congelado"?: number,"cancelada_en"?: string | null,"cliente_id"?: string,"created_at"?: string,"duracion_congelada"?: number,"estado"?: Database["public"]['Enums']["estado_cita"],"fin_ts"?: string,"id"?: string,"inicio_ts"?: string,"motivo_cancelacion"?: string | null,"negocio_id"?: string,"notas_cliente"?: string | null,"notas_internas"?: string | null,"ocupado_hasta"?: string,"origen"?: Database["public"]['Enums']["origen_cita"],"precio_congelado"?: number,"profesional_id"?: string,"servicio_id"?: string,"servicio_nombre_snapshot"?: string,"token_acceso"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "citas_negocio_id_cliente_id_fkey"
+      columns: ["negocio_id","cliente_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["negocio_id","id"]
+    },{
+      foreignKeyName: "citas_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "citas_negocio_id_profesional_id_fkey"
+      columns: ["negocio_id","profesional_id"]
+isOneToOne: false
+      referencedRelation: "profesionales"
+      referencedColumns: ["negocio_id","id"]
+    },{
+      foreignKeyName: "citas_negocio_id_servicio_id_fkey"
+      columns: ["negocio_id","servicio_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["negocio_id","id"]
+    }
+                  ]
+                },"clientes": {
+                  Row: {
+                    "created_at": string,"email": string | null,"id": string,"negocio_id": string,"nombre": string,"notas": string | null,"updated_at": string,"whatsapp": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email"?: string | null,"id"?: string,"negocio_id": string,"nombre": string,"notas"?: string | null,"updated_at"?: string,"whatsapp": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string | null,"id"?: string,"negocio_id"?: string,"nombre"?: string,"notas"?: string | null,"updated_at"?: string,"whatsapp"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clientes_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"historial_citas": {
+                  Row: {
+                    "cambiado_por": string | null,"cita_id": string,"created_at": string,"estado_anterior": Database["public"]['Enums']["estado_cita"] | null,"estado_nuevo": Database["public"]['Enums']["estado_cita"],"id": string,"negocio_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cambiado_por"?: string | null,"cita_id": string,"created_at"?: string,"estado_anterior"?: Database["public"]['Enums']["estado_cita"] | null,"estado_nuevo": Database["public"]['Enums']["estado_cita"],"id"?: string,"negocio_id": string
+                  }
+                  Update: {
+                    "cambiado_por"?: string | null,"cita_id"?: string,"created_at"?: string,"estado_anterior"?: Database["public"]['Enums']["estado_cita"] | null,"estado_nuevo"?: Database["public"]['Enums']["estado_cita"],"id"?: string,"negocio_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "historial_citas_cita_id_fkey"
+      columns: ["cita_id"]
+isOneToOne: false
+      referencedRelation: "citas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "historial_citas_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"horarios_laborales": {
+                  Row: {
+                    "dia_semana": number,"hora_fin": string,"hora_inicio": string,"id": string,"negocio_id": string,"profesional_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "dia_semana": number,"hora_fin": string,"hora_inicio": string,"id"?: string,"negocio_id": string,"profesional_id": string
+                  }
+                  Update: {
+                    "dia_semana"?: number,"hora_fin"?: string,"hora_inicio"?: string,"id"?: string,"negocio_id"?: string,"profesional_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "horarios_laborales_negocio_id_profesional_id_fkey"
+      columns: ["negocio_id","profesional_id"]
+isOneToOne: false
+      referencedRelation: "profesionales"
+      referencedColumns: ["negocio_id","id"]
+    }
+                  ]
+                },"miembros_negocio": {
+                  Row: {
+                    "activo": boolean,"created_at": string,"id": string,"negocio_id": string,"rol": Database["public"]['Enums']["rol_miembro"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"created_at"?: string,"id"?: string,"negocio_id": string,"rol"?: Database["public"]['Enums']["rol_miembro"],"user_id": string
+                  }
+                  Update: {
+                    "activo"?: boolean,"created_at"?: string,"id"?: string,"negocio_id"?: string,"rol"?: Database["public"]['Enums']["rol_miembro"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "miembros_negocio_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"negocios": {
+                  Row: {
+                    "activo": boolean,"anticipacion_min_horas": number,"cancelacion_limite_horas": number,"color_primario": string,"confirmacion_automatica": boolean,"created_at": string,"descripcion": string | null,"direccion": string | null,"google_maps_url": string | null,"id": string,"instagram": string | null,"intervalo_slots_min": number,"logo_url": string | null,"moneda": string,"nombre": string,"portada_url": string | null,"slug": string,"telefono": string | null,"updated_at": string,"ventana_reserva_dias": number,"whatsapp": string | null,"zona_horaria": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"anticipacion_min_horas"?: number,"cancelacion_limite_horas"?: number,"color_primario"?: string,"confirmacion_automatica"?: boolean,"created_at"?: string,"descripcion"?: string | null,"direccion"?: string | null,"google_maps_url"?: string | null,"id"?: string,"instagram"?: string | null,"intervalo_slots_min"?: number,"logo_url"?: string | null,"moneda"?: string,"nombre": string,"portada_url"?: string | null,"slug": string,"telefono"?: string | null,"updated_at"?: string,"ventana_reserva_dias"?: number,"whatsapp"?: string | null,"zona_horaria"?: string
+                  }
+                  Update: {
+                    "activo"?: boolean,"anticipacion_min_horas"?: number,"cancelacion_limite_horas"?: number,"color_primario"?: string,"confirmacion_automatica"?: boolean,"created_at"?: string,"descripcion"?: string | null,"direccion"?: string | null,"google_maps_url"?: string | null,"id"?: string,"instagram"?: string | null,"intervalo_slots_min"?: number,"logo_url"?: string | null,"moneda"?: string,"nombre"?: string,"portada_url"?: string | null,"slug"?: string,"telefono"?: string | null,"updated_at"?: string,"ventana_reserva_dias"?: number,"whatsapp"?: string | null,"zona_horaria"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pagos_suscripcion": {
+                  Row: {
+                    "created_at": string,"id": string,"metodo": string,"monto": number,"periodo_desde": string,"periodo_hasta": string,"plan_id": string,"referencia": string | null,"registrado_por": string | null,"suscripcion_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"metodo": string,"monto": number,"periodo_desde": string,"periodo_hasta": string,"plan_id": string,"referencia"?: string | null,"registrado_por"?: string | null,"suscripcion_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"metodo"?: string,"monto"?: number,"periodo_desde"?: string,"periodo_hasta"?: string,"plan_id"?: string,"referencia"?: string | null,"registrado_por"?: string | null,"suscripcion_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pagos_suscripcion_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "planes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pagos_suscripcion_suscripcion_id_fkey"
+      columns: ["suscripcion_id"]
+isOneToOne: false
+      referencedRelation: "suscripciones"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"perfiles": {
+                  Row: {
+                    "created_at": string,"id": string,"nombre_completo": string | null,"telefono": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id": string,"nombre_completo"?: string | null,"telefono"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"nombre_completo"?: string | null,"telefono"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"planes": {
+                  Row: {
+                    "activo": boolean,"codigo": string,"created_at": string,"duracion_dias": number,"id": string,"max_profesionales": number | null,"moneda": string,"nombre": string,"precio": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"codigo": string,"created_at"?: string,"duracion_dias": number,"id"?: string,"max_profesionales"?: number | null,"moneda"?: string,"nombre": string,"precio": number
+                  }
+                  Update: {
+                    "activo"?: boolean,"codigo"?: string,"created_at"?: string,"duracion_dias"?: number,"id"?: string,"max_profesionales"?: number | null,"moneda"?: string,"nombre"?: string,"precio"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profesional_servicios": {
+                  Row: {
+                    "negocio_id": string,"profesional_id": string,"servicio_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "negocio_id": string,"profesional_id": string,"servicio_id": string
+                  }
+                  Update: {
+                    "negocio_id"?: string,"profesional_id"?: string,"servicio_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profesional_servicios_negocio_id_profesional_id_fkey"
+      columns: ["negocio_id","profesional_id"]
+isOneToOne: false
+      referencedRelation: "profesionales"
+      referencedColumns: ["negocio_id","id"]
+    },{
+      foreignKeyName: "profesional_servicios_negocio_id_servicio_id_fkey"
+      columns: ["negocio_id","servicio_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["negocio_id","id"]
+    }
+                  ]
+                },"profesionales": {
+                  Row: {
+                    "activo": boolean,"bio": string | null,"created_at": string,"foto_url": string | null,"id": string,"negocio_id": string,"nombre": string,"orden": number,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"bio"?: string | null,"created_at"?: string,"foto_url"?: string | null,"id"?: string,"negocio_id": string,"nombre": string,"orden"?: number,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "activo"?: boolean,"bio"?: string | null,"created_at"?: string,"foto_url"?: string | null,"id"?: string,"negocio_id"?: string,"nombre"?: string,"orden"?: number,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profesionales_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"servicios": {
+                  Row: {
+                    "activo": boolean,"buffer_min": number,"created_at": string,"descripcion": string | null,"duracion_min": number,"id": string,"negocio_id": string,"nombre": string,"orden": number,"precio": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"buffer_min"?: number,"created_at"?: string,"descripcion"?: string | null,"duracion_min": number,"id"?: string,"negocio_id": string,"nombre": string,"orden"?: number,"precio": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "activo"?: boolean,"buffer_min"?: number,"created_at"?: string,"descripcion"?: string | null,"duracion_min"?: number,"id"?: string,"negocio_id"?: string,"nombre"?: string,"orden"?: number,"precio"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "servicios_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"super_admins": {
+                  Row: {
+                    "created_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"suscripciones": {
+                  Row: {
+                    "created_at": string,"estado": Database["public"]['Enums']["estado_suscripcion"],"fecha_fin": string,"fecha_inicio": string,"id": string,"negocio_id": string,"notas": string | null,"plan_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"estado"?: Database["public"]['Enums']["estado_suscripcion"],"fecha_fin": string,"fecha_inicio"?: string,"id"?: string,"negocio_id": string,"notas"?: string | null,"plan_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"estado"?: Database["public"]['Enums']["estado_suscripcion"],"fecha_fin"?: string,"fecha_inicio"?: string,"id"?: string,"negocio_id"?: string,"notas"?: string | null,"plan_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "suscripciones_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: true
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suscripciones_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "planes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "cambiar_estado_cita":
+{ Args: { "p_cita_id": string,"p_estado": Database["public"]['Enums']["estado_cita"],"p_motivo"?: string }; Returns: undefined
+                           },
+"cancelar_cita_por_token":
+{ Args: { "p_motivo"?: string,"p_token": string }; Returns: Json
+                           },
+"crear_cita_manual":
+{ Args: { "p_cliente_nombre": string,"p_cliente_whatsapp": string,"p_inicio": string,"p_negocio_id": string,"p_notas_internas"?: string,"p_profesional_id": string,"p_servicio_id": string }; Returns: string
+                           },
+"crear_cita_publica":
+{ Args: { "p_inicio": string,"p_nombre": string,"p_notas"?: string,"p_profesional_id"?: string,"p_servicio_id": string,"p_slug": string,"p_whatsapp": string }; Returns: Json
+                           },
+"guardar_horario_semanal":
+{ Args: { "p_intervalos": Json,"p_profesional_id": string }; Returns: undefined
+                           },
+"obtener_cita_por_token":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"obtener_dias_disponibles":
+{ Args: { "p_desde": string,"p_hasta": string,"p_profesional_id"?: string,"p_servicio_id": string,"p_slug": string }; Returns: {
+              "fecha": string
+            }[]
+                           },
+"obtener_horas_disponibles":
+{ Args: { "p_fecha": string,"p_profesional_id"?: string,"p_servicio_id": string,"p_slug": string }; Returns: {
+              "inicio": string
+            }[]
+                           },
+"obtener_portal":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"rango_horas_multirange":
+{ Args: Record<PropertyKey, never>; Returns: unknown
+                           },
+"registrar_negocio":
+{ Args: { "p_nombre": string,"p_nombre_profesional"?: string,"p_slug": string,"p_whatsapp"?: string }; Returns: string
+                           },
+"resumen_panel":
+{ Args: { "p_fecha": string,"p_negocio_id": string }; Returns: Json
+                           },
+"sa_cambiar_activo_negocio":
+{ Args: { "p_activo": boolean,"p_negocio_id": string }; Returns: undefined
+                           },
+"sa_cambiar_estado_suscripcion":
+{ Args: { "p_estado": Database["public"]['Enums']["estado_suscripcion"],"p_negocio_id": string,"p_notas"?: string }; Returns: undefined
+                           },
+"sa_listar_negocios":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "activo": boolean,"created_at": string,"estado": Database["public"]['Enums']["estado_suscripcion"],"fecha_fin": string,"negocio_id": string,"nombre": string,"owner_email": string,"plan_codigo": string,"slug": string,"total_citas": number
+            }[]
+                           },
+"sa_metricas":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"sa_registrar_pago_y_renovar":
+{ Args: { "p_metodo": string,"p_monto": number,"p_negocio_id": string,"p_plan_id": string,"p_referencia"?: string }; Returns: Json
+                           },
+"verificar_slug":
+{ Args: { "p_slug": string }; Returns: Json
+                           }
+          }
+          Enums: {
+            "estado_cita": "pendiente"|"confirmada"|"completada"|"cancelada_cliente"|"cancelada_negocio"|"no_asistio","estado_suscripcion": "trial"|"activa"|"vencida"|"suspendida"|"cancelada","origen_cita": "portal_publico"|"panel","rol_miembro": "owner"|"admin"|"profesional"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "estado_cita": ["pendiente", "confirmada", "completada", "cancelada_cliente", "cancelada_negocio", "no_asistio"],"estado_suscripcion": ["trial", "activa", "vencida", "suspendida", "cancelada"],"origen_cita": ["portal_publico", "panel"],"rol_miembro": ["owner", "admin", "profesional"]
+          }
+        }
+} as const

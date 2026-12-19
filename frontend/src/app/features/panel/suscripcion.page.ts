@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
@@ -11,20 +11,43 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
   standalone: true,
   template: `
     <div class="space-y-6">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">Mi suscripción</h1>
-        <p class="text-sm text-slate-600">
-          Pagos seguros tokenizados (PCI-DSS SAQ A · 3D Secure 2) e historial de facturación.
-        </p>
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Mi suscripción</h1>
+          <p class="text-sm text-slate-600">
+            Pagos seguros tokenizados (PCI-DSS SAQ A · 3D Secure 2) e historial de facturación.
+          </p>
+        </div>
+        <button
+          type="button"
+          [disabled]="refreshing()"
+          (click)="refrescarEstado()"
+          class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+        >
+          {{ refreshing() ? 'Actualizando...' : 'Actualizar estado' }}
+        </button>
       </div>
 
       <!-- Resultado de retorno desde Checkout -->
       @if (checkoutState() === 'success') {
         <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <p class="font-bold">¡Pago enviado a verificación segura!</p>
-          <p class="mt-0.5 text-xs text-emerald-800">
-            Tu suscripción se activa automáticamente en cuanto el webhook firmado de {{ providerLabel() }} confirma el cobro.
-          </p>
+          @if (paymentConfirmed()) {
+            <p class="font-bold">¡Pago confirmado y suscripción activada!</p>
+            <p class="mt-0.5 text-xs text-emerald-800">
+              El webhook firmado de {{ providerLabel() }} confirmó tu cobro y actualizó tu vigencia.
+            </p>
+          } @else if (pollingWebhook()) {
+            <p class="font-bold">¡Pago enviado a verificación segura!</p>
+            <p class="mt-0.5 text-xs text-emerald-800">
+              Confirmando automáticamente con {{ providerLabel() }}... esto suele tardar unos segundos.
+            </p>
+          } @else {
+            <p class="font-bold">¡Pago enviado a verificación segura!</p>
+            <p class="mt-0.5 text-xs text-emerald-800">
+              Tu suscripción se activa automáticamente en cuanto el webhook firmado de {{ providerLabel() }} confirma el cobro.
+              Podés pulsar «Actualizar estado» en unos segundos.
+            </p>
+          }
         </div>
       } @else if (checkoutState() === 'cancel') {
         <div class="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
@@ -104,9 +127,30 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
             </div>
           </div>
 
-          @if (billingStatus() && !billingStatus()!.configured) {
+          @if (billingStatusError()) {
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              <span>
+                No se pudo consultar el estado de pagos en el servidor (puede estar iniciando en Render).
+              </span>
+              <button
+                type="button"
+                (click)="loadData()"
+                class="rounded-md bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700"
+              >
+                Reintentar
+              </button>
+            </div>
+          } @else if (billingStatus() && !billingStatus()!.configured) {
             <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              El cobro en línea estará activo apenas se configuren las llaves de {{ providerLabel() }} en Render.
+              @if (billingStatus()!.provider === 'onvo' && !billingStatus()!.providers.onvo && !billingStatus()!.webhookReady) {
+                Faltan <strong>ONVO_SECRET_KEY</strong> y <strong>SUPABASE_SERVICE_ROLE_KEY</strong> en Render para habilitar el cobro con {{ providerLabel() }}.
+              } @else if (billingStatus()!.provider === 'onvo' && !billingStatus()!.providers.onvo) {
+                Falta configurar <strong>ONVO_SECRET_KEY</strong> en Render para habilitar el cobro con {{ providerLabel() }}.
+              } @else if (!billingStatus()!.webhookReady) {
+                Falta configurar <strong>SUPABASE_SERVICE_ROLE_KEY</strong> en Render para procesar los webhooks de {{ providerLabel() }}.
+              } @else {
+                El cobro en línea estará activo apenas se configuren las llaves de {{ providerLabel() }} en Render.
+              }
               Mientras tanto, podés usar renovación manual por SINPE Móvil.
             </div>
           }
@@ -177,8 +221,13 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
             @for (pago of pagos(); track pago.id) {
               <div class="flex flex-col justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
                 <div>
-                  <p class="text-sm font-semibold text-slate-900">
-                    {{ pago.planes?.nombre ?? 'Suscripción' }} · {{ pago.metodo.toUpperCase() }}
+                  <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+                    <span>{{ pago.planes?.nombre ?? 'Suscripción' }} · {{ pago.metodo.toUpperCase() }}</span>
+                    @if (pago.provider && pago.provider !== 'manual') {
+                      <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
+                        {{ pago.provider }}
+                      </span>
+                    }
                   </p>
                   <p class="text-xs text-slate-500">
                     Periodo: {{ formatFechaCorta(pago.periodo_desde) }} → {{ formatFechaCorta(pago.periodo_hasta) }}
@@ -188,7 +237,7 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
                   </p>
                 </div>
                 <p class="text-sm font-bold text-slate-900">
-                  {{ formatPrecio(pago.monto, auth.negocio()?.moneda) }}
+                  {{ formatPrecio(pago.monto, pago.moneda ?? auth.negocio()?.moneda) }}
                 </p>
               </div>
             }
@@ -198,16 +247,20 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
     </div>
   `,
 })
-export class SuscripcionPage implements OnInit {
+export class SuscripcionPage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(PanelApiService);
   private readonly toast = inject(ToastService);
   readonly auth = inject(AuthService);
 
   readonly loading = signal(true);
+  readonly refreshing = signal(false);
   readonly checkoutPlanId = signal<string | null>(null);
   readonly openingPortal = signal(false);
   readonly checkoutState = signal<'success' | 'cancel' | null>(null);
+  readonly billingStatusError = signal(false);
+  readonly pollingWebhook = signal(false);
+  readonly paymentConfirmed = signal(false);
 
   readonly billingStatus = signal<BillingStatus | null>(null);
   readonly planes = signal<Plan[]>([]);
@@ -215,6 +268,8 @@ export class SuscripcionPage implements OnInit {
 
   readonly formatPrecio = formatPrecio;
   readonly formatFechaCorta = formatFechaCorta;
+
+  private pollTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly providerLabel = computed(() =>
     this.billingStatus()?.provider === 'stripe' ? 'Stripe' : 'ONVO Pay',
@@ -229,28 +284,116 @@ export class SuscripcionPage implements OnInit {
 
   async ngOnInit(): Promise<void> {
     const state = this.route.snapshot.queryParamMap.get('checkout');
+    const prevFechaFin = this.auth.suscripcion()?.fecha_fin ?? null;
+
     if (state === 'success' || state === 'cancel') {
       this.checkoutState.set(state);
-      if (state === 'success') {
-        await this.auth.loadMe();
-      }
     }
 
+    if (state === 'success') {
+      await this.auth.loadMe();
+    }
+
+    await this.loadData();
+
+    if (state === 'success') {
+      const updatedFechaFin = this.auth.suscripcion()?.fecha_fin ?? null;
+      if (prevFechaFin && updatedFechaFin && updatedFechaFin !== prevFechaFin) {
+        this.paymentConfirmed.set(true);
+      } else {
+        this.startWebhookPolling(this.pagos().length, prevFechaFin);
+      }
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.clearPollTimer();
+  }
+
+  private clearPollTimer(): void {
+    if (this.pollTimer !== null) {
+      clearTimeout(this.pollTimer);
+      this.pollTimer = null;
+    }
+  }
+
+  async loadData(silent = false): Promise<void> {
+    if (!silent) this.loading.set(true);
     try {
       const subId = this.auth.suscripcion()?.id;
+      let statusFailed = false;
       const [planes, pagos, status] = await Promise.all([
         this.api.listarPlanes(),
         subId ? this.api.listarPagos(subId) : Promise.resolve([]),
-        this.api.obtenerEstadoBilling().catch(() => null),
+        this.api.obtenerEstadoBilling().catch(() => {
+          statusFailed = true;
+          return null;
+        }),
       ]);
       this.planes.set(planes);
       this.pagos.set(pagos);
       this.billingStatus.set(status);
+      this.billingStatusError.set(statusFailed);
     } catch (err) {
-      this.toast.error(getApiErrorMessage(err));
+      if (!silent) {
+        this.toast.error(getApiErrorMessage(err));
+      }
     } finally {
-      this.loading.set(false);
+      if (!silent) this.loading.set(false);
     }
+  }
+
+  async refrescarEstado(): Promise<void> {
+    this.refreshing.set(true);
+    try {
+      await this.auth.loadMe();
+      await this.loadData(true);
+    } finally {
+      this.refreshing.set(false);
+    }
+  }
+
+  private startWebhookPolling(baselinePagosCount: number, baselineFechaFin: string | null): void {
+    this.clearPollTimer();
+    this.pollingWebhook.set(true);
+    let attempts = 0;
+    const maxAttempts = 8;
+
+    const tick = async () => {
+      attempts += 1;
+      try {
+        await this.auth.loadMe();
+        const subId = this.auth.suscripcion()?.id;
+        if (subId) {
+          const pagos = await this.api.listarPagos(subId);
+          this.pagos.set(pagos);
+        }
+        const newFechaFin = this.auth.suscripcion()?.fecha_fin ?? null;
+        if (
+          this.pagos().length > baselinePagosCount ||
+          (baselineFechaFin !== null && newFechaFin !== baselineFechaFin)
+        ) {
+          this.paymentConfirmed.set(true);
+          this.pollingWebhook.set(false);
+          this.toast.success('¡Suscripción activada correctamente!');
+          return;
+        }
+      } catch {
+        // continuar intentando en caso de error transitorio
+      }
+
+      if (attempts >= maxAttempts) {
+        this.pollingWebhook.set(false);
+        return;
+      }
+      this.pollTimer = setTimeout(() => {
+        void tick();
+      }, 3000);
+    };
+
+    this.pollTimer = setTimeout(() => {
+      void tick();
+    }, 3000);
   }
 
   async iniciarPago(plan: Plan): Promise<void> {

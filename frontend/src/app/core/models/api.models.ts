@@ -207,7 +207,9 @@ export interface Cliente {
 export interface PagoSuscripcion {
   id: string;
   monto: number;
+  moneda?: string;
   metodo: string;
+  provider?: 'manual' | 'stripe' | 'onvo';
   referencia: string | null;
   periodo_desde: string;
   periodo_hasta: string;

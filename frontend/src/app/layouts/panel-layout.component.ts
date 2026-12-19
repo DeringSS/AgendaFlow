@@ -75,6 +75,12 @@ import { ToastService } from '../core/services/toast.service';
             {{ auth.negocio()?.nombre ?? 'AgendaFlow' }}
           </p>
           <div class="flex items-center gap-2">
+            <a
+              routerLink="/panel/suscripcion"
+              class="rounded-lg px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Plan
+            </a>
             <button
               type="button"
               (click)="copyLink()"

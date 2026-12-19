@@ -374,7 +374,7 @@ export class PanelController {
     const { data, error } = await this.supabase
       .getUserClient(token)
       .from('pagos_suscripcion')
-      .select('id, monto, metodo, referencia, periodo_desde, periodo_hasta, created_at, planes(nombre, codigo)')
+      .select('id, monto, moneda, metodo, provider, referencia, periodo_desde, periodo_hasta, created_at, planes(nombre, codigo)')
       .eq('suscripcion_id', suscripcionId)
       .order('created_at', { ascending: false });
     throwIfSupabaseError(error);

@@ -6,49 +6,65 @@ SaaS multi-tenant de citas por suscripción para barberías, salones de belleza,
 
 ## Stack Técnico
 
-- **Backend (Supabase):** PostgreSQL 17, Row Level Security (RLS), funciones RPC (`SECURITY DEFINER` / `INVOKER`), Auth, Storage, Realtime, `pg_cron` y `btree_gist` (anti-doble-reserva a nivel de BD).
-- **Frontend (`web/`):** React 19, Vite, TypeScript, Tailwind CSS v4, TanStack Query, React Router 7, React Hook Form + Zod, `date-fns` / `date-fns-tz`, `sonner` y `vite-plugin-pwa`.
-- **Pruebas de BD:** pgTAP (`supabase test db`).
-
-## Decisiones Clave de Arquitectura
-
-- **Multi-tenant estricto por `negocio_id`** con claves foráneas compuestas `(negocio_id, id)` para impedir mezclar datos entre negocios.
-- **Anti-doble-reserva atómica** mediante `EXCLUDE USING gist` en `citas` (dos reservas simultáneas para el mismo profesional y rango nunca pueden solaparse).
-- **Horarios como intervalos** (varias filas por día modelan almuerzos y descansos).
-- **Seguridad del flujo público:** el cliente anónimo no toca tablas; consume únicamente RPCs públicas que validan suscripción activa y nunca exponen datos de otros clientes.
-- **Suscripción vencida en solo lectura:** bloquea nuevas reservas y modificaciones sin borrar los datos del negocio.
+- **Frontend (`frontend/`):** Angular 19 (standalone components, Signals, Reactive Forms, lazy loading, functional guards e interceptor HTTP) + Tailwind CSS v4.
+- **Backend (`backend/`):** NestJS 11 + TypeScript + Swagger (`/api/docs`) + Helmet + Throttler + `class-validator` + `@supabase/supabase-js` (cliente por request preservando RLS).
+- **Base de datos y servicios (`backend/supabase/`):** PostgreSQL 17, Row Level Security (RLS), funciones RPC (`SECURITY DEFINER` / `INVOKER`), Auth, Storage, Realtime, `pg_cron` y `btree_gist` (anti-doble-reserva a nivel de BD).
+- **Pruebas de BD:** pgTAP (`49/49` tests pasando).
 
 ## Estructura del Repositorio
 
 ```text
 AgendaFlow/
-├── docs/              # Arquitectura y diagramas
-├── supabase/          # Migraciones, seed local y pruebas pgTAP
-│   ├── migrations/
-│   ├── seed.sql
-│   └── tests/
-└── web/               # Aplicación React + Vite + TypeScript (PWA)
+├── backend/
+│   ├── src/
+│   │   ├── config/          # SupabaseService (anon + user client por request)
+│   │   ├── common/          # Guards, decorators, exception filter, database.types.ts
+│   │   ├── modules/         # health, auth, planes, portal, citas-publicas, onboarding, panel, superadmin
+│   │   ├── app.module.ts
+│   │   └── main.ts          # Swagger (/api/docs), Helmet, CORS, ValidationPipe
+│   └── supabase/            # Migraciones, seed.sql y pruebas pgTAP
+├── frontend/
+│   └── src/
+│       └── app/
+│           ├── core/        # config, models, services, guards, interceptor
+│           ├── shared/      # utils y componentes reutilizables
+│           ├── layouts/     # Landing, Portal, Panel y SuperAdmin
+│           └── features/    # landing, auth, portal, panel, onboarding, superadmin
+└── docs/                    # Arquitectura y diagramas
 ```
 
 ## Cómo Correr en Local
 
-### 1. Base de datos y servicios Supabase
+### 1. Base de datos local (Supabase)
 
 Requiere Docker Desktop y Node.js 20+.
 
 ```bash
-npx supabase start
-npx supabase test db
+npx supabase --workdir backend start
+npx supabase --workdir backend test db
 ```
 
-### 2. Frontend (`web/`)
+### 2. Backend (`backend/` — NestJS + Swagger)
 
 ```bash
-cd web
-cp .env.example .env.local   # Completa con URL y ANON_KEY de `supabase status`
+cd backend
+cp .env.example .env         # Completa con URL y ANON_KEY de `supabase status`
 npm install
-npm run dev
+npm run start:dev
 ```
+
+- **API REST:** `http://localhost:3000/api`
+- **Swagger Docs:** `http://localhost:3000/api/docs`
+
+### 3. Frontend (`frontend/` — Angular)
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+- **App Web:** `http://localhost:4200`
 
 ## Credenciales Demo Locales
 

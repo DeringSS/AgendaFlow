@@ -9,14 +9,14 @@
 
 | # | Decisión | Por qué |
 |---|----------|---------|
-| D1 | **Supabase ES el backend** (Postgres + RLS + RPC + Auth + Storage + Realtime + pg_cron). Sin servidor Express en v1. | La lógica crítica (disponibilidad, anti-doble-reserva, aislamiento) vive en la BD, donde es atómica y segura. Ya demostraste Express en tu Portafolio; aquí demuestras **Postgres avanzado**, que es más diferenciador. |
+| D1 | **API NestJS + Supabase Postgres** (`backend/`). NestJS expone una API REST tipada con Swagger (`/api/docs`), Helmet, Throttler y DTOs; Postgres mantiene la lógica crítica (RLS, RPC, anti-doble-reserva). | Dupla de oro con Angular (módulos, servicios, guards, DI). Cada request crea un cliente Supabase con el JWT del usuario para **preservar RLS** sin exponer `service_role`. |
 | D2 | **Multi-tenant por `negocio_id`** en todas las tablas + **FKs compuestas** `(negocio_id, id)` | Imposible que una cita apunte a un barbero de otro negocio, aunque haya un bug en el frontend. |
 | D3 | **`profesionales`** en vez de `barberos` | El dominio queda genérico → el mismo código sirve para salones o veterinarias. En la UI se puede mostrar "Barbero". |
 | D4 | **Membresías (`miembros_negocio`)** en vez de solo `owner_id` | En v1 solo entra el dueño, pero en v2 los barberos pueden tener login sin rediseñar nada. |
 | D5 | **Anti-doble-reserva con `EXCLUDE USING gist`** | Garantía a nivel de BD: dos clientes simultáneos nunca obtienen el mismo hueco. Muy impresionante en entrevistas. |
 | D6 | **Horarios como intervalos** (varias filas por día) en vez de `descanso_inicio/fin` | `9:00–12:00` + `13:00–18:00` modela el almuerzo naturalmente y simplifica el algoritmo de huecos. |
 | D7 | **El cliente anónimo nunca toca tablas**: solo RPCs `SECURITY DEFINER` | Cero fuga de datos de otros clientes. |
-| D8 | **TypeScript** en el frontend con tipos generados (`supabase gen types`) | Tipado de punta a punta BD → UI. Gran señal para reclutadores. |
+| D8 | **Angular 19 + TypeScript estricto** en `frontend/` con standalone components, Signals, Tailwind CSS v4 y functional guards/interceptors. | Comparte lenguaje y patrones con NestJS en `backend/` y diversifica el portafolio frente a los proyectos en React. |
 | D9 | Todas las fechas en **`timestamptz`** + `zona_horaria` por negocio (`America/Costa_Rica`) | Evita el clásico bug de horas corridas. |
 
 ---
@@ -508,11 +508,11 @@ sequenceDiagram
 
 ```text
 agendaflow/
-├── web/                 # frontend
-├── supabase/            # backend
+├── backend/             # NestJS API (Swagger /api/docs) + supabase/
+│   ├── src/
+│   └── supabase/        # migraciones, seed, tests pgTAP
+├── frontend/            # Angular 19 + Signals + Tailwind CSS v4
 ├── docs/                # este documento, diagramas, capturas para el caso de estudio
-├── .github/workflows/
-│   └── ci.yml           # lint + typecheck + build + supabase test db
 └── README.md            # problema → solución → decisiones → demo → stack
 ```
 

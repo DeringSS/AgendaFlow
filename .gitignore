@@ -6,7 +6,18 @@ dist/
 *.log
 .DS_Store
 
-# Supabase
-supabase/.branches
-supabase/.temp
-supabase/.env
+# Backend (NestJS + Supabase)
+backend/dist/
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/supabase/.branches
+backend/supabase/.temp
+backend/supabase/.env
+
+# Frontend (Angular)
+frontend/dist/
+frontend/.angular/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example

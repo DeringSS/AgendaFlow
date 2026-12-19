@@ -1,0 +1,195 @@
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
+import type { Response } from 'express';
+
+const DOMAIN_ERRORS: Record<string, { status: number; message: string }> = {
+  HORARIO_NO_DISPONIBLE: {
+    status: HttpStatus.CONFLICT,
+    message: 'Ese horario ya no está disponible. Elegí otra hora libre.',
+  },
+  NEGOCIO_NO_DISPONIBLE: {
+    status: HttpStatus.FORBIDDEN,
+    message: 'Las reservas para este negocio no están disponibles en este momento.',
+  },
+  SERVICIO_NO_DISPONIBLE: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'El servicio seleccionado ya no está disponible.',
+  },
+  PROFESIONAL_NO_DISPONIBLE: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'El profesional seleccionado no está disponible.',
+  },
+  LIMITE_CITAS_ALCANZADO: {
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    message: 'Ya alcanzaste el máximo de 3 citas futuras activas en este negocio.',
+  },
+  DATOS_INVALIDOS: {
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Revisá los datos ingresados e intentá de nuevo.',
+  },
+  CITA_NO_ENCONTRADA: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'No encontramos la cita solicitada.',
+  },
+  CITA_NO_CANCELABLE: {
+    status: HttpStatus.CONFLICT,
+    message: 'Esta cita ya no puede cancelarse.',
+  },
+  FUERA_DE_PLAZO_CANCELACION: {
+    status: HttpStatus.BAD_REQUEST,
+    message: 'El plazo límite para cancelar esta cita ya pasó.',
+  },
+  SLUG_NO_DISPONIBLE: {
+    status: HttpStatus.CONFLICT,
+    message: 'Ese enlace ya está en uso. Probá con otro.',
+  },
+  YA_TIENE_NEGOCIO: {
+    status: HttpStatus.CONFLICT,
+    message: 'Tu cuenta ya tiene un negocio registrado.',
+  },
+  INTERVALOS_SOLAPADOS: {
+    status: HttpStatus.CONFLICT,
+    message: 'Hay horarios que se traslapan en el mismo día.',
+  },
+  INTERVALO_INVALIDO: {
+    status: HttpStatus.BAD_REQUEST,
+    message: 'La hora de fin debe ser posterior a la hora de inicio.',
+  },
+  HORARIO_BLOQUEADO: {
+    status: HttpStatus.CONFLICT,
+    message: 'Ese espacio coincide con un bloqueo de horario.',
+  },
+  TRANSICION_INVALIDA: {
+    status: HttpStatus.CONFLICT,
+    message: 'No se puede cambiar la cita a ese estado.',
+  },
+  NO_AUTORIZADO: {
+    status: HttpStatus.FORBIDDEN,
+    message: 'No tenés permiso para realizar esta acción.',
+  },
+  NO_AUTENTICADO: {
+    status: HttpStatus.UNAUTHORIZED,
+    message: 'Iniciá sesión para continuar.',
+  },
+  ZONA_HORARIA_INVALIDA: {
+    status: HttpStatus.BAD_REQUEST,
+    message: 'La zona horaria indicada no es válida.',
+  },
+  SUSCRIPCION_NO_ENCONTRADA: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'No se encontró la suscripción del negocio.',
+  },
+  PLAN_NO_ENCONTRADO: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'El plan seleccionado no existe.',
+  },
+  NEGOCIO_NO_ENCONTRADO: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'No se encontró el negocio.',
+  },
+  'Invalid login credentials': {
+    status: HttpStatus.UNAUTHORIZED,
+    message: 'Correo o contraseña incorrectos.',
+  },
+  'User already registered': {
+    status: HttpStatus.CONFLICT,
+    message: 'Ya existe una cuenta con ese correo.',
+  },
+};
+
+export class SupabaseDomainException extends Error {
+  constructor(
+    public readonly rawError: { message?: string; code?: string } | string,
+  ) {
+    super(typeof rawError === 'string' ? rawError : rawError?.message ?? 'DATABASE_ERROR');
+  }
+}
+
+export function throwIfSupabaseError(error: { message?: string; code?: string } | null): void {
+  if (error) {
+    throw new SupabaseDomainException(error);
+  }
+}
+
+@Catch()
+export class SupabaseExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(SupabaseExceptionFilter.name);
+
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const res = host.switchToHttp().getResponse<Response>();
+
+    if (exception instanceof HttpException) {
+      const status = exception.getStatus();
+      const body = exception.getResponse();
+      if (typeof body === 'object' && body !== null) {
+        res.status(status).json({ statusCode: status, ...body });
+      } else {
+        res.status(status).json({ statusCode: status, message: body });
+      }
+      return;
+    }
+
+    const rawMessage =
+      exception instanceof SupabaseDomainException
+        ? exception.message
+        : exception instanceof Error
+          ? exception.message
+          : '';
+
+    const rawCode =
+      exception instanceof SupabaseDomainException && typeof exception.rawError === 'object'
+        ? exception.rawError?.code
+        : undefined;
+
+    for (const [key, mapped] of Object.entries(DOMAIN_ERRORS)) {
+      if (rawMessage.includes(key)) {
+        res.status(mapped.status).json({
+          statusCode: mapped.status,
+          code: key,
+          message: mapped.message,
+        });
+        return;
+      }
+    }
+
+    if (rawCode === '42501') {
+      res.status(HttpStatus.FORBIDDEN).json({
+        statusCode: HttpStatus.FORBIDDEN,
+        code: 'NO_AUTORIZADO',
+        message: 'No tenés permiso para realizar esta acción.',
+      });
+      return;
+    }
+
+    if (rawCode === '23505') {
+      res.status(HttpStatus.CONFLICT).json({
+        statusCode: HttpStatus.CONFLICT,
+        code: 'CONFLICTO_DUPLICADO',
+        message: 'Ya existe un registro con esos datos.',
+      });
+      return;
+    }
+
+    if (rawCode === '23P01') {
+      res.status(HttpStatus.CONFLICT).json({
+        statusCode: HttpStatus.CONFLICT,
+        code: 'HORARIO_NO_DISPONIBLE',
+        message: 'Ese horario ya está ocupado o se traslapa con otro.',
+      });
+      return;
+    }
+
+    this.logger.error(rawMessage || 'Unhandled error', exception instanceof Error ? exception.stack : undefined);
+    res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+      statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      code: 'INTERNAL_ERROR',
+      message: 'Ocurrió un error interno en el servidor.',
+    });
+  }
+}

@@ -1,0 +1,133 @@
+export interface Plan {
+  id: string;
+  codigo: string;
+  nombre: string;
+  precio: number;
+  moneda: string;
+  duracion_dias: number;
+  max_profesionales: number | null;
+}
+
+export interface AuthUser {
+  id: string;
+  email?: string;
+  userMetadata?: Record<string, unknown>;
+}
+
+export interface LoginResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: AuthUser;
+}
+
+export interface RegisterResponse {
+  accessToken: string | null;
+  refreshToken: string | null;
+  requiresEmailConfirmation: boolean;
+  user: AuthUser | null;
+}
+
+export interface Negocio {
+  id: string;
+  slug: string;
+  nombre: string;
+  descripcion: string | null;
+  logo_url: string | null;
+  portada_url: string | null;
+  whatsapp: string | null;
+  telefono: string | null;
+  direccion: string | null;
+  google_maps_url: string | null;
+  instagram: string | null;
+  color_primario: string;
+  moneda: string;
+  zona_horaria: string;
+  intervalo_slots_min: number;
+  anticipacion_min_horas: number;
+  ventana_reserva_dias: number;
+  cancelacion_limite_horas: number;
+  confirmacion_automatica: boolean;
+  activo: boolean;
+}
+
+export interface Suscripcion {
+  id: string;
+  negocio_id: string;
+  plan_id: string | null;
+  estado: 'trial' | 'activa' | 'vencida' | 'suspendida' | 'cancelada';
+  fecha_inicio: string;
+  fecha_fin: string;
+}
+
+export interface AuthMeResponse {
+  user: AuthUser;
+  isSuperAdmin: boolean;
+  miembro: { id: string; negocio_id: string; rol: 'owner' | 'admin' | 'profesional' } | null;
+  negocio: Negocio | null;
+  suscripcion: Suscripcion | null;
+  negocioOperativo: boolean;
+}
+
+export interface PortalPayload {
+  disponible: boolean;
+  negocio: Pick<
+    Negocio,
+    | 'id'
+    | 'slug'
+    | 'nombre'
+    | 'descripcion'
+    | 'logo_url'
+    | 'portada_url'
+    | 'whatsapp'
+    | 'direccion'
+    | 'google_maps_url'
+    | 'instagram'
+    | 'color_primario'
+    | 'moneda'
+    | 'zona_horaria'
+    | 'ventana_reserva_dias'
+  >;
+  servicios: Array<{
+    id: string;
+    nombre: string;
+    descripcion: string | null;
+    duracion_min: number;
+    precio: number;
+  }>;
+  profesionales: Array<{
+    id: string;
+    nombre: string;
+    foto_url: string | null;
+    bio: string | null;
+    servicio_ids: string[];
+  }>;
+}
+
+export interface ResumenPanel {
+  total: number;
+  pendientes: number;
+  confirmadas: number;
+  completadas: number;
+  canceladas: number;
+  no_asistio: number;
+  ingreso_estimado: number;
+  ingreso_real: number;
+}
+
+export interface CitaPanel {
+  id: string;
+  inicio_ts: string;
+  fin_ts: string;
+  estado: string;
+  servicio_nombre_snapshot: string;
+  duracion_congelada: number;
+  precio_congelado: number;
+  clientes: { id: string; nombre: string; whatsapp: string } | null;
+  profesionales: { id: string; nombre: string } | null;
+}
+
+export interface ApiErrorBody {
+  statusCode?: number;
+  code?: string;
+  message?: string | string[];
+}

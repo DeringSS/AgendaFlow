@@ -15,7 +15,12 @@ import type { Request } from 'express';
 import { AccessToken, CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { BillingService } from './billing.service';
-import { CreateCheckoutDto, CreatePortalDto } from './dto/billing.dto';
+import {
+  CreateBankTransferDto,
+  CreateCheckoutDto,
+  CreatePortalDto,
+  CreateSinpePaymentDto,
+} from './dto/billing.dto';
 
 function clientIp(req: Request): string {
   const fwd = req.headers['x-forwarded-for'];
@@ -46,6 +51,51 @@ export class BillingController {
     @Req() req: Request,
   ) {
     return this.billingService.createCheckout(dto.negocioId, dto.planId, user, token, clientIp(req));
+  }
+
+  @Post('onvo/intent')
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Crear PaymentIntent de tarjeta para el SDK embebido PCI de ONVO Pay' })
+  createOnvoCardIntent(
+    @Body() dto: CreateCheckoutDto,
+    @CurrentUser() user: User,
+    @AccessToken() token: string,
+    @Req() req: Request,
+  ) {
+    return this.billingService.createOnvoCardIntent(
+      dto.negocioId,
+      dto.planId,
+      user,
+      token,
+      clientIp(req),
+    );
+  }
+
+  @Post('onvo/sinpe')
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Iniciar pago por SINPE Móvil automático via ONVO Pay' })
+  createOnvoSinpe(
+    @Body() dto: CreateSinpePaymentDto,
+    @CurrentUser() user: User,
+    @AccessToken() token: string,
+    @Req() req: Request,
+  ) {
+    return this.billingService.createOnvoSinpePayment(dto, user, token, clientIp(req));
+  }
+
+  @Post('onvo/transferencia')
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Iniciar pago por transferencia bancaria (SINPE PIN) via ONVO Pay' })
+  createOnvoTransferencia(
+    @Body() dto: CreateBankTransferDto,
+    @CurrentUser() user: User,
+    @AccessToken() token: string,
+    @Req() req: Request,
+  ) {
+    return this.billingService.createOnvoBankTransferPayment(dto, user, token, clientIp(req));
   }
 
   @Post('portal')

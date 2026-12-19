@@ -290,6 +290,33 @@ export interface BillingStatus {
   };
   webhookReady: boolean;
   supportsPortal?: boolean;
+  onvoPublishableKeyReady?: boolean;
+}
+
+export interface OnvoCardIntentResponse {
+  paymentIntentId: string;
+  publicKey: string;
+  amount: number;
+  currency: string;
+  mode: 'test' | 'live' | 'unconfigured';
+}
+
+export interface OnvoSinpeInstructionResponse {
+  paymentIntentId: string;
+  status: string;
+  amount: number;
+  currency: string;
+  destinationPhone: string;
+  mode: 'test' | 'live' | 'unconfigured';
+}
+
+export interface OnvoTransferInstructionResponse {
+  paymentIntentId: string;
+  status: string;
+  amount: number;
+  currency: string;
+  iban: string | null;
+  mode: 'test' | 'live' | 'unconfigured';
 }
 
 export interface BillingAuditEntry {

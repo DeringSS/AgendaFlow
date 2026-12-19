@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { User } from '@supabase/supabase-js';
@@ -11,9 +12,14 @@ import { SupabaseService } from '../../config/supabase.service';
 import { throwIfSupabaseError } from '../../common/filters/supabase-exception.filter';
 import { redactSensitive } from '../../common/utils/redact.util';
 import type { Json } from '../../common/types/database.types';
-import type { BillingProvider, BillingProviderName } from './providers/billing-provider.interface';
+import type {
+  BillingProvider,
+  BillingProviderName,
+  CreateCheckoutParams,
+} from './providers/billing-provider.interface';
 import { StripeBillingProvider } from './providers/stripe-billing.provider';
 import { OnvoBillingProvider } from './providers/onvo-billing.provider';
+import type { CreateBankTransferDto, CreateSinpePaymentDto } from './dto/billing.dto';
 
 @Injectable()
 export class BillingService {
@@ -44,16 +50,16 @@ export class BillingService {
       },
       webhookReady: this.supabase.hasServiceClient(),
       supportsPortal: this.activeProvider.name === 'stripe',
+      onvoPublishableKeyReady: this.onvoProvider.hasPublishableKey(),
     };
   }
 
-  async createCheckout(
+  private async loadAuthorizedCheckoutParams(
     negocioId: string,
     planId: string,
     user: User,
     accessToken: string,
-    ip: string,
-  ) {
+  ): Promise<CreateCheckoutParams> {
     const userClient = this.supabase.getUserClient(accessToken);
 
     // Verificar pertenencia y rol admin usando RLS del usuario
@@ -99,7 +105,7 @@ export class BillingService {
         ? susRes.data.provider_customer_id
         : null;
 
-    const result = await this.activeProvider.createCheckoutSession({
+    return {
       negocioId: negRes.data.id,
       negocioNombre: negRes.data.nombre,
       negocioSlug: negRes.data.slug,
@@ -114,16 +120,27 @@ export class BillingService {
       existingCustomerId,
       successUrl: `${this.frontendBaseUrl}/panel/suscripcion?checkout=success`,
       cancelUrl: `${this.frontendBaseUrl}/panel/suscripcion?checkout=cancel`,
-    });
+    };
+  }
+
+  async createCheckout(
+    negocioId: string,
+    planId: string,
+    user: User,
+    accessToken: string,
+    ip: string,
+  ) {
+    const params = await this.loadAuthorizedCheckoutParams(negocioId, planId, user, accessToken);
+    const result = await this.activeProvider.createCheckoutSession(params);
 
     await this.safeAudit({
-      negocioId: negRes.data.id,
+      negocioId: params.negocioId,
       actorId: user.id,
       provider: this.activeProvider.name,
       action: 'checkout_initiated',
       eventId: result.sessionId,
       ip,
-      metadata: { plan: planRes.data.codigo, monto: planRes.data.precio },
+      metadata: { plan: params.planCodigo, monto: params.planPrecio },
     });
 
     this.logger.log(
@@ -131,14 +148,116 @@ export class BillingService {
         redactSensitive({
           event: 'checkout_initiated',
           provider: this.activeProvider.name,
-          negocioId: negRes.data.id,
-          plan: planRes.data.codigo,
+          negocioId: params.negocioId,
+          plan: params.planCodigo,
           sessionId: result.sessionId,
         }),
       ),
     );
 
     return { checkoutUrl: result.url, provider: this.activeProvider.name };
+  }
+
+  async createOnvoCardIntent(
+    negocioId: string,
+    planId: string,
+    user: User,
+    accessToken: string,
+    ip: string,
+  ) {
+    const publicKey = this.onvoProvider.getPublishableKey();
+    if (!publicKey) {
+      throw new ServiceUnavailableException({
+        code: 'ONVO_PUBLIC_KEY_FALTANTE',
+        message: 'Falta ONVO_PUBLISHABLE_KEY en Render para mostrar el formulario embebido de tarjeta.',
+      });
+    }
+
+    const params = await this.loadAuthorizedCheckoutParams(negocioId, planId, user, accessToken);
+    const intent = await this.onvoProvider.createPaymentIntent(params, 'tarjeta');
+
+    await this.safeAudit({
+      negocioId: params.negocioId,
+      actorId: user.id,
+      provider: 'onvo',
+      action: 'card_intent_created',
+      eventId: intent.paymentIntentId,
+      ip,
+      metadata: { plan: params.planCodigo, monto: params.planPrecio },
+    });
+
+    return {
+      paymentIntentId: intent.paymentIntentId,
+      publicKey,
+      amount: intent.amount,
+      currency: intent.currency,
+      mode: this.onvoProvider.getMode(),
+    };
+  }
+
+  async createOnvoSinpePayment(
+    dto: CreateSinpePaymentDto,
+    user: User,
+    accessToken: string,
+    ip: string,
+  ) {
+    const params = await this.loadAuthorizedCheckoutParams(
+      dto.negocioId,
+      dto.planId,
+      user,
+      accessToken,
+    );
+    const result = await this.onvoProvider.initiateSinpePayment(params, {
+      phoneNumber: dto.phoneNumber,
+      identificationType: dto.identificationType,
+      identification: dto.identification,
+      holderName: dto.holderName,
+      email: dto.email,
+    });
+
+    await this.safeAudit({
+      negocioId: params.negocioId,
+      actorId: user.id,
+      provider: 'onvo',
+      action: 'sinpe_payment_initiated',
+      eventId: result.paymentIntentId,
+      ip,
+      metadata: { plan: params.planCodigo, monto: params.planPrecio },
+    });
+
+    return result;
+  }
+
+  async createOnvoBankTransferPayment(
+    dto: CreateBankTransferDto,
+    user: User,
+    accessToken: string,
+    ip: string,
+  ) {
+    const params = await this.loadAuthorizedCheckoutParams(
+      dto.negocioId,
+      dto.planId,
+      user,
+      accessToken,
+    );
+    const result = await this.onvoProvider.initiateBankDepositPayment(params, {
+      identificationType: dto.identificationType,
+      identification: dto.identification,
+      holderName: dto.holderName,
+      email: dto.email,
+    });
+
+    await this.safeAudit({
+      negocioId: params.negocioId,
+      actorId: user.id,
+      provider: 'onvo',
+      action: 'bank_transfer_initiated',
+      eventId: result.paymentIntentId,
+      ip,
+      metadata: { plan: params.planCodigo, monto: params.planPrecio },
+    });
+
+    return result;
   }
 
   async createPortal(negocioId: string, user: User, accessToken: string, ip: string) {

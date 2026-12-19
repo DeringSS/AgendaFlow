@@ -81,88 +81,16 @@ import {
         </div>
 
         <div class="grid gap-5 lg:grid-cols-2">
-          <!-- Registrar pago -->
-          <form
-            [formGroup]="pagoForm"
-            (ngSubmit)="registrarPago()"
-            class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
-          >
-            <div>
-              <h2 class="text-base font-bold text-slate-900">Registrar pago y renovar</h2>
-              <p class="text-xs text-slate-500">
-                Suma la duración del plan y activa automáticamente la suscripción.
-              </p>
-            </div>
-
-            <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Plan</label>
-              <select
-                formControlName="planId"
-                (change)="onPlanChange()"
-                class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
-              >
-                @for (plan of planes(); track plan.id) {
-                  <option [value]="plan.id">
-                    {{ plan.nombre }} — {{ formatPrecio(plan.precio, plan.moneda) }} ({{ plan.duracion_dias }} días)
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Monto</label>
-                <input
-                  type="number"
-                  min="0"
-                  formControlName="monto"
-                  class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
-                />
-              </div>
-
-              <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Método</label>
-                <select
-                  formControlName="metodo"
-                  class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
-                >
-                  <option value="sinpe">SINPE Móvil</option>
-                  <option value="transferencia">Transferencia</option>
-                  <option value="tarjeta">Tarjeta</option>
-                  <option value="otro">Otro</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Referencia / comprobante</label>
-              <input
-                type="text"
-                formControlName="referencia"
-                placeholder="Ej. SINPE-123456"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              [disabled]="pagoForm.invalid || savingPago()"
-              class="h-10 w-full rounded-lg bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-            >
-              {{ savingPago() ? 'Registrando pago...' : 'Registrar pago y activar' }}
-            </button>
-          </form>
-
-          <!-- Control manual de estado -->
+          <!-- Control de cuenta y suscripción -->
           <form
             [formGroup]="estadoForm"
             (ngSubmit)="cambiarEstado()"
             class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
           >
             <div>
-              <h2 class="text-base font-bold text-slate-900">Control manual de suscripción</h2>
+              <h2 class="text-base font-bold text-slate-900">Control de cuenta y suscripción</h2>
               <p class="text-xs text-slate-500">
-                Cambiá el estado directamente (ej. suspender o volver a trial).
+                Administrá el estado operativo de la cuenta (ej. activar, suspender o volver a trial).
               </p>
             </div>
 
@@ -198,9 +126,97 @@ import {
               {{ savingEstado() ? 'Guardando...' : 'Actualizar estado' }}
             </button>
           </form>
+
+          <!-- Nota clara de separación de roles -->
+          <div class="flex flex-col justify-between gap-4 rounded-2xl border border-sky-200 bg-sky-50 p-6 text-sky-950">
+            <div class="space-y-2">
+              <h2 class="text-base font-bold">Facturación gestionada por el negocio</h2>
+              <p class="text-sm text-sky-900">
+                Los pagos de suscripción (<strong>tarjeta, SINPE Móvil y transferencia</strong>) los realiza el
+                administrador de cada negocio desde su propio panel
+                (<strong class="font-mono">/panel/suscripcion</strong>).
+              </p>
+              <p class="text-xs text-sky-800">
+                Desde aquí como Super-Admin gestionás el estado de la cuenta, revisás el historial de cobros
+                y auditás los eventos firmados por ONVO Pay.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              (click)="mostrarCortesia.set(!mostrarCortesia())"
+              class="inline-flex h-9 w-fit items-center justify-center rounded-lg border border-sky-300 bg-white px-3 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+            >
+              {{
+                mostrarCortesia()
+                  ? 'Ocultar conciliación / cortesía'
+                  : 'Otorgar cortesía / conciliación manual (solo Super-Admin)'
+              }}
+            </button>
+          </div>
         </div>
 
-        <!-- Historial de pagos -->
+        <!-- Conciliación manual / cortesía (colapsado por defecto) -->
+        @if (mostrarCortesia()) {
+          <form
+            [formGroup]="cortesiaForm"
+            (ngSubmit)="registrarCortesia()"
+            class="space-y-4 rounded-2xl border border-amber-200 bg-amber-50/60 p-6"
+          >
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Cortesía o conciliación manual</h2>
+              <p class="text-xs text-slate-600">
+                Exclusivo para casos administrativos (extensión gratuita o ajuste fuera de la pasarela). No solicita datos de pago.
+              </p>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-3">
+              <div class="space-y-1.5">
+                <label class="block text-sm font-medium text-slate-700">Plan a otorgar</label>
+                <select
+                  formControlName="planId"
+                  class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                >
+                  @for (plan of planes(); track plan.id) {
+                    <option [value]="plan.id">
+                      {{ plan.nombre }} ({{ plan.duracion_dias }} días)
+                    </option>
+                  }
+                </select>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block text-sm font-medium text-slate-700">Monto contable (0 = cortesía)</label>
+                <input
+                  type="number"
+                  min="0"
+                  formControlName="monto"
+                  class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block text-sm font-medium text-slate-700">Motivo / referencia interna</label>
+                <input
+                  type="text"
+                  formControlName="referencia"
+                  placeholder="Ej. Cortesía apertura / ajuste"
+                  class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              [disabled]="cortesiaForm.invalid || savingCortesia()"
+              class="h-10 rounded-lg bg-amber-600 px-5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+            >
+              {{ savingCortesia() ? 'Aplicando ajuste...' : 'Aplicar extensión / cortesía' }}
+            </button>
+          </form>
+        }
+
+        <!-- Historial de pagos (solo lectura) -->
         <section class="space-y-3">
           <h2 class="text-lg font-semibold text-slate-900">Historial de pagos</h2>
           @if (d.pagos.length === 0) {
@@ -212,8 +228,13 @@ import {
               @for (pago of d.pagos; track pago.id) {
                 <div class="flex flex-col justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
                   <div>
-                    <p class="text-sm font-semibold text-slate-900">
-                      {{ pago.planes?.nombre ?? 'Suscripción' }} · {{ pago.metodo.toUpperCase() }}
+                    <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+                      <span>{{ pago.planes?.nombre ?? 'Suscripción' }} · {{ pago.metodo.toUpperCase() }}</span>
+                      @if (pago.provider && pago.provider !== 'manual') {
+                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
+                          {{ pago.provider }}
+                        </span>
+                      }
                     </p>
                     <p class="text-xs text-slate-500">
                       {{ formatFechaCorta(pago.periodo_desde) }} → {{ formatFechaCorta(pago.periodo_hasta) }}
@@ -223,7 +244,7 @@ import {
                     </p>
                   </div>
                   <p class="text-sm font-bold text-slate-900">
-                    {{ formatPrecio(pago.monto, d.negocio.moneda) }}
+                    {{ formatPrecio(pago.monto, pago.moneda ?? d.negocio.moneda) }}
                   </p>
                 </div>
               }
@@ -278,9 +299,10 @@ export class SuperAdminNegocioDetallePage implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly loading = signal(true);
-  readonly savingPago = signal(false);
+  readonly savingCortesia = signal(false);
   readonly savingEstado = signal(false);
   readonly togglingActivo = signal(false);
+  readonly mostrarCortesia = signal(false);
 
   readonly negocioId = signal('');
   readonly detalle = signal<SuperAdminNegocioDetalle | null>(null);
@@ -291,10 +313,9 @@ export class SuperAdminNegocioDetallePage implements OnInit {
   readonly formatFechaCorta = formatFechaCorta;
   readonly formatFechaHoraLocal = formatFechaHoraLocal;
 
-  readonly pagoForm = this.fb.nonNullable.group({
+  readonly cortesiaForm = this.fb.nonNullable.group({
     planId: ['', Validators.required],
-    monto: [12000, [Validators.required, Validators.min(0)]],
-    metodo: ['sinpe', Validators.required],
+    monto: [0, [Validators.required, Validators.min(0)]],
     referencia: [''],
   });
 
@@ -320,8 +341,8 @@ export class SuperAdminNegocioDetallePage implements OnInit {
       this.planes.set(planes);
       this.auditoria.set(audit);
 
-      if (planes.length > 0 && !this.pagoForm.controls.planId.value) {
-        this.pagoForm.patchValue({ planId: planes[0].id, monto: planes[0].precio });
+      if (planes.length > 0 && !this.cortesiaForm.controls.planId.value) {
+        this.cortesiaForm.patchValue({ planId: planes[0].id });
       }
       if (detalle.suscripcion) {
         this.estadoForm.patchValue({
@@ -337,31 +358,25 @@ export class SuperAdminNegocioDetallePage implements OnInit {
     }
   }
 
-  onPlanChange(): void {
-    const plan = this.planes().find((p) => p.id === this.pagoForm.controls.planId.value);
-    if (plan) {
-      this.pagoForm.controls.monto.setValue(plan.precio);
-    }
-  }
-
-  async registrarPago(): Promise<void> {
-    if (this.pagoForm.invalid) return;
-    const raw = this.pagoForm.getRawValue();
-    this.savingPago.set(true);
+  async registrarCortesia(): Promise<void> {
+    if (this.cortesiaForm.invalid) return;
+    const raw = this.cortesiaForm.getRawValue();
+    this.savingCortesia.set(true);
     try {
       await this.saApi.registrarPago(this.negocioId(), {
         planId: raw.planId,
         monto: Number(raw.monto),
-        metodo: raw.metodo,
-        referencia: raw.referencia.trim() || undefined,
+        metodo: 'otro',
+        referencia: raw.referencia.trim() || 'Cortesía / ajuste administrativo',
       });
-      this.toast.success('Pago registrado y suscripción activada');
-      this.pagoForm.controls.referencia.setValue('');
+      this.toast.success('Ajuste administrativo aplicado');
+      this.cortesiaForm.controls.referencia.setValue('');
+      this.mostrarCortesia.set(false);
       await this.load();
     } catch (err) {
       this.toast.error(getApiErrorMessage(err));
     } finally {
-      this.savingPago.set(false);
+      this.savingCortesia.set(false);
     }
   }
 

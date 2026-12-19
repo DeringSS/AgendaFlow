@@ -12,6 +12,9 @@ import type {
   HorarioLaboral,
   IntervaloHorarioInput,
   Negocio,
+  OnvoCardIntentResponse,
+  OnvoSinpeInstructionResponse,
+  OnvoTransferInstructionResponse,
   PagoSuscripcion,
   Plan,
   Profesional,
@@ -302,6 +305,45 @@ export class PanelApiService {
   abrirPortalBilling(negocioId: string): Promise<{ portalUrl: string }> {
     return firstValueFrom(
       this.http.post<{ portalUrl: string }>(`${this.apiUrl}/billing/portal`, { negocioId }),
+    );
+  }
+
+  crearIntentTarjetaOnvo(negocioId: string, planId: string): Promise<OnvoCardIntentResponse> {
+    return firstValueFrom(
+      this.http.post<OnvoCardIntentResponse>(`${this.apiUrl}/billing/onvo/intent`, {
+        negocioId,
+        planId,
+      }),
+    );
+  }
+
+  iniciarSinpeOnvo(payload: {
+    negocioId: string;
+    planId: string;
+    phoneNumber: string;
+    identificationType: number;
+    identification: string;
+    holderName: string;
+    email: string;
+  }): Promise<OnvoSinpeInstructionResponse> {
+    return firstValueFrom(
+      this.http.post<OnvoSinpeInstructionResponse>(`${this.apiUrl}/billing/onvo/sinpe`, payload),
+    );
+  }
+
+  iniciarTransferenciaOnvo(payload: {
+    negocioId: string;
+    planId: string;
+    identificationType: number;
+    identification: string;
+    holderName: string;
+    email: string;
+  }): Promise<OnvoTransferInstructionResponse> {
+    return firstValueFrom(
+      this.http.post<OnvoTransferInstructionResponse>(
+        `${this.apiUrl}/billing/onvo/transferencia`,
+        payload,
+      ),
     );
   }
 

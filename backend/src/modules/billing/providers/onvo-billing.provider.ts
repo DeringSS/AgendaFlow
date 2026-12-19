@@ -39,12 +39,30 @@ interface OnvoCheckoutSessionResponse {
 interface OnvoPaymentIntentResponse {
   id?: string;
   status?: string;
+  amount?: number;
+  currency?: string;
+  customerId?: string | null;
+  metadata?: Record<string, string>;
   paymentMethod?: {
     card?: {
       brand?: string | null;
       last4?: string | null;
     };
   };
+  nextAction?: {
+    bankDeposit?: {
+      iban?: string;
+    };
+    [key: string]: unknown;
+  };
+  iban?: string;
+  bankDeposit?: {
+    iban?: string;
+  };
+}
+
+interface OnvoPaymentMethodResponse {
+  id?: string;
 }
 
 interface OnvoSubscriptionResponse {
@@ -135,12 +153,20 @@ export class OnvoBillingProvider implements BillingProvider, OnModuleInit {
   readonly name = 'onvo' as const;
   private readonly logger = new Logger(OnvoBillingProvider.name);
   private readonly secretKey: string | undefined;
+  private readonly publishableKey: string | undefined;
   private readonly webhookSecret: string | undefined;
+  private readonly sinpeDestination: string;
+  private readonly bankIban: string | null;
   private readonly apiBaseUrl: string;
 
   constructor(private readonly config: ConfigService) {
     this.secretKey = this.config.get<string>('ONVO_SECRET_KEY')?.trim() || undefined;
+    this.publishableKey = this.config.get<string>('ONVO_PUBLISHABLE_KEY')?.trim() || undefined;
     this.webhookSecret = this.config.get<string>('ONVO_WEBHOOK_SECRET')?.trim() || undefined;
+    this.sinpeDestination = this.config
+      .get<string>('ONVO_SINPE_DESTINATION', '+506 7019-6686')
+      .trim();
+    this.bankIban = this.config.get<string>('ONVO_BANK_IBAN')?.trim() || null;
     const rawBase = this.config.get<string>('ONVO_API_BASE_URL', 'https://api.onvopay.com').trim();
     this.apiBaseUrl = rawBase.replace(/\/+$/, '');
   }
@@ -153,12 +179,44 @@ export class OnvoBillingProvider implements BillingProvider, OnModuleInit {
         'SEGURIDAD: Se detectó ONVO_SECRET_KEY live fuera de NODE_ENV=production. Arranque abortado.',
       );
     }
+    if (this.publishableKey?.startsWith('onvo_live_') && nodeEnv !== 'production') {
+      throw new Error(
+        'SEGURIDAD: Se detectó ONVO_PUBLISHABLE_KEY live fuera de NODE_ENV=production. Arranque abortado.',
+      );
+    }
 
     if (this.secretKey) {
-      this.logger.log(`ONVO Pay provider initialized (mode=${this.getMode()})`);
+      this.logger.log(
+        `ONVO Pay provider initialized (mode=${this.getMode()}, publishableKey=${this.hasPublishableKey()})`,
+      );
     } else {
       this.logger.warn('ONVO Pay provider not configured (missing ONVO_SECRET_KEY).');
     }
+  }
+
+  hasPublishableKey(): boolean {
+    return Boolean(this.publishableKey);
+  }
+
+  getPublishableKey(): string | null {
+    return this.publishableKey ?? null;
+  }
+
+  private normalizeCrPhone(raw: string): string {
+    const cleaned = raw.replace(/[\s\-()]/g, '').trim();
+    let normalized = cleaned;
+    if (/^\d{8}$/.test(cleaned)) {
+      normalized = `+506${cleaned}`;
+    } else if (/^506\d{8}$/.test(cleaned)) {
+      normalized = `+${cleaned}`;
+    }
+    if (!/^\+\d{10,15}$/.test(normalized)) {
+      throw new BadRequestException({
+        code: 'TELEFONO_INVALIDO',
+        message: 'Ingresá un número de teléfono SINPE válido (ej. 88888888 o +50688888888).',
+      });
+    }
+    return normalized;
   }
 
   isConfigured(): boolean {
@@ -293,6 +351,187 @@ export class OnvoBillingProvider implements BillingProvider, OnModuleInit {
     }
 
     return { url: session.url, sessionId: session.id };
+  }
+
+  /**
+   * Crea un PaymentIntent en ONVO Pay para el SDK embebido PCI-DSS (tarjeta),
+   * SINPE Móvil automático o transferencia bancaria (SINPE PIN).
+   * El monto siempre proviene de public.planes en el servidor.
+   */
+  async createPaymentIntent(
+    params: CreateCheckoutParams,
+    metodo: 'tarjeta' | 'sinpe' | 'transferencia',
+  ): Promise<{ paymentIntentId: string; status: string; amount: number; currency: string }> {
+    this.requireSecretKey();
+    const currency = params.planMoneda.trim().toUpperCase();
+    const unitAmount = Math.round(params.planPrecio * 100);
+
+    const timeBucket = Math.floor(Date.now() / 60_000);
+    const idempotencyKey = createHash('sha256')
+      .update(`${params.negocioId}:${params.planId}:${metodo}:${timeBucket}`)
+      .digest('hex');
+
+    const intent = await this.onvoRequest<OnvoPaymentIntentResponse>('/v1/payment-intents', {
+      method: 'POST',
+      headers: {
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify({
+        amount: unitAmount,
+        currency,
+        description: `AgendaFlow — ${params.planNombre} · ${params.negocioNombre}`,
+        metadata: {
+          negocio_id: params.negocioId,
+          negocio_slug: params.negocioSlug,
+          plan_id: params.planId,
+          plan_codigo: params.planCodigo,
+          plan_duracion_dias: String(params.planDuracionDias),
+          flow: 'direct_intent',
+          metodo,
+          expected_amount: String(params.planPrecio),
+          expected_currency: currency,
+        },
+      }),
+    });
+
+    if (typeof intent.id !== 'string' || !intent.id) {
+      throw new BadRequestException({
+        code: 'INTENT_SIN_ID',
+        message: 'No se pudo iniciar la orden de pago en ONVO Pay.',
+      });
+    }
+
+    return {
+      paymentIntentId: intent.id,
+      status: intent.status ?? 'requires_payment_method',
+      amount: params.planPrecio,
+      currency,
+    };
+  }
+
+  async initiateSinpePayment(
+    params: CreateCheckoutParams,
+    input: {
+      phoneNumber: string;
+      identificationType: number;
+      identification: string;
+      holderName: string;
+      email: string;
+    },
+  ): Promise<{
+    paymentIntentId: string;
+    status: string;
+    amount: number;
+    currency: string;
+    destinationPhone: string;
+    mode: 'test' | 'live' | 'unconfigured';
+  }> {
+    const phone = this.normalizeCrPhone(input.phoneNumber);
+    const intent = await this.createPaymentIntent(params, 'sinpe');
+
+    const pm = await this.onvoRequest<OnvoPaymentMethodResponse>('/v1/payment-methods', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: 'mobile_number',
+        mobileNumber: {
+          number: phone,
+          identification: input.identification.trim(),
+          identificationType: input.identificationType,
+        },
+        billing: {
+          name: input.holderName.trim(),
+          email: input.email.trim(),
+        },
+      }),
+    });
+
+    if (typeof pm.id !== 'string' || !pm.id) {
+      throw new BadRequestException({
+        code: 'ONVO_API_ERROR',
+        message: 'No se pudo registrar el método SINPE Móvil en ONVO Pay.',
+      });
+    }
+
+    const confirmed = await this.onvoRequest<OnvoPaymentIntentResponse>(
+      `/v1/payment-intents/${encodeURIComponent(intent.paymentIntentId)}/confirm`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ paymentMethodId: pm.id }),
+      },
+    );
+
+    return {
+      paymentIntentId: intent.paymentIntentId,
+      status: confirmed.status ?? 'processing',
+      amount: params.planPrecio,
+      currency: intent.currency,
+      destinationPhone: this.sinpeDestination,
+      mode: this.getMode(),
+    };
+  }
+
+  async initiateBankDepositPayment(
+    params: CreateCheckoutParams,
+    input: {
+      identificationType: number;
+      identification: string;
+      holderName: string;
+      email: string;
+    },
+  ): Promise<{
+    paymentIntentId: string;
+    status: string;
+    amount: number;
+    currency: string;
+    iban: string | null;
+    mode: 'test' | 'live' | 'unconfigured';
+  }> {
+    const intent = await this.createPaymentIntent(params, 'transferencia');
+
+    const pm = await this.onvoRequest<OnvoPaymentMethodResponse>('/v1/payment-methods', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: 'bank_deposit',
+        bankDeposit: {
+          identification: input.identification.trim(),
+          identificationType: input.identificationType,
+        },
+        billing: {
+          name: input.holderName.trim(),
+          email: input.email.trim(),
+        },
+      }),
+    });
+
+    if (typeof pm.id !== 'string' || !pm.id) {
+      throw new BadRequestException({
+        code: 'ONVO_API_ERROR',
+        message: 'No se pudo registrar el método de transferencia bancaria en ONVO Pay.',
+      });
+    }
+
+    const confirmed = await this.onvoRequest<OnvoPaymentIntentResponse>(
+      `/v1/payment-intents/${encodeURIComponent(intent.paymentIntentId)}/confirm`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ paymentMethodId: pm.id }),
+      },
+    );
+
+    const confirmedIban =
+      confirmed.nextAction?.bankDeposit?.iban ??
+      confirmed.bankDeposit?.iban ??
+      confirmed.iban ??
+      null;
+
+    return {
+      paymentIntentId: intent.paymentIntentId,
+      status: confirmed.status ?? 'processing',
+      amount: params.planPrecio,
+      currency: intent.currency,
+      iban: confirmedIban ?? this.bankIban,
+      mode: this.getMode(),
+    };
   }
 
   async createCustomerPortalSession(_params: CreatePortalParams): Promise<{ url: string }> {
@@ -521,7 +760,80 @@ export class OnvoBillingProvider implements BillingProvider, OnModuleInit {
       };
     }
 
-    // Otros eventos (incluye payment_intent.succeeded para evitar doble acreditación) se ignoran
+    if (
+      normalizedType === 'payment_intent.succeeded' ||
+      eventType === 'payment-intent.succeeded'
+    ) {
+      if (!objId) {
+        return { kind: 'ignored', provider: 'onvo', eventId, eventType };
+      }
+
+      const pi = await this.onvoRequest<OnvoPaymentIntentResponse>(
+        `/v1/payment-intents/${encodeURIComponent(objId)}`,
+      );
+
+      if (pi.status !== 'succeeded') {
+        return { kind: 'ignored', provider: 'onvo', eventId, eventType };
+      }
+
+      const objMeta =
+        obj['metadata'] && typeof obj['metadata'] === 'object'
+          ? (obj['metadata'] as Record<string, string>)
+          : {};
+      const meta: Record<string, string> = {
+        ...objMeta,
+        ...(pi.metadata ?? {}),
+      };
+
+      // Evita doble acreditación cuando el PaymentIntent proviene de una Checkout Session
+      if (meta['flow'] !== 'direct_intent') {
+        return { kind: 'ignored', provider: 'onvo', eventId, eventType };
+      }
+
+      const negocioId = meta['negocio_id'] ?? '';
+      const planId = meta['plan_id'] ?? '';
+      if (!negocioId || !planId) {
+        throw new BadRequestException({
+          code: 'METADATA_INCOMPLETA',
+          message: 'El payment_intent no contiene negocio_id o plan_id.',
+        });
+      }
+
+      const minorAmount =
+        typeof pi.amount === 'number'
+          ? pi.amount
+          : typeof obj['amount'] === 'number'
+            ? obj['amount']
+            : 0;
+      const monto = Number((minorAmount / 100).toFixed(2));
+      const moneda = String(pi.currency ?? meta['expected_currency'] ?? 'CRC')
+        .trim()
+        .toUpperCase();
+
+      const duracionDias = Math.max(1, Number(meta['plan_duracion_dias']) || 30);
+      const desde = new Date();
+      const hasta = new Date(desde.getTime() + duracionDias * 86_400_000);
+
+      return {
+        kind: 'payment',
+        provider: 'onvo',
+        eventId,
+        eventType,
+        negocioId,
+        planId,
+        monto,
+        moneda,
+        periodoDesde: desde.toISOString(),
+        periodoHasta: hasta.toISOString(),
+        customerId: pi.customerId ?? null,
+        subscriptionId: null,
+        paymentIntentId: pi.id ?? objId,
+        cardBrand: pi.paymentMethod?.card?.brand ?? null,
+        cardLast4: pi.paymentMethod?.card?.last4 ?? null,
+      };
+    }
+
+    // Otros eventos no manejados se ignoran
     return { kind: 'ignored', provider: 'onvo', eventId, eventType };
   }
 

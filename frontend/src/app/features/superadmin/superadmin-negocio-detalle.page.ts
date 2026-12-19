@@ -4,9 +4,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PanelApiService } from '../../core/services/panel-api.service';
 import { SuperAdminApiService } from '../../core/services/superadmin-api.service';
 import { ToastService } from '../../core/services/toast.service';
-import type { Plan, SuperAdminNegocioDetalle } from '../../core/models/api.models';
+import type {
+  BillingAuditEntry,
+  Plan,
+  SuperAdminNegocioDetalle,
+} from '../../core/models/api.models';
 import {
   formatFechaCorta,
+  formatFechaHoraLocal,
   formatPrecio,
   getApiErrorMessage,
 } from '../../shared/utils/format.util';
@@ -225,6 +230,42 @@ import {
             </div>
           }
         </section>
+
+        <!-- Bitácora inmutable de auditoría (Capa 9) -->
+        <section class="space-y-3">
+          <h2 class="text-lg font-semibold text-slate-900">Bitácora de auditoría de pagos (inmutable)</h2>
+          @if (auditoria().length === 0) {
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-500">
+              Sin eventos de facturación registrados todavía.
+            </div>
+          } @else {
+            <div class="space-y-2">
+              @for (ev of auditoria(); track ev.id) {
+                <div class="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs sm:flex-row sm:items-center">
+                  <div class="space-y-0.5">
+                    <p class="font-mono font-semibold text-slate-900">
+                      {{ ev.action }}
+                      <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 font-sans text-[10px] uppercase text-slate-600">
+                        {{ ev.provider }}
+                      </span>
+                    </p>
+                    <p class="text-slate-500">
+                      @if (ev.event_id) {
+                        ID: {{ ev.event_id }}
+                      }
+                      @if (ev.ip_address) {
+                        • IP: {{ ev.ip_address }}
+                      }
+                    </p>
+                  </div>
+                  <span class="shrink-0 text-slate-500">
+                    {{ formatFechaHoraLocal(ev.created_at) }}
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </section>
       }
     </div>
   `,
@@ -244,9 +285,11 @@ export class SuperAdminNegocioDetallePage implements OnInit {
   readonly negocioId = signal('');
   readonly detalle = signal<SuperAdminNegocioDetalle | null>(null);
   readonly planes = signal<Plan[]>([]);
+  readonly auditoria = signal<BillingAuditEntry[]>([]);
 
   readonly formatPrecio = formatPrecio;
   readonly formatFechaCorta = formatFechaCorta;
+  readonly formatFechaHoraLocal = formatFechaHoraLocal;
 
   readonly pagoForm = this.fb.nonNullable.group({
     planId: ['', Validators.required],
@@ -268,12 +311,14 @@ export class SuperAdminNegocioDetallePage implements OnInit {
   async load(): Promise<void> {
     this.loading.set(true);
     try {
-      const [detalle, planes] = await Promise.all([
+      const [detalle, planes, audit] = await Promise.all([
         this.saApi.obtenerDetalleNegocio(this.negocioId()),
         this.panelApi.listarPlanes(),
+        this.panelApi.listarAuditoriaBilling(this.negocioId()).catch(() => []),
       ]);
       this.detalle.set(detalle);
       this.planes.set(planes);
+      this.auditoria.set(audit);
 
       if (planes.length > 0 && !this.pagoForm.controls.planId.value) {
         this.pagoForm.patchValue({ planId: planes[0].id, monto: planes[0].precio });

@@ -1,0 +1,311 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { User } from '@supabase/supabase-js';
+import { SupabaseService } from '../../config/supabase.service';
+import { throwIfSupabaseError } from '../../common/filters/supabase-exception.filter';
+import { redactSensitive } from '../../common/utils/redact.util';
+import type { Json } from '../../common/types/database.types';
+import type { BillingProvider } from './providers/billing-provider.interface';
+import { StripeBillingProvider } from './providers/stripe-billing.provider';
+import { OnvoBillingProvider } from './providers/onvo-billing.provider';
+
+@Injectable()
+export class BillingService {
+  private readonly logger = new Logger(BillingService.name);
+  private readonly activeProvider: BillingProvider;
+  private readonly frontendBaseUrl: string;
+
+  constructor(
+    private readonly config: ConfigService,
+    private readonly supabase: SupabaseService,
+    private readonly stripeProvider: StripeBillingProvider,
+    private readonly onvoProvider: OnvoBillingProvider,
+  ) {
+    const selected = this.config.get<string>('BILLING_PROVIDER', 'stripe').toLowerCase();
+    this.activeProvider = selected === 'onvo' ? this.onvoProvider : this.stripeProvider;
+    const rawFrontend = this.config.get<string>('FRONTEND_URL', 'http://localhost:4200');
+    this.frontendBaseUrl = rawFrontend.split(',')[0].trim().replace(/\/+$/, '');
+  }
+
+  getStatus() {
+    return {
+      provider: this.activeProvider.name,
+      configured: this.activeProvider.isConfigured() && this.supabase.hasServiceClient(),
+      mode: this.activeProvider.getMode(),
+      providers: {
+        stripe: this.stripeProvider.isConfigured(),
+        onvo: this.onvoProvider.isConfigured(),
+      },
+      webhookReady: this.supabase.hasServiceClient(),
+    };
+  }
+
+  async createCheckout(
+    negocioId: string,
+    planId: string,
+    user: User,
+    accessToken: string,
+    ip: string,
+  ) {
+    const userClient = this.supabase.getUserClient(accessToken);
+
+    // Verificar pertenencia y rol admin usando RLS del usuario
+    const { data: miembro } = await userClient
+      .from('miembros_negocio')
+      .select('rol')
+      .eq('negocio_id', negocioId)
+      .eq('user_id', user.id)
+      .eq('activo', true)
+      .maybeSingle();
+
+    if (!miembro || !['owner', 'admin'].includes(miembro.rol)) {
+      throw new ForbiddenException({
+        code: 'NO_AUTORIZADO',
+        message: 'Solo el administrador del negocio puede gestionar la suscripción.',
+      });
+    }
+
+    // Capa 3: precio SIEMPRE leído del servidor (nunca del frontend)
+    const [negRes, planRes, susRes] = await Promise.all([
+      userClient.from('negocios').select('id, nombre, slug').eq('id', negocioId).maybeSingle(),
+      userClient.from('planes').select('*').eq('id', planId).eq('activo', true).maybeSingle(),
+      userClient
+        .from('suscripciones')
+        .select('provider, provider_customer_id')
+        .eq('negocio_id', negocioId)
+        .maybeSingle(),
+    ]);
+
+    throwIfSupabaseError(negRes.error);
+    throwIfSupabaseError(planRes.error);
+    throwIfSupabaseError(susRes.error);
+
+    if (!negRes.data) {
+      throw new NotFoundException({ code: 'NEGOCIO_NO_ENCONTRADO', message: 'Negocio no encontrado.' });
+    }
+    if (!planRes.data) {
+      throw new NotFoundException({ code: 'PLAN_NO_ENCONTRADO', message: 'Plan no disponible.' });
+    }
+
+    const existingCustomerId =
+      susRes.data?.provider === this.activeProvider.name
+        ? susRes.data.provider_customer_id
+        : null;
+
+    const result = await this.activeProvider.createCheckoutSession({
+      negocioId: negRes.data.id,
+      negocioNombre: negRes.data.nombre,
+      negocioSlug: negRes.data.slug,
+      planId: planRes.data.id,
+      planCodigo: planRes.data.codigo,
+      planNombre: planRes.data.nombre,
+      planPrecio: planRes.data.precio,
+      planMoneda: planRes.data.moneda,
+      planDuracionDias: planRes.data.duracion_dias,
+      stripePriceId: planRes.data.stripe_price_id ?? null,
+      customerEmail: user.email,
+      existingCustomerId,
+      successUrl: `${this.frontendBaseUrl}/panel/suscripcion?checkout=success`,
+      cancelUrl: `${this.frontendBaseUrl}/panel/suscripcion?checkout=cancel`,
+    });
+
+    await this.safeAudit({
+      negocioId: negRes.data.id,
+      actorId: user.id,
+      provider: this.activeProvider.name,
+      action: 'checkout_initiated',
+      eventId: result.sessionId,
+      ip,
+      metadata: { plan: planRes.data.codigo, monto: planRes.data.precio },
+    });
+
+    this.logger.log(
+      JSON.stringify(
+        redactSensitive({
+          event: 'checkout_initiated',
+          provider: this.activeProvider.name,
+          negocioId: negRes.data.id,
+          plan: planRes.data.codigo,
+          sessionId: result.sessionId,
+        }),
+      ),
+    );
+
+    return { checkoutUrl: result.url, provider: this.activeProvider.name };
+  }
+
+  async createPortal(negocioId: string, user: User, accessToken: string, ip: string) {
+    const userClient = this.supabase.getUserClient(accessToken);
+
+    const { data: sus, error } = await userClient
+      .from('suscripciones')
+      .select('provider, provider_customer_id')
+      .eq('negocio_id', negocioId)
+      .maybeSingle();
+
+    throwIfSupabaseError(error);
+
+    if (!sus?.provider_customer_id) {
+      throw new BadRequestException({
+        code: 'SIN_CLIENTE_FACTURACION',
+        message: 'Aún no tenés un método de pago registrado con tarjeta.',
+      });
+    }
+
+    const portal = await this.activeProvider.createCustomerPortalSession({
+      customerId: sus.provider_customer_id,
+      returnUrl: `${this.frontendBaseUrl}/panel/suscripcion`,
+    });
+
+    await this.safeAudit({
+      negocioId,
+      actorId: user.id,
+      provider: this.activeProvider.name,
+      action: 'portal_opened',
+      ip,
+    });
+
+    return { portalUrl: portal.url };
+  }
+
+  async handleStripeWebhook(rawBody: Buffer | undefined, signature: string | undefined, ip: string) {
+    if (!rawBody || !signature) {
+      await this.safeAudit({
+        provider: 'stripe',
+        action: 'webhook_missing_signature',
+        ip,
+      });
+      throw new BadRequestException({
+        code: 'WEBHOOK_FIRMA_INVALIDA',
+        message: 'Falta el cuerpo crudo o la firma stripe-signature.',
+      });
+    }
+
+    let parsed;
+    try {
+      parsed = await this.stripeProvider.verifyAndParseWebhook(rawBody, signature);
+    } catch (err) {
+      await this.safeAudit({
+        provider: 'stripe',
+        action: 'webhook_signature_rejected',
+        ip,
+      });
+      throw err;
+    }
+
+    if (parsed.kind === 'ignored') {
+      return { received: true, status: 'ignored', eventType: parsed.eventType };
+    }
+
+    const serviceClient = this.supabase.getServiceClient();
+
+    if (parsed.kind === 'payment') {
+      const { data, error } = await serviceClient.rpc('billing_procesar_pago_webhook', {
+        p_provider: parsed.provider,
+        p_event_id: parsed.eventId,
+        p_event_type: parsed.eventType,
+        p_negocio_id: parsed.negocioId,
+        p_plan_id: parsed.planId,
+        p_monto: parsed.monto,
+        p_moneda: parsed.moneda,
+        p_periodo_desde: parsed.periodoDesde,
+        p_periodo_hasta: parsed.periodoHasta,
+        p_customer_id: parsed.customerId ?? '',
+        p_subscription_id: parsed.subscriptionId ?? '',
+        p_payment_intent_id: parsed.paymentIntentId ?? '',
+        p_card_brand: parsed.cardBrand ?? undefined,
+        p_card_last4: parsed.cardLast4 ?? undefined,
+        p_ip: ip,
+      });
+      throwIfSupabaseError(error);
+
+      this.logger.log(
+        JSON.stringify(
+          redactSensitive({
+            event: 'webhook_payment_processed',
+            provider: parsed.provider,
+            eventId: parsed.eventId,
+            eventType: parsed.eventType,
+            negocioId: parsed.negocioId,
+            result: data,
+          }),
+        ),
+      );
+      return { received: true, status: 'processed', result: data };
+    }
+
+    const { data, error } = await serviceClient.rpc('billing_procesar_estado_webhook', {
+      p_provider: parsed.provider,
+      p_event_id: parsed.eventId,
+      p_event_type: parsed.eventType,
+      p_subscription_id: parsed.subscriptionId ?? '',
+      p_customer_id: parsed.customerId ?? '',
+      p_nuevo_estado: parsed.nuevoEstado ?? undefined,
+      p_cancel_at_period_end: parsed.cancelAtPeriodEnd ?? undefined,
+      p_motivo: parsed.motivo ?? undefined,
+      p_ip: ip,
+    });
+    throwIfSupabaseError(error);
+
+    this.logger.log(
+      JSON.stringify(
+        redactSensitive({
+          event: 'webhook_status_processed',
+          provider: parsed.provider,
+          eventId: parsed.eventId,
+          eventType: parsed.eventType,
+          result: data,
+        }),
+      ),
+    );
+    return { received: true, status: 'processed', result: data };
+  }
+
+  async listAuditLog(accessToken: string, negocioId?: string) {
+    let query = this.supabase
+      .getUserClient(accessToken)
+      .from('billing_audit_log')
+      .select('id, negocio_id, provider, action, event_id, ip_address, metadata, created_at')
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (negocioId) {
+      query = query.eq('negocio_id', negocioId);
+    }
+
+    const { data, error } = await query;
+    throwIfSupabaseError(error);
+    return data ?? [];
+  }
+
+  private async safeAudit(entry: {
+    negocioId?: string;
+    actorId?: string;
+    provider: string;
+    action: string;
+    eventId?: string;
+    ip?: string;
+    metadata?: Record<string, unknown>;
+  }): Promise<void> {
+    if (!this.supabase.hasServiceClient()) return;
+    try {
+      await this.supabase.getServiceClient().rpc('billing_registrar_auditoria', {
+        p_negocio_id: entry.negocioId ?? (null as unknown as string),
+        p_actor_id: entry.actorId ?? (null as unknown as string),
+        p_provider: entry.provider,
+        p_action: entry.action,
+        p_event_id: entry.eventId ?? undefined,
+        p_ip: entry.ip ?? undefined,
+        p_metadata: (redactSensitive(entry.metadata ?? {}) ?? {}) as Json,
+      });
+    } catch (err) {
+      this.logger.warn(`Audit write failed: ${err instanceof Error ? err.message : 'unknown'}`);
+    }
+  }
+}

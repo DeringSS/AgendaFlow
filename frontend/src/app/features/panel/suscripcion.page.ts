@@ -1,8 +1,9 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
-import type { PagoSuscripcion, Plan } from '../../core/models/api.models';
+import type { BillingStatus, PagoSuscripcion, Plan } from '../../core/models/api.models';
 import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared/utils/format.util';
 
 @Component({
@@ -12,77 +13,144 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
     <div class="space-y-6">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">Mi suscripción</h1>
-        <p class="text-sm text-slate-600">Estado de tu plan, vencimiento e historial de pagos.</p>
+        <p class="text-sm text-slate-600">
+          Pagos seguros tokenizados (PCI-DSS SAQ A · 3D Secure 2) e historial de facturación.
+        </p>
       </div>
 
-      @if (auth.suscripcion(); as sub) {
-        <div class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-6 sm:grid-cols-3">
-          <div>
-            <p class="text-xs font-medium text-slate-500">Estado actual</p>
-            <span
-              class="mt-1 inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase"
-              [class]="estadoBadgeClass(sub.estado)"
-            >
-              {{ sub.estado }}
-            </span>
-          </div>
-          <div>
-            <p class="text-xs font-medium text-slate-500">Vence el</p>
-            <p class="mt-1 text-lg font-bold text-slate-900">
-              {{ formatFechaCorta(sub.fecha_fin, auth.negocio()?.zona_horaria) }}
-            </p>
-          </div>
-          <div>
-            <p class="text-xs font-medium text-slate-500">Días restantes</p>
-            <p class="mt-1 text-lg font-bold text-slate-900">
-              {{ diasRestantes() }} {{ diasRestantes() === 1 ? 'día' : 'días' }}
-            </p>
-          </div>
+      <!-- Resultado de retorno desde Stripe Checkout -->
+      @if (checkoutState() === 'success') {
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+          <p class="font-bold">¡Pago enviado a verificación segura!</p>
+          <p class="mt-0.5 text-xs text-emerald-800">
+            Tu suscripción se activa automáticamente en cuanto el webhook firmado de Stripe confirma el cobro.
+          </p>
+        </div>
+      } @else if (checkoutState() === 'cancel') {
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+          El proceso de pago fue cancelado. No se realizó ningún cobro.
         </div>
       }
 
-      <!-- Instrucciones SINPE -->
-      <div class="rounded-2xl border border-sky-200 bg-sky-50 p-5 text-sky-950">
-        <h2 class="text-base font-bold">Renovación por SINPE Móvil</h2>
-        <p class="mt-1 text-sm text-sky-900">
-          Para activar o renovar tu suscripción, realizá el pago por SINPE Móvil y enviá el comprobante
-          indicando el enlace de tu negocio:
-          <strong class="font-mono">{{ auth.negocio()?.slug }}</strong>.
-        </p>
-        <p class="mt-2 text-xs text-sky-800">
-          Una vez verificado el pago, tu cuenta se activa de inmediato sin perder ninguna cita ni configuración.
-        </p>
-      </div>
+      @if (auth.suscripcion(); as sub) {
+        <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Estado actual</p>
+              <span
+                class="mt-1 inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase"
+                [class]="estadoBadgeClass(sub.estado)"
+              >
+                {{ sub.estado }}
+              </span>
+              @if (sub.cancel_at_period_end) {
+                <p class="mt-1 text-xs text-amber-700">Se cancelará al finalizar el periodo.</p>
+              }
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-500">Vence el</p>
+              <p class="mt-1 text-lg font-bold text-slate-900">
+                {{ formatFechaCorta(sub.fecha_fin, auth.negocio()?.zona_horaria) }}
+              </p>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-500">Días restantes</p>
+              <p class="mt-1 text-lg font-bold text-slate-900">
+                {{ diasRestantes() }} {{ diasRestantes() === 1 ? 'día' : 'días' }}
+              </p>
+            </div>
+          </div>
+
+          @if (sub.provider_customer_id) {
+            <div class="flex flex-col justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
+              <div class="text-sm text-slate-700">
+                <p class="text-xs font-medium text-slate-500">Método de pago guardado (tokenizado)</p>
+                <p class="font-semibold uppercase">
+                  {{ sub.card_brand ?? 'Tarjeta' }}
+                  @if (sub.card_last4) {
+                    •••• {{ sub.card_last4 }}
+                  }
+                </p>
+              </div>
+              <button
+                type="button"
+                [disabled]="openingPortal()"
+                (click)="abrirPortal()"
+                class="h-10 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+              >
+                {{ openingPortal() ? 'Abriendo portal...' : 'Administrar tarjeta / facturas' }}
+              </button>
+            </div>
+          }
+        </div>
+      }
 
       <!-- Planes -->
       @if (planes().length > 0) {
         <section class="space-y-3">
-          <h2 class="text-lg font-semibold text-slate-900">Planes disponibles</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-semibold text-slate-900">Planes disponibles</h2>
+            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+              🔒 3D Secure 2 · 0 datos de tarjeta en AgendaFlow
+            </span>
+          </div>
+
+          @if (billingStatus() && !billingStatus()!.configured) {
+            <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              El cobro automático con tarjeta estará activo apenas se configuren las llaves de Stripe Sandbox en Render.
+              Mientras tanto, podés usar renovación por SINPE Móvil.
+            </div>
+          }
+
           <div class="grid gap-4 sm:grid-cols-2">
             @for (plan of planes(); track plan.id) {
-              <div class="rounded-2xl border border-slate-200 bg-white p-5">
-                <div class="flex items-center justify-between">
-                  <h3 class="font-bold text-slate-900">{{ plan.nombre }}</h3>
-                  @if (auth.suscripcion()?.plan_id === plan.id) {
-                    <span class="rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-medium text-white">
-                      Actual
+              <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-slate-900">{{ plan.nombre }}</h3>
+                    @if (auth.suscripcion()?.plan_id === plan.id) {
+                      <span class="rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-medium text-white">
+                        Actual
+                      </span>
+                    }
+                  </div>
+                  <p class="mt-2 text-2xl font-extrabold text-slate-900">
+                    {{ formatPrecio(plan.precio, plan.moneda) }}
+                    <span class="text-sm font-normal text-slate-500">
+                      / {{ plan.duracion_dias >= 360 ? 'año' : 'mes' }}
                     </span>
-                  }
+                  </p>
+                  <p class="mt-2 text-xs text-slate-600">
+                    Hasta {{ plan.max_profesionales ?? 'múltiples' }} profesionales y citas ilimitadas.
+                  </p>
                 </div>
-                <p class="mt-2 text-2xl font-extrabold text-slate-900">
-                  {{ formatPrecio(plan.precio, plan.moneda) }}
-                  <span class="text-sm font-normal text-slate-500">
-                    / {{ plan.duracion_dias >= 360 ? 'año' : 'mes' }}
-                  </span>
-                </p>
-                <p class="mt-2 text-xs text-slate-600">
-                  Hasta {{ plan.max_profesionales ?? 'múltiples' }} profesionales y citas ilimitadas.
-                </p>
+
+                <button
+                  type="button"
+                  [disabled]="!billingStatus()?.configured || checkoutPlanId() !== null"
+                  (click)="pagarConStripe(plan)"
+                  class="h-10 w-full rounded-lg bg-slate-900 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                >
+                  {{
+                    checkoutPlanId() === plan.id
+                      ? 'Redirigiendo a pago seguro...'
+                      : 'Pagar con tarjeta (Stripe)'
+                  }}
+                </button>
               </div>
             }
           </div>
         </section>
       }
+
+      <!-- Alternativa SINPE -->
+      <div class="rounded-2xl border border-sky-200 bg-sky-50 p-5 text-sky-950">
+        <h2 class="text-base font-bold">Alternativa: SINPE Móvil / transferencia</h2>
+        <p class="mt-1 text-sm text-sky-900">
+          Si preferís pagar sin tarjeta, realizá el pago e indicá el enlace de tu negocio:
+          <strong class="font-mono">{{ auth.negocio()?.slug }}</strong>.
+        </p>
+      </div>
 
       <!-- Historial de pagos -->
       <section class="space-y-3">
@@ -120,11 +188,17 @@ import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared
   `,
 })
 export class SuscripcionPage implements OnInit {
+  private readonly route = inject(ActivatedRoute);
   private readonly api = inject(PanelApiService);
   private readonly toast = inject(ToastService);
   readonly auth = inject(AuthService);
 
   readonly loading = signal(true);
+  readonly checkoutPlanId = signal<string | null>(null);
+  readonly openingPortal = signal(false);
+  readonly checkoutState = signal<'success' | 'cancel' | null>(null);
+
+  readonly billingStatus = signal<BillingStatus | null>(null);
   readonly planes = signal<Plan[]>([]);
   readonly pagos = signal<PagoSuscripcion[]>([]);
 
@@ -139,18 +213,54 @@ export class SuscripcionPage implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    const state = this.route.snapshot.queryParamMap.get('checkout');
+    if (state === 'success' || state === 'cancel') {
+      this.checkoutState.set(state);
+      if (state === 'success') {
+        await this.auth.loadMe();
+      }
+    }
+
     try {
       const subId = this.auth.suscripcion()?.id;
-      const [planes, pagos] = await Promise.all([
+      const [planes, pagos, status] = await Promise.all([
         this.api.listarPlanes(),
         subId ? this.api.listarPagos(subId) : Promise.resolve([]),
+        this.api.obtenerEstadoBilling().catch(() => null),
       ]);
       this.planes.set(planes);
       this.pagos.set(pagos);
+      this.billingStatus.set(status);
     } catch (err) {
       this.toast.error(getApiErrorMessage(err));
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  async pagarConStripe(plan: Plan): Promise<void> {
+    const neg = this.auth.negocio();
+    if (!neg) return;
+    this.checkoutPlanId.set(plan.id);
+    try {
+      const res = await this.api.iniciarCheckout(neg.id, plan.id);
+      window.location.href = res.checkoutUrl;
+    } catch (err) {
+      this.toast.error(getApiErrorMessage(err));
+      this.checkoutPlanId.set(null);
+    }
+  }
+
+  async abrirPortal(): Promise<void> {
+    const neg = this.auth.negocio();
+    if (!neg) return;
+    this.openingPortal.set(true);
+    try {
+      const res = await this.api.abrirPortalBilling(neg.id);
+      window.location.href = res.portalUrl;
+    } catch (err) {
+      this.toast.error(getApiErrorMessage(err));
+      this.openingPortal.set(false);
     }
   }
 

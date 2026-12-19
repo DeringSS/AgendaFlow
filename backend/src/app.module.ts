@@ -13,6 +13,10 @@ import { CitasPublicasController } from './modules/citas-publicas/citas-publicas
 import { OnboardingController } from './modules/onboarding/onboarding.controller';
 import { PanelController } from './modules/panel/panel.controller';
 import { SuperAdminController } from './modules/superadmin/superadmin.controller';
+import { BillingController } from './modules/billing/billing.controller';
+import { BillingService } from './modules/billing/billing.service';
+import { StripeBillingProvider } from './modules/billing/providers/stripe-billing.provider';
+import { OnvoBillingProvider } from './modules/billing/providers/onvo-billing.provider';
 
 @Module({
   imports: [
@@ -34,9 +38,13 @@ import { SuperAdminController } from './modules/superadmin/superadmin.controller
     OnboardingController,
     PanelController,
     SuperAdminController,
+    BillingController,
   ],
   providers: [
     AuthService,
+    StripeBillingProvider,
+    OnvoBillingProvider,
+    BillingService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: SupabaseAuthGuard },
   ],

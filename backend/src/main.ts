@@ -8,14 +8,23 @@ import { AppModule } from './app.module';
 import { SupabaseExceptionFilter } from './common/filters/supabase-exception.filter';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // rawBody: true preserva el Buffer exacto para verificación HMAC-SHA256 de webhooks (Capa 2)
+  const app = await NestFactory.create(AppModule, { rawBody: true });
   const config = app.get(ConfigService);
 
   const port = config.get<number>('PORT', 3000);
   const frontendUrl = config.get<string>('FRONTEND_URL', 'http://localhost:4200');
 
   app.setGlobalPrefix('api');
-  app.use(helmet());
+  // Capa 10: cabeceras de seguridad + HSTS estricto
+  app.use(
+    helmet({
+      hsts: {
+        maxAge: 31_536_000,
+        includeSubDomains: true,
+      },
+    }),
+  );
   app.enableCors({
     origin: frontendUrl.split(',').map((origin) => origin.trim().replace(/\/+$/, '')),
     credentials: true,
@@ -33,7 +42,7 @@ async function bootstrap() {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('AgendaFlow API')
     .setDescription(
-      'API REST multi-tenant de AgendaFlow construida con NestJS y Supabase PostgreSQL (preservando RLS y RPCs por request).',
+      'API REST multi-tenant de AgendaFlow construida con NestJS y Supabase PostgreSQL (preservando RLS y RPCs por request, con billing seguro de 10 capas).',
     )
     .setVersion('1.0')
     .addBearerAuth()

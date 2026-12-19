@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../config/environment';
 import type {
+  BillingAuditEntry,
+  BillingStatus,
   Bloqueo,
   CitaPanel,
   Cliente,
@@ -278,5 +280,36 @@ export class PanelApiService {
 
   listarPlanes(): Promise<Plan[]> {
     return firstValueFrom(this.http.get<Plan[]>(`${this.apiUrl}/planes`));
+  }
+
+  // ---- Billing seguro (10 capas) ----
+  obtenerEstadoBilling(): Promise<BillingStatus> {
+    return firstValueFrom(this.http.get<BillingStatus>(`${this.apiUrl}/billing/status`));
+  }
+
+  iniciarCheckout(
+    negocioId: string,
+    planId: string,
+  ): Promise<{ checkoutUrl: string; provider: string }> {
+    return firstValueFrom(
+      this.http.post<{ checkoutUrl: string; provider: string }>(`${this.apiUrl}/billing/checkout`, {
+        negocioId,
+        planId,
+      }),
+    );
+  }
+
+  abrirPortalBilling(negocioId: string): Promise<{ portalUrl: string }> {
+    return firstValueFrom(
+      this.http.post<{ portalUrl: string }>(`${this.apiUrl}/billing/portal`, { negocioId }),
+    );
+  }
+
+  listarAuditoriaBilling(negocioId?: string): Promise<BillingAuditEntry[]> {
+    const params: Record<string, string> = {};
+    if (negocioId) params['negocioId'] = negocioId;
+    return firstValueFrom(
+      this.http.get<BillingAuditEntry[]>(`${this.apiUrl}/billing/audit`, { params }),
+    );
   }
 }

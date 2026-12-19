@@ -57,6 +57,11 @@ export interface Suscripcion {
   estado: 'trial' | 'activa' | 'vencida' | 'suspendida' | 'cancelada';
   fecha_inicio: string;
   fecha_fin: string;
+  provider?: 'manual' | 'stripe' | 'onvo';
+  provider_customer_id?: string | null;
+  card_brand?: string | null;
+  card_last4?: string | null;
+  cancel_at_period_end?: boolean;
 }
 
 export interface AuthMeResponse {
@@ -271,4 +276,26 @@ export interface SuperAdminNegocioDetalle {
   negocio: Negocio;
   suscripcion: (Suscripcion & { notas?: string | null }) | null;
   pagos: PagoSuscripcion[];
+}
+
+export interface BillingStatus {
+  provider: string;
+  configured: boolean;
+  mode: 'test' | 'live' | 'unconfigured';
+  providers: {
+    stripe: boolean;
+    onvo: boolean;
+  };
+  webhookReady: boolean;
+}
+
+export interface BillingAuditEntry {
+  id: string;
+  negocio_id: string | null;
+  provider: string;
+  action: string;
+  event_id: string | null;
+  ip_address: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
 }

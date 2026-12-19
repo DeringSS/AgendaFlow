@@ -4,13 +4,16 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../config/environment';
 import type {
   Bloqueo,
+  CitaPanel,
   Cliente,
+  EstadoCitaAccion,
   HorarioLaboral,
   IntervaloHorarioInput,
   Negocio,
   PagoSuscripcion,
   Plan,
   Profesional,
+  ResumenPanel,
   Servicio,
   VerificarSlugResponse,
 } from '../models/api.models';
@@ -37,6 +40,52 @@ export class PanelApiService {
   }): Promise<{ negocioId: string }> {
     return firstValueFrom(
       this.http.post<{ negocioId: string }>(`${this.apiUrl}/onboarding/negocio`, payload),
+    );
+  }
+
+  // ---- Agenda y Citas ----
+  obtenerResumen(negocioId: string, fecha: string): Promise<ResumenPanel> {
+    return firstValueFrom(
+      this.http.get<ResumenPanel>(`${this.apiUrl}/panel/resumen`, {
+        params: { negocioId, fecha },
+      }),
+    );
+  }
+
+  listarCitas(
+    negocioId: string,
+    range?: { desde?: string; hasta?: string },
+  ): Promise<CitaPanel[]> {
+    const params: Record<string, string> = { negocioId };
+    if (range?.desde) params['desde'] = range.desde;
+    if (range?.hasta) params['hasta'] = range.hasta;
+    return firstValueFrom(this.http.get<CitaPanel[]>(`${this.apiUrl}/panel/citas`, { params }));
+  }
+
+  crearCitaManual(payload: {
+    negocioId: string;
+    servicioId: string;
+    profesionalId: string;
+    inicio: string;
+    clienteNombre: string;
+    clienteWhatsapp: string;
+    notasInternas?: string;
+  }): Promise<{ citaId: string }> {
+    return firstValueFrom(
+      this.http.post<{ citaId: string }>(`${this.apiUrl}/panel/citas`, payload),
+    );
+  }
+
+  cambiarEstadoCita(
+    citaId: string,
+    estado: EstadoCitaAccion,
+    motivo?: string,
+  ): Promise<{ ok: boolean }> {
+    return firstValueFrom(
+      this.http.patch<{ ok: boolean }>(`${this.apiUrl}/panel/citas/${citaId}/estado`, {
+        estado,
+        motivo: motivo?.trim() || undefined,
+      }),
     );
   }
 

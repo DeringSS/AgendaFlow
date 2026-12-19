@@ -114,14 +114,19 @@ export interface ResumenPanel {
   ingreso_real: number;
 }
 
+export type EstadoCitaAccion = 'confirmada' | 'completada' | 'no_asistio' | 'cancelada_negocio';
+
 export interface CitaPanel {
   id: string;
   inicio_ts: string;
   fin_ts: string;
   estado: string;
+  origen?: string;
   servicio_nombre_snapshot: string;
   duracion_congelada: number;
   precio_congelado: number;
+  notas_cliente?: string | null;
+  notas_internas?: string | null;
   clientes: { id: string; nombre: string; whatsapp: string } | null;
   profesionales: { id: string; nombre: string } | null;
 }
@@ -237,4 +242,33 @@ export interface CitaToken {
     zona_horaria: string;
     cancelacion_limite_horas: number;
   };
+}
+
+export interface SuperAdminMetricas {
+  negocios_total: number;
+  negocios_trial: number;
+  negocios_activos: number;
+  negocios_vencidos: number;
+  citas_total: number;
+  citas_mes: number;
+  ingresos_mes: number;
+}
+
+export interface SuperAdminNegocioItem {
+  negocio_id: string;
+  slug: string;
+  nombre: string;
+  activo: boolean;
+  owner_email: string | null;
+  plan_codigo: string | null;
+  estado: 'trial' | 'activa' | 'vencida' | 'suspendida' | 'cancelada' | null;
+  fecha_fin: string | null;
+  total_citas: number;
+  created_at: string;
+}
+
+export interface SuperAdminNegocioDetalle {
+  negocio: Negocio;
+  suscripcion: (Suscripcion & { notas?: string | null }) | null;
+  pagos: PagoSuscripcion[];
 }

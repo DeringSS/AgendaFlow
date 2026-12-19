@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, NotFoundException, Param, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsNumber, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 import { AccessToken } from '../../common/decorators/current-user.decorator';
@@ -62,6 +62,54 @@ export class SuperAdminController {
     const { data, error } = await this.supabase.getUserClient(token).rpc('sa_listar_negocios');
     throwIfSupabaseError(error);
     return data ?? [];
+  }
+
+  @Get('negocios/:id')
+  @ApiOperation({ summary: 'Obtener detalle de un negocio, su suscripción y pagos' })
+  async detalleNegocio(@Param('id') id: string, @AccessToken() token: string) {
+    const client = this.supabase.getUserClient(token);
+
+    const { data: sa } = await client.from('super_admins').select('user_id').maybeSingle();
+    if (!sa) {
+      throw new ForbiddenException({
+        code: 'NO_AUTORIZADO',
+        message: 'No tenés permiso para realizar esta acción.',
+      });
+    }
+
+    const { data: negocio, error: negError } = await client
+      .from('negocios')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+    throwIfSupabaseError(negError);
+
+    if (!negocio) {
+      throw new NotFoundException({
+        code: 'NEGOCIO_NO_ENCONTRADO',
+        message: 'No se encontró el negocio.',
+      });
+    }
+
+    const { data: suscripcion, error: subError } = await client
+      .from('suscripciones')
+      .select('*')
+      .eq('negocio_id', id)
+      .maybeSingle();
+    throwIfSupabaseError(subError);
+
+    let pagos: unknown[] = [];
+    if (suscripcion) {
+      const { data: pagosData, error: pagosError } = await client
+        .from('pagos_suscripcion')
+        .select('id, monto, metodo, referencia, periodo_desde, periodo_hasta, created_at, planes(nombre, codigo)')
+        .eq('suscripcion_id', suscripcion.id)
+        .order('created_at', { ascending: false });
+      throwIfSupabaseError(pagosError);
+      pagos = pagosData ?? [];
+    }
+
+    return { negocio, suscripcion, pagos };
   }
 
   @Post('negocios/:id/pagos')

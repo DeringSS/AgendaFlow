@@ -5,9 +5,6 @@ import { PortalLayoutComponent } from './layouts/portal-layout.component';
 import { PanelLayoutComponent } from './layouts/panel-layout.component';
 import { SuperAdminLayoutComponent } from './layouts/superadmin-layout.component';
 
-const loadPlaceholder = () =>
-  import('./shared/components/placeholder.page').then((m) => m.PlaceholderPage);
-
 export const routes: Routes = [
   {
     path: '',
@@ -80,19 +77,13 @@ export const routes: Routes = [
       },
       {
         path: 'agenda',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Agenda',
-          description: 'Vista diaria/semanal por profesional con actualización en tiempo real.',
-        },
+        loadComponent: () =>
+          import('./features/panel/panel-agenda.page').then((m) => m.PanelAgendaPage),
       },
       {
         path: 'citas/nueva',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Nueva cita manual',
-          description: 'Formulario conectado a POST /api/panel/citas.',
-        },
+        loadComponent: () =>
+          import('./features/panel/nueva-cita.page').then((m) => m.NuevaCitaPage),
       },
       {
         path: 'servicios',
@@ -132,19 +123,17 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Panel Super-Admin',
-          description: 'Métricas globales y gestión de negocios conectados a /api/superadmin.',
-        },
+        loadComponent: () =>
+          import('./features/superadmin/superadmin-dashboard.page').then(
+            (m) => m.SuperAdminDashboardPage,
+          ),
       },
       {
         path: 'negocios/:id',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Detalle de negocio',
-          description: 'Registro de pagos SINPE y control de estado de suscripción.',
-        },
+        loadComponent: () =>
+          import('./features/superadmin/superadmin-negocio-detalle.page').then(
+            (m) => m.SuperAdminNegocioDetallePage,
+          ),
       },
     ],
   },

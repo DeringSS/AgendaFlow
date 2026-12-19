@@ -42,20 +42,13 @@ export const routes: Routes = [
       },
       {
         path: ':slug/reservar',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Reservar cita',
-          description:
-            'Wizard de 4 pasos conectado a /api/portal/:slug/dias, /horas y POST /citas.',
-        },
+        loadComponent: () =>
+          import('./features/reservas/reservar.page').then((m) => m.ReservarPage),
       },
       {
         path: ':slug/confirmada/:token',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Cita confirmada',
-          description: 'Resumen de la reserva con botón de calendario, WhatsApp y enlace de cancelación.',
-        },
+        loadComponent: () =>
+          import('./features/reservas/confirmada.page').then((m) => m.ConfirmadaPage),
       },
     ],
   },
@@ -65,11 +58,8 @@ export const routes: Routes = [
     children: [
       {
         path: ':token',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Mi cita',
-          description: 'Consulta y cancelación conectadas a /api/citas/token/:token.',
-        },
+        loadComponent: () =>
+          import('./features/cita-token/cita-token.page').then((m) => m.CitaTokenPage),
       },
     ],
   },

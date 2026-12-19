@@ -47,6 +47,40 @@ export function formatFechaHoraLocal(iso: string, zonaHoraria = 'America/Costa_R
   }).format(new Date(iso));
 }
 
+export function formatFechaLargaLocal(iso: string, zonaHoraria = 'America/Costa_Rica'): string {
+  return new Intl.DateTimeFormat('es-CR', {
+    timeZone: zonaHoraria,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(iso));
+}
+
+export function formatFechaDiaCalendario(yyyyMmDd: string): {
+  diaSemana: string;
+  diaNum: string;
+  mes: string;
+} {
+  // Usar mediodía UTC para evitar que UTC-6 corra la fecha al día anterior.
+  const date = new Date(`${yyyyMmDd}T12:00:00Z`);
+  return {
+    diaSemana: new Intl.DateTimeFormat('es-CR', { timeZone: 'UTC', weekday: 'short' })
+      .format(date)
+      .replace('.', ''),
+    diaNum: new Intl.DateTimeFormat('es-CR', { timeZone: 'UTC', day: 'numeric' }).format(date),
+    mes: new Intl.DateTimeFormat('es-CR', { timeZone: 'UTC', month: 'short' })
+      .format(date)
+      .replace('.', ''),
+  };
+}
+
+export function sumarDiasYyyyMmDd(yyyyMmDd: string, dias: number): string {
+  const date = new Date(`${yyyyMmDd}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + dias);
+  return date.toISOString().slice(0, 10);
+}
+
 export function hoyEnZona(zonaHoraria = 'America/Costa_Rica'): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: zonaHoraria,

@@ -204,3 +204,37 @@ export interface PagoSuscripcion {
   created_at: string;
   planes: { nombre: string; codigo: string } | null;
 }
+
+export interface CitaCreadaPublica {
+  token: string;
+  estado: string;
+  inicio: string;
+  fin: string;
+  servicio: string;
+  precio: number;
+  profesional: string;
+}
+
+export interface CitaToken {
+  estado: string;
+  inicio: string;
+  fin: string;
+  servicio: string;
+  duracion_min: number;
+  precio: number;
+  cliente_nombre: string;
+  profesional: string;
+  puede_cancelar: boolean;
+  negocio: {
+    slug: string;
+    nombre: string;
+    logo_url: string | null;
+    whatsapp: string | null;
+    direccion: string | null;
+    google_maps_url: string | null;
+    color_primario: string;
+    moneda: string;
+    zona_horaria: string;
+    cancelacion_limite_horas: number;
+  };
+}

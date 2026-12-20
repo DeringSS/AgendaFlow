@@ -80,7 +80,7 @@ export class StripeBillingProvider implements BillingProvider, OnModuleInit {
 
     if (this.stripe) {
       this.logger.log(`Stripe provider initialized (mode=${this.getMode()})`);
-    } else {
+    } else if (this.config.get<string>('BILLING_PROVIDER', 'onvo').toLowerCase() === 'stripe') {
       this.logger.warn('Stripe provider not configured (missing STRIPE_SECRET_KEY).');
     }
   }

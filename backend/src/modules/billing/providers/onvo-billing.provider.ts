@@ -208,7 +208,7 @@ export class OnvoBillingProvider implements BillingProvider, OnModuleInit {
       this.logger.log(
         `ONVO Pay provider initialized (mode=${this.getMode()}, publishableKey=${this.hasPublishableKey()})`,
       );
-    } else {
+    } else if (this.config.get<string>('BILLING_PROVIDER', 'onvo').toLowerCase() !== 'stripe') {
       this.logger.warn('ONVO Pay provider not configured (missing ONVO_SECRET_KEY).');
     }
   }

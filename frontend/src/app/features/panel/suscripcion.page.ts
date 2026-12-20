@@ -112,9 +112,17 @@ function ensureOnvoSdkLoaded(): Promise<void> {
           <p class="font-bold">¡Pago enviado a verificación segura!</p>
           <p class="mt-0.5 text-xs text-emerald-800">
             @if (pollingWebhook()) {
-              Confirmando automáticamente con {{ providerLabel() }}... esto suele tardar entre 5 y 20 segundos.
+              Confirmando automáticamente con {{ providerLabel() }}...
+              @if (lastIntentStatus()) {
+                <span>Estado actual en {{ providerLabel() }}: <strong class="font-mono">{{ lastIntentStatus() }}</strong>.</span>
+              } @else {
+                <span>Esto suele tardar entre 5 y 20 segundos.</span>
+              }
             } @else {
-              Tu suscripción se activa automáticamente en cuanto el webhook firmado de {{ providerLabel() }} confirma el cobro.
+              Tu suscripción se activa automáticamente en cuanto {{ providerLabel() }} confirma el cobro.
+              @if (lastIntentStatus()) {
+                <span>Último estado: <strong class="font-mono">{{ lastIntentStatus() }}</strong>.</span>
+              }
               Podés pulsar «Actualizar estado» en unos segundos.
             }
           </p>
@@ -707,6 +715,8 @@ export class SuscripcionPage implements OnInit, OnDestroy {
   readonly cardWidgetMounted = signal(false);
   readonly submittingSinpe = signal(false);
   readonly submittingTransfer = signal(false);
+  readonly activePaymentIntentId = signal<string | null>(null);
+  readonly lastIntentStatus = signal<string | null>(null);
 
   readonly billingStatus = signal<BillingStatus | null>(null);
   readonly planes = signal<Plan[]>([]);
@@ -760,6 +770,11 @@ export class SuscripcionPage implements OnInit, OnDestroy {
       this.transferForm.controls.email.setValue(userEmail);
     }
 
+    const storedPi = this.readStoredIntentId();
+    if (storedPi) {
+      this.activePaymentIntentId.set(storedPi);
+    }
+
     const state = this.route.snapshot.queryParamMap.get('checkout');
     const prevFechaFin = this.auth.suscripcion()?.fecha_fin ?? null;
 
@@ -773,13 +788,59 @@ export class SuscripcionPage implements OnInit, OnDestroy {
 
     await this.loadData();
 
-    if (state === 'success') {
+    if (storedPi) {
+      await this.tryConfirmActiveIntent();
+    }
+
+    if (state === 'success' && !this.paymentConfirmed()) {
       const updatedFechaFin = this.auth.suscripcion()?.fecha_fin ?? null;
       if (prevFechaFin && updatedFechaFin && updatedFechaFin !== prevFechaFin) {
         this.paymentConfirmed.set(true);
       } else {
         this.startWebhookPolling(this.pagos().length, prevFechaFin, 8);
       }
+    }
+  }
+
+  private readStoredIntentId(): string | null {
+    try {
+      return sessionStorage.getItem('agendaflow_last_pi');
+    } catch {
+      return null;
+    }
+  }
+
+  private saveStoredIntentId(intentId: string | null): void {
+    this.activePaymentIntentId.set(intentId);
+    try {
+      if (intentId) sessionStorage.setItem('agendaflow_last_pi', intentId);
+      else sessionStorage.removeItem('agendaflow_last_pi');
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  private async tryConfirmActiveIntent(): Promise<boolean> {
+    const neg = this.auth.negocio();
+    const piId = this.activePaymentIntentId();
+    if (!neg || !piId) return false;
+
+    try {
+      const res = await this.api.confirmarIntentOnvo(neg.id, piId);
+      this.lastIntentStatus.set(res.status);
+      if (res.confirmed) {
+        this.saveStoredIntentId(null);
+        this.clearPollTimer();
+        await this.auth.loadMe();
+        await this.loadData(true);
+        this.paymentConfirmed.set(true);
+        this.pollingWebhook.set(false);
+        this.toast.success('¡Pago confirmado y registrado en tu historial!');
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
     }
   }
 
@@ -829,8 +890,11 @@ export class SuscripcionPage implements OnInit, OnDestroy {
   async refrescarEstado(): Promise<void> {
     this.refreshing.set(true);
     try {
-      await this.auth.loadMe();
-      await this.loadData(true);
+      const confirmed = await this.tryConfirmActiveIntent();
+      if (!confirmed) {
+        await this.auth.loadMe();
+        await this.loadData(true);
+      }
     } finally {
       this.refreshing.set(false);
     }
@@ -872,6 +936,9 @@ export class SuscripcionPage implements OnInit, OnDestroy {
         ensureOnvoSdkLoaded(),
       ]);
 
+      this.saveStoredIntentId(intent.paymentIntentId);
+      this.lastIntentStatus.set(null);
+      this.paymentConfirmed.set(false);
       this.cardWidgetMounted.set(true);
 
       // Esperar al siguiente tick para asegurar que el contenedor esté visible
@@ -891,9 +958,14 @@ export class SuscripcionPage implements OnInit, OnDestroy {
             paymentIntentId: intent.paymentIntentId,
             paymentType: 'one_time',
             onSuccess: () => {
-              this.toast.success('Pago procesado. Confirmando activación...');
+              this.toast.success('Pago procesado. Verificando con ONVO Pay...');
               this.resetCardWidget();
-              this.startWebhookPolling(baselinePagos, baselineFechaFin, 12);
+              void (async () => {
+                const confirmed = await this.tryConfirmActiveIntent();
+                if (!confirmed) {
+                  this.startWebhookPolling(baselinePagos, baselineFechaFin, 12);
+                }
+              })();
             },
             onError: (data) => {
               const cardMsg = data?.details?.card ?? data?.message ?? 'No se pudo procesar la tarjeta.';
@@ -931,6 +1003,9 @@ export class SuscripcionPage implements OnInit, OnDestroy {
         holderName: raw.holderName.trim(),
         email: raw.email.trim(),
       });
+      this.saveStoredIntentId(res.paymentIntentId);
+      this.lastIntentStatus.set(res.status);
+      this.paymentConfirmed.set(false);
       this.sinpeInstructions.set(res);
       this.toast.success('Orden SINPE Móvil creada. Seguí las instrucciones para completar el pago.');
       this.startWebhookPolling(baselinePagos, baselineFechaFin, 12);
@@ -960,6 +1035,9 @@ export class SuscripcionPage implements OnInit, OnDestroy {
         holderName: raw.holderName.trim(),
         email: raw.email.trim(),
       });
+      this.saveStoredIntentId(res.paymentIntentId);
+      this.lastIntentStatus.set(res.status);
+      this.paymentConfirmed.set(false);
       this.transferInstructions.set(res);
       this.toast.success('Orden de transferencia creada. Esperando confirmación del banco.');
       this.startWebhookPolling(baselinePagos, baselineFechaFin, 12);
@@ -1008,6 +1086,9 @@ export class SuscripcionPage implements OnInit, OnDestroy {
     const tick = async () => {
       attempts += 1;
       try {
+        const confirmed = await this.tryConfirmActiveIntent();
+        if (confirmed) return;
+
         await this.auth.loadMe();
         const subId = this.auth.suscripcion()?.id;
         if (subId) {
@@ -1019,6 +1100,7 @@ export class SuscripcionPage implements OnInit, OnDestroy {
           this.pagos().length > baselinePagosCount ||
           (baselineFechaFin !== null && newFechaFin !== baselineFechaFin)
         ) {
+          this.saveStoredIntentId(null);
           this.paymentConfirmed.set(true);
           this.pollingWebhook.set(false);
           this.toast.success('¡Suscripción activada correctamente!');

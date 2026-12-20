@@ -16,6 +16,7 @@ import type {
   BillingProvider,
   BillingProviderName,
   CreateCheckoutParams,
+  VerifiedPaymentEvent,
 } from './providers/billing-provider.interface';
 import { StripeBillingProvider } from './providers/stripe-billing.provider';
 import { OnvoBillingProvider } from './providers/onvo-billing.provider';
@@ -260,6 +261,78 @@ export class BillingService {
     return result;
   }
 
+  async confirmOnvoPaymentIntent(
+    negocioId: string,
+    paymentIntentId: string,
+    user: User,
+    accessToken: string,
+    ip: string,
+  ) {
+    const userClient = this.supabase.getUserClient(accessToken);
+    const { data: miembro } = await userClient
+      .from('miembros_negocio')
+      .select('rol')
+      .eq('negocio_id', negocioId)
+      .eq('user_id', user.id)
+      .eq('activo', true)
+      .maybeSingle();
+
+    if (!miembro || !['owner', 'admin'].includes(miembro.rol)) {
+      throw new ForbiddenException({
+        code: 'NO_AUTORIZADO',
+        message: 'Solo el administrador del negocio puede confirmar la suscripción.',
+      });
+    }
+
+    const { status, payment } = await this.onvoProvider.fetchAndVerifyPaymentIntent(
+      paymentIntentId,
+      negocioId,
+    );
+
+    if (!payment) {
+      return { confirmed: false, status };
+    }
+
+    const result = await this.persistVerifiedPayment(payment, ip);
+    return { confirmed: true, status: 'succeeded', result };
+  }
+
+  private async persistVerifiedPayment(parsed: VerifiedPaymentEvent, ip: string) {
+    const serviceClient = this.supabase.getServiceClient();
+    const { data, error } = await serviceClient.rpc('billing_procesar_pago_webhook', {
+      p_provider: parsed.provider,
+      p_event_id: parsed.eventId,
+      p_event_type: parsed.eventType,
+      p_negocio_id: parsed.negocioId,
+      p_plan_id: parsed.planId,
+      p_monto: parsed.monto,
+      p_moneda: parsed.moneda,
+      p_periodo_desde: parsed.periodoDesde,
+      p_periodo_hasta: parsed.periodoHasta,
+      p_customer_id: (parsed.customerId || null) as unknown as string,
+      p_subscription_id: (parsed.subscriptionId || null) as unknown as string,
+      p_payment_intent_id: (parsed.paymentIntentId || null) as unknown as string,
+      p_card_brand: parsed.cardBrand ?? undefined,
+      p_card_last4: parsed.cardLast4 ?? undefined,
+      p_ip: ip,
+    });
+    throwIfSupabaseError(error);
+
+    this.logger.log(
+      JSON.stringify(
+        redactSensitive({
+          event: 'webhook_payment_processed',
+          provider: parsed.provider,
+          eventId: parsed.eventId,
+          eventType: parsed.eventType,
+          negocioId: parsed.negocioId,
+          result: data,
+        }),
+      ),
+    );
+    return data;
+  }
+
   async createPortal(negocioId: string, user: User, accessToken: string, ip: string) {
     const userClient = this.supabase.getUserClient(accessToken);
 
@@ -334,37 +407,7 @@ export class BillingService {
     const serviceClient = this.supabase.getServiceClient();
 
     if (parsed.kind === 'payment') {
-      const { data, error } = await serviceClient.rpc('billing_procesar_pago_webhook', {
-        p_provider: parsed.provider,
-        p_event_id: parsed.eventId,
-        p_event_type: parsed.eventType,
-        p_negocio_id: parsed.negocioId,
-        p_plan_id: parsed.planId,
-        p_monto: parsed.monto,
-        p_moneda: parsed.moneda,
-        p_periodo_desde: parsed.periodoDesde,
-        p_periodo_hasta: parsed.periodoHasta,
-        p_customer_id: (parsed.customerId || null) as unknown as string,
-        p_subscription_id: (parsed.subscriptionId || null) as unknown as string,
-        p_payment_intent_id: (parsed.paymentIntentId || null) as unknown as string,
-        p_card_brand: parsed.cardBrand ?? undefined,
-        p_card_last4: parsed.cardLast4 ?? undefined,
-        p_ip: ip,
-      });
-      throwIfSupabaseError(error);
-
-      this.logger.log(
-        JSON.stringify(
-          redactSensitive({
-            event: 'webhook_payment_processed',
-            provider: parsed.provider,
-            eventId: parsed.eventId,
-            eventType: parsed.eventType,
-            negocioId: parsed.negocioId,
-            result: data,
-          }),
-        ),
-      );
+      const data = await this.persistVerifiedPayment(parsed, ip);
       return { received: true, status: 'processed', result: data };
     }
 

@@ -1,6 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   Logger,
   OnModuleInit,
@@ -11,6 +12,7 @@ import type {
   BillingProvider,
   CreateCheckoutParams,
   CreatePortalParams,
+  VerifiedPaymentEvent,
   VerifiedWebhookResult,
 } from './billing-provider.interface';
 
@@ -44,6 +46,7 @@ interface OnvoPaymentIntentResponse {
   customerId?: string | null;
   metadata?: Record<string, string>;
   paymentMethod?: {
+    type?: string;
     card?: {
       brand?: string | null;
       last4?: string | null;
@@ -140,6 +143,22 @@ export function verifyOnvoSignature(
     throw new BadRequestException({
       code: 'WEBHOOK_FIRMA_INVALIDA',
       message: 'Firma criptográfica de webhook ONVO inválida o expirada.',
+    });
+  }
+}
+
+/**
+ * Compatibilidad con webhooks heredados de ONVO Pay que envían `X-Webhook-Secret`
+ * en lugar de `X-Onvo-Signature`. Compara en tiempo constante y siempre se combina
+ * con re-consulta server-to-server (Capa 7).
+ */
+export function verifyOnvoLegacySecret(receivedSecret: string, expectedSecret: string): void {
+  const recBuf = Buffer.from(receivedSecret.trim(), 'utf8');
+  const expBuf = Buffer.from(expectedSecret.trim(), 'utf8');
+  if (recBuf.length === 0 || recBuf.length !== expBuf.length || !timingSafeEqual(recBuf, expBuf)) {
+    throw new BadRequestException({
+      code: 'WEBHOOK_FIRMA_INVALIDA',
+      message: 'Secreto de webhook ONVO inválido.',
     });
   }
 }
@@ -555,8 +574,12 @@ export class OnvoBillingProvider implements BillingProvider, OnModuleInit {
       });
     }
 
-    // Capa 2 & 6: HMAC-SHA256 sobre rawBody + tolerancia anti-replay de 300s
-    verifyOnvoSignature(rawBody, signature, this.webhookSecret, 300);
+    // Capa 2 & 6: HMAC-SHA256 sobre rawBody + anti-replay 300s (o secreto heredado X-Webhook-Secret)
+    if (signature.includes('t=') && signature.includes('v1=')) {
+      verifyOnvoSignature(rawBody, signature, this.webhookSecret, 300);
+    } else {
+      verifyOnvoLegacySecret(signature, this.webhookSecret);
+    }
 
     let payload: OnvoWebhookEnvelope;
     try {
@@ -655,10 +678,12 @@ export class OnvoBillingProvider implements BillingProvider, OnModuleInit {
 
       const cardInfo = await this.fetchCardSummary(session.paymentIntentId ?? null);
 
+      const canonicalEventId = `onvo_cs:${session.id ?? objId}`;
+
       return {
         kind: 'payment',
         provider: 'onvo',
-        eventId,
+        eventId: canonicalEventId,
         eventType,
         negocioId,
         planId,
@@ -814,11 +839,20 @@ export class OnvoBillingProvider implements BillingProvider, OnModuleInit {
       const desde = new Date();
       const hasta = new Date(desde.getTime() + duracionDias * 86_400_000);
 
+      const metodo =
+        meta['metodo'] ||
+        (pi.paymentMethod?.type === 'mobile_number'
+          ? 'sinpe'
+          : pi.paymentMethod?.type === 'bank_deposit'
+            ? 'transferencia'
+            : 'tarjeta');
+      const canonicalEventId = `onvo_pi:${pi.id ?? objId}`;
+
       return {
         kind: 'payment',
         provider: 'onvo',
-        eventId,
-        eventType,
+        eventId: canonicalEventId,
+        eventType: `payment_intent.succeeded:${metodo}`,
         negocioId,
         planId,
         monto,
@@ -835,6 +869,81 @@ export class OnvoBillingProvider implements BillingProvider, OnModuleInit {
 
     // Otros eventos no manejados se ignoran
     return { kind: 'ignored', provider: 'onvo', eventId, eventType };
+  }
+
+  /**
+   * Consulta server-to-server (Capa 7) un PaymentIntent en ONVO Pay para confirmar
+   * al instante desde el backend cuando el cliente termina de pagar (o reanuda tras 3DS).
+   * Usa la clave canónica `onvo_pi:<id>` para que webhook + consulta nunca dupliquen el pago.
+   */
+  async fetchAndVerifyPaymentIntent(
+    paymentIntentId: string,
+    expectedNegocioId: string,
+  ): Promise<{ status: string; payment: VerifiedPaymentEvent | null }> {
+    const pi = await this.onvoRequest<OnvoPaymentIntentResponse>(
+      `/v1/payment-intents/${encodeURIComponent(paymentIntentId)}`,
+    );
+
+    const meta = pi.metadata ?? {};
+    if (meta['negocio_id'] && meta['negocio_id'] !== expectedNegocioId) {
+      throw new ForbiddenException({
+        code: 'NO_AUTORIZADO',
+        message: 'La orden de pago no pertenece a este negocio.',
+      });
+    }
+
+    const status = String(pi.status ?? 'unknown');
+    if (status !== 'succeeded') {
+      return { status, payment: null };
+    }
+
+    const planId = meta['plan_id'] ?? '';
+    if (!planId) {
+      throw new BadRequestException({
+        code: 'METADATA_INCOMPLETA',
+        message: 'La orden de pago no contiene plan_id.',
+      });
+    }
+
+    const metodo =
+      meta['metodo'] ||
+      (pi.paymentMethod?.type === 'mobile_number'
+        ? 'sinpe'
+        : pi.paymentMethod?.type === 'bank_deposit'
+          ? 'transferencia'
+          : 'tarjeta');
+
+    const minorAmount = typeof pi.amount === 'number' ? pi.amount : 0;
+    const monto = Number((minorAmount / 100).toFixed(2));
+    const moneda = String(pi.currency ?? meta['expected_currency'] ?? 'CRC')
+      .trim()
+      .toUpperCase();
+
+    const duracionDias = Math.max(1, Number(meta['plan_duracion_dias']) || 30);
+    const desde = new Date();
+    const hasta = new Date(desde.getTime() + duracionDias * 86_400_000);
+    const resolvedId = pi.id ?? paymentIntentId;
+
+    return {
+      status: 'succeeded',
+      payment: {
+        kind: 'payment',
+        provider: 'onvo',
+        eventId: `onvo_pi:${resolvedId}`,
+        eventType: `payment_intent.succeeded:${metodo}`,
+        negocioId: expectedNegocioId,
+        planId,
+        monto,
+        moneda,
+        periodoDesde: desde.toISOString(),
+        periodoHasta: hasta.toISOString(),
+        customerId: pi.customerId ?? null,
+        subscriptionId: null,
+        paymentIntentId: resolvedId,
+        cardBrand: pi.paymentMethod?.card?.brand ?? null,
+        cardLast4: pi.paymentMethod?.card?.last4 ?? null,
+      },
+    };
   }
 
   private async fetchCardSummary(

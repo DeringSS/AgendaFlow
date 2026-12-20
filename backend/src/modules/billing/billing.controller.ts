@@ -16,6 +16,7 @@ import { AccessToken, CurrentUser } from '../../common/decorators/current-user.d
 import { Public } from '../../common/decorators/public.decorator';
 import { BillingService } from './billing.service';
 import {
+  ConfirmPaymentIntentDto,
   CreateBankTransferDto,
   CreateCheckoutDto,
   CreatePortalDto,
@@ -98,6 +99,27 @@ export class BillingController {
     return this.billingService.createOnvoBankTransferPayment(dto, user, token, clientIp(req));
   }
 
+  @Post('onvo/confirmar-intent')
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ApiOperation({
+    summary: 'Verificar server-to-server un PaymentIntent en ONVO Pay y acreditar si está succeeded',
+  })
+  confirmarOnvoIntent(
+    @Body() dto: ConfirmPaymentIntentDto,
+    @CurrentUser() user: User,
+    @AccessToken() token: string,
+    @Req() req: Request,
+  ) {
+    return this.billingService.confirmOnvoPaymentIntent(
+      dto.negocioId,
+      dto.paymentIntentId,
+      user,
+      token,
+      clientIp(req),
+    );
+  }
+
   @Post('portal')
   @ApiBearerAuth()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
@@ -117,9 +139,16 @@ export class BillingController {
   onvoWebhook(
     @Req() req: RawBodyRequest<Request>,
     @Headers('x-onvo-signature') signature: string | undefined,
+    @Headers('x-webhook-secret') legacySecret: string | undefined,
     @Headers('x-onvo-event-id') eventId: string | undefined,
   ) {
-    return this.billingService.handleWebhook('onvo', req.rawBody, signature, clientIp(req), eventId);
+    return this.billingService.handleWebhook(
+      'onvo',
+      req.rawBody,
+      signature ?? legacySecret,
+      clientIp(req),
+      eventId,
+    );
   }
 
   @Public()

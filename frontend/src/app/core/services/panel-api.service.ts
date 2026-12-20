@@ -347,6 +347,18 @@ export class PanelApiService {
     );
   }
 
+  confirmarIntentOnvo(
+    negocioId: string,
+    paymentIntentId: string,
+  ): Promise<{ confirmed: boolean; status: string; result?: unknown }> {
+    return firstValueFrom(
+      this.http.post<{ confirmed: boolean; status: string; result?: unknown }>(
+        `${this.apiUrl}/billing/onvo/confirmar-intent`,
+        { negocioId, paymentIntentId },
+      ),
+    );
+  }
+
   listarAuditoriaBilling(negocioId?: string): Promise<BillingAuditEntry[]> {
     const params: Record<string, string> = {};
     if (negocioId) params['negocioId'] = negocioId;

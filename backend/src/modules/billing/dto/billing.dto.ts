@@ -87,3 +87,15 @@ export class CreateBankTransferDto {
   @IsEmail()
   email: string;
 }
+
+export class ConfirmPaymentIntentDto {
+  @ApiProperty()
+  @IsUUID()
+  negocioId: string;
+
+  @ApiProperty()
+  @IsString()
+  @MinLength(5)
+  @MaxLength(120)
+  paymentIntentId: string;
+}

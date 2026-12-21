@@ -21,30 +21,30 @@ import {
     <div class="mx-auto max-w-2xl space-y-6">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <a routerLink="/panel/agenda" class="text-xs font-medium text-slate-500 hover:text-slate-900">
+          <a routerLink="/panel/agenda" class="text-xs font-medium text-cyan-300 hover:text-cyan-200 hover:underline">
             ← Volver a la agenda
           </a>
-          <h1 class="mt-0.5 text-2xl font-bold text-slate-900">Nueva cita manual</h1>
-          <p class="text-sm text-slate-600">
+          <h1 class="mt-1 font-display text-2xl font-bold text-white">Nueva cita manual</h1>
+          <p class="text-sm text-slate-400">
             Agendá un cliente que llamó o llegó directo al local.
           </p>
         </div>
       </div>
 
       @if (loading()) {
-        <div class="py-12 text-center text-sm text-slate-500">Cargando catálogo...</div>
+        <div class="py-12 text-center text-sm text-slate-400">Cargando catálogo...</div>
       } @else {
         <form
           [formGroup]="form"
           (ngSubmit)="submit()"
-          class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6"
+          class="af-glass space-y-5 rounded-2xl p-6"
         >
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Servicio</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Servicio</label>
               <select
                 formControlName="servicioId"
-                class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 text-sm"
               >
                 <option value="">Elegí un servicio...</option>
                 @for (s of servicios(); track s.id) {
@@ -56,10 +56,10 @@ import {
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Profesional</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Profesional</label>
               <select
                 formControlName="profesionalId"
-                class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 text-sm"
               >
                 <option value="">Elegí un profesional...</option>
                 @for (p of profesionales(); track p.id) {
@@ -69,33 +69,33 @@ import {
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Fecha</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Fecha</label>
               <input
                 type="date"
                 formControlName="fecha"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
               />
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Hora</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Hora</label>
               <input
                 type="time"
                 formControlName="hora"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
               />
             </div>
           </div>
 
-          <div class="space-y-4 border-t border-slate-100 pt-4">
+          <div class="space-y-4 border-t border-white/[0.08] pt-4">
             @if (clientes().length > 0) {
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium text-slate-600">
+                <label class="block text-xs font-medium text-slate-400">
                   Autocompletar cliente existente (opcional)
                 </label>
                 <select
                   (change)="onSelectCliente($event)"
-                  class="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 focus:border-slate-900 focus:outline-none"
+                  class="af-input h-10 w-full rounded-xl px-3 text-sm"
                 >
                   <option value="">Nuevo cliente / escribir manualmente...</option>
                   @for (c of clientes(); track c.id) {
@@ -107,33 +107,33 @@ import {
 
             <div class="grid gap-4 sm:grid-cols-2">
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Nombre del cliente</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Nombre del cliente</label>
                 <input
                   type="text"
                   formControlName="clienteNombre"
                   placeholder="Ej. Diego Vargas"
-                  class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                  class="af-input h-10 w-full rounded-xl px-3 text-sm"
                 />
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">WhatsApp</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">WhatsApp</label>
                 <input
                   type="tel"
                   formControlName="clienteWhatsapp"
                   placeholder="8888-7766"
-                  class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                  class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
                 />
               </div>
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Notas internas (opcional)</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Notas internas (opcional)</label>
               <textarea
                 rows="2"
                 formControlName="notasInternas"
                 placeholder="Solo visible en tu panel"
-                class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input w-full rounded-xl p-3 text-sm"
               ></textarea>
             </div>
           </div>
@@ -141,14 +141,14 @@ import {
           <div class="flex justify-end gap-2 pt-2">
             <a
               routerLink="/panel/agenda"
-              class="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              class="af-btn-secondary inline-flex h-10 items-center rounded-xl px-4 text-sm font-medium"
             >
               Cancelar
             </a>
             <button
               type="submit"
               [disabled]="!auth.negocioOperativo() || form.invalid || submitting()"
-              class="h-10 rounded-lg bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              class="af-btn-primary h-10 rounded-xl px-5 text-sm"
             >
               {{ submitting() ? 'Agendando...' : 'Agendar cita' }}
             </button>

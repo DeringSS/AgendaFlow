@@ -51,6 +51,15 @@
   a[href] {
     cursor: pointer;
   }
+
+  select option {
+    background-color: #0d1220;
+    color: #f8fafc;
+  }
+
+  input[type='checkbox'] {
+    accent-color: #22d3ee;
+  }
 }
 
 .af-grid-bg {

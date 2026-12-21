@@ -84,8 +84,8 @@ function ensureOnvoSdkLoaded(): Promise<void> {
     <div class="space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">Mi suscripción</h1>
-          <p class="text-sm text-slate-600">
+          <h1 class="font-display text-2xl font-bold text-white">Mi suscripción</h1>
+          <p class="text-sm text-slate-400">
             Pagos seguros tokenizados (PCI-DSS · 3D Secure 2) con tarjeta, SINPE Móvil o transferencia.
           </p>
         </div>
@@ -93,7 +93,7 @@ function ensureOnvoSdkLoaded(): Promise<void> {
           type="button"
           [disabled]="refreshing()"
           (click)="refrescarEstado()"
-          class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          class="af-btn-secondary inline-flex h-9 items-center justify-center rounded-lg px-3 text-xs font-semibold disabled:opacity-50"
         >
           {{ refreshing() ? 'Actualizando...' : 'Actualizar estado' }}
         </button>
@@ -101,73 +101,73 @@ function ensureOnvoSdkLoaded(): Promise<void> {
 
       <!-- Resultado de retorno / confirmación de webhook -->
       @if (paymentConfirmed()) {
-        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <p class="font-bold">¡Pago confirmado y suscripción activada!</p>
-          <p class="mt-0.5 text-xs text-emerald-800">
+        <div class="rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-4 text-sm text-emerald-100 backdrop-blur">
+          <p class="font-display font-bold text-emerald-200">¡Pago confirmado y suscripción activada!</p>
+          <p class="mt-0.5 text-xs text-emerald-200/80">
             El webhook firmado de {{ providerLabel() }} confirmó tu cobro y actualizó tu vigencia.
           </p>
         </div>
       } @else if (checkoutState() === 'success' || pollingWebhook()) {
-        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <p class="font-bold">¡Pago enviado a verificación segura!</p>
-          <p class="mt-0.5 text-xs text-emerald-800">
+        <div class="rounded-2xl border border-cyan-400/35 bg-cyan-500/10 p-4 text-sm text-cyan-100 backdrop-blur">
+          <p class="font-display font-bold text-cyan-200">¡Pago enviado a verificación segura!</p>
+          <p class="mt-0.5 text-xs text-cyan-100/80">
             @if (pollingWebhook()) {
               Confirmando automáticamente con {{ providerLabel() }}...
               @if (lastIntentStatus()) {
-                <span>Estado actual en {{ providerLabel() }}: <strong class="font-mono">{{ lastIntentStatus() }}</strong>.</span>
+                <span>Estado actual en {{ providerLabel() }}: <strong class="font-mono text-white">{{ lastIntentStatus() }}</strong>.</span>
               } @else {
                 <span>Esto suele tardar entre 5 y 20 segundos.</span>
               }
             } @else {
               Tu suscripción se activa automáticamente en cuanto {{ providerLabel() }} confirma el cobro.
               @if (lastIntentStatus()) {
-                <span>Último estado: <strong class="font-mono">{{ lastIntentStatus() }}</strong>.</span>
+                <span>Último estado: <strong class="font-mono text-white">{{ lastIntentStatus() }}</strong>.</span>
               }
               Podés pulsar «Actualizar estado» en unos segundos.
             }
           </p>
         </div>
       } @else if (checkoutState() === 'cancel') {
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+        <div class="af-glass rounded-2xl p-4 text-sm text-slate-300">
           El proceso de pago fue cancelado. No se realizó ningún cobro.
         </div>
       }
 
       <!-- Resumen de suscripción actual -->
       @if (auth.suscripcion(); as sub) {
-        <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+        <div class="af-glass space-y-4 rounded-2xl p-6">
           <div class="grid gap-4 sm:grid-cols-3">
             <div>
-              <p class="text-xs font-medium text-slate-500">Estado actual</p>
+              <p class="text-xs font-medium text-slate-400">Estado actual</p>
               <span
-                class="mt-1 inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase"
+                class="mt-1.5 inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase"
                 [class]="estadoBadgeClass(sub.estado)"
               >
                 {{ sub.estado }}
               </span>
               @if (sub.cancel_at_period_end) {
-                <p class="mt-1 text-xs text-amber-700">Se cancelará al finalizar el periodo.</p>
+                <p class="mt-1 text-xs text-amber-300">Se cancelará al finalizar el periodo.</p>
               }
             </div>
             <div>
-              <p class="text-xs font-medium text-slate-500">Vence el</p>
-              <p class="mt-1 text-lg font-bold text-slate-900">
+              <p class="text-xs font-medium text-slate-400">Vence el</p>
+              <p class="mt-1 font-mono text-lg font-semibold text-white">
                 {{ formatFechaCorta(sub.fecha_fin, auth.negocio()?.zona_horaria) }}
               </p>
             </div>
             <div>
-              <p class="text-xs font-medium text-slate-500">Días restantes</p>
-              <p class="mt-1 text-lg font-bold text-slate-900">
+              <p class="text-xs font-medium text-slate-400">Días restantes</p>
+              <p class="mt-1 font-mono text-lg font-semibold text-cyan-300">
                 {{ diasRestantes() }} {{ diasRestantes() === 1 ? 'día' : 'días' }}
               </p>
             </div>
           </div>
 
           @if (sub.card_last4 || (billingStatus()?.supportsPortal && sub.provider === 'stripe' && sub.provider_customer_id)) {
-            <div class="flex flex-col justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
-              <div class="text-sm text-slate-700">
-                <p class="text-xs font-medium text-slate-500">Último método de pago guardado (tokenizado)</p>
-                <p class="font-semibold uppercase">
+            <div class="flex flex-col justify-between gap-3 border-t border-white/[0.08] pt-4 sm:flex-row sm:items-center">
+              <div class="text-sm text-slate-300">
+                <p class="text-xs font-medium text-slate-400">Último método de pago guardado (tokenizado)</p>
+                <p class="font-mono font-semibold uppercase text-white">
                   {{ sub.card_brand ?? 'Tarjeta' }}
                   @if (sub.card_last4) {
                     •••• {{ sub.card_last4 }}
@@ -179,7 +179,7 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                   type="button"
                   [disabled]="openingPortal()"
                   (click)="abrirPortal()"
-                  class="h-10 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                  class="af-btn-secondary h-10 rounded-lg px-4 text-xs font-semibold disabled:opacity-50"
                 >
                   {{ openingPortal() ? 'Abriendo portal...' : 'Administrar tarjeta / facturas' }}
                 </button>
@@ -191,26 +191,26 @@ function ensureOnvoSdkLoaded(): Promise<void> {
 
       <!-- Alertas de configuración de backend -->
       @if (billingStatusError()) {
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-200">
           <span>
             No se pudo consultar el estado de pagos en el servidor (puede estar iniciando en Render).
           </span>
           <button
             type="button"
             (click)="loadData()"
-            class="rounded-md bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700"
+            class="rounded-md bg-amber-400 px-2.5 py-1 font-semibold text-slate-950 hover:bg-amber-300"
           >
             Reintentar
           </button>
         </div>
       } @else if (billingStatus() && !billingStatus()!.configured) {
-        <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+        <div class="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-200">
           @if (billingStatus()!.provider === 'onvo' && !billingStatus()!.providers.onvo && !billingStatus()!.webhookReady) {
-            Faltan <strong>ONVO_SECRET_KEY</strong> y <strong>SUPABASE_SERVICE_ROLE_KEY</strong> en Render para habilitar el cobro con {{ providerLabel() }}.
+            Faltan <strong class="font-mono text-white">ONVO_SECRET_KEY</strong> y <strong class="font-mono text-white">SUPABASE_SERVICE_ROLE_KEY</strong> en Render para habilitar el cobro con {{ providerLabel() }}.
           } @else if (billingStatus()!.provider === 'onvo' && !billingStatus()!.providers.onvo) {
-            Falta configurar <strong>ONVO_SECRET_KEY</strong> en Render para habilitar el cobro con {{ providerLabel() }}.
+            Falta configurar <strong class="font-mono text-white">ONVO_SECRET_KEY</strong> en Render para habilitar el cobro con {{ providerLabel() }}.
           } @else if (!billingStatus()!.webhookReady) {
-            Falta configurar <strong>SUPABASE_SERVICE_ROLE_KEY</strong> en Render para procesar los webhooks de {{ providerLabel() }}.
+            Falta configurar <strong class="font-mono text-white">SUPABASE_SERVICE_ROLE_KEY</strong> en Render para procesar los webhooks de {{ providerLabel() }}.
           } @else {
             El cobro en línea estará activo apenas se configuren las llaves de {{ providerLabel() }} en Render.
           }
@@ -221,14 +221,14 @@ function ensureOnvoSdkLoaded(): Promise<void> {
       @if (planes().length > 0) {
         <section class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-lg font-semibold text-slate-900">1. Elegí tu plan</h2>
+            <h2 class="font-display text-lg font-semibold text-white">1. Elegí tu plan</h2>
             <div class="flex flex-wrap items-center gap-2">
               @if (billingStatus()?.mode === 'test') {
-                <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">
+                <span class="rounded-full bg-amber-400/10 px-2.5 py-1 text-xs font-semibold text-amber-300 ring-1 ring-inset ring-amber-400/30">
                   Modo Sandbox
                 </span>
               }
-              <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+              <span class="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-inset ring-emerald-400/30">
                 🔒 3D Secure 2 · 0 datos de tarjeta en AgendaFlow
               </span>
             </div>
@@ -239,49 +239,36 @@ function ensureOnvoSdkLoaded(): Promise<void> {
               <button
                 type="button"
                 (click)="seleccionarPlan(plan)"
-                class="flex flex-col justify-between gap-3 rounded-2xl border p-5 text-left transition-all"
+                class="af-glass flex flex-col justify-between gap-3 rounded-2xl p-5 text-left transition-all"
                 [class]="
                   selectedPlanId() === plan.id
-                    ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
-                    : 'border-slate-200 bg-white text-slate-900 hover:border-slate-400'
+                    ? 'border-cyan-400/60 bg-cyan-400/[0.08] shadow-[0_0_32px_-12px_rgba(34,211,238,0.4)]'
+                    : 'hover:border-white/20'
                 "
               >
                 <div>
                   <div class="flex items-center justify-between gap-2">
-                    <h3 class="font-bold">{{ plan.nombre }}</h3>
+                    <h3 class="font-display font-bold text-white">{{ plan.nombre }}</h3>
                     <div class="flex items-center gap-1.5">
                       @if (auth.suscripcion()?.plan_id === plan.id) {
-                        <span
-                          class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
-                          [class]="
-                            selectedPlanId() === plan.id
-                              ? 'bg-white/20 text-white'
-                              : 'bg-slate-100 text-slate-700'
-                          "
-                        >
+                        <span class="rounded-full bg-white/[0.1] px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-200">
                           Actual
                         </span>
                       }
                       @if (selectedPlanId() === plan.id) {
-                        <span class="rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-bold text-slate-950">
+                        <span class="rounded-full bg-cyan-400 px-2 py-0.5 text-[10px] font-bold text-slate-950">
                           Elegido
                         </span>
                       }
                     </div>
                   </div>
-                  <p class="mt-2 text-2xl font-extrabold">
+                  <p class="mt-2 font-mono text-2xl font-semibold text-white">
                     {{ formatPrecio(plan.precio, plan.moneda) }}
-                    <span
-                      class="text-sm font-normal"
-                      [class]="selectedPlanId() === plan.id ? 'text-slate-300' : 'text-slate-500'"
-                    >
+                    <span class="font-sans text-sm font-normal text-slate-400">
                       / {{ plan.duracion_dias >= 360 ? 'año' : 'mes' }}
                     </span>
                   </p>
-                  <p
-                    class="mt-1.5 text-xs"
-                    [class]="selectedPlanId() === plan.id ? 'text-slate-300' : 'text-slate-600'"
-                  >
+                  <p class="mt-1.5 text-xs text-slate-400">
                     Hasta {{ plan.max_profesionales ?? 'múltiples' }} profesionales y citas ilimitadas.
                   </p>
                 </div>
@@ -292,16 +279,16 @@ function ensureOnvoSdkLoaded(): Promise<void> {
 
         <!-- Paso 2: Selección de método de pago y formulario -->
         @if (selectedPlan(); as plan) {
-          <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <section class="af-glass space-y-4 rounded-2xl p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
               <div>
-                <h2 class="text-lg font-semibold text-slate-900">2. Elegí tu método de pago</h2>
-                <p class="text-xs text-slate-500">
-                  Total a pagar por <strong>{{ plan.nombre }}</strong>:
-                  <strong class="text-slate-900">{{ formatPrecio(plan.precio, plan.moneda) }}</strong>
+                <h2 class="font-display text-lg font-semibold text-white">2. Elegí tu método de pago</h2>
+                <p class="text-xs text-slate-400">
+                  Total a pagar por <strong class="text-slate-200">{{ plan.nombre }}</strong>:
+                  <strong class="font-mono text-cyan-300">{{ formatPrecio(plan.precio, plan.moneda) }}</strong>
                 </p>
               </div>
-              <span class="text-xs font-medium text-slate-500">Procesado por {{ providerLabel() }}</span>
+              <span class="font-mono text-[11px] text-slate-400">Procesado por {{ providerLabel() }}</span>
             </div>
 
             <!-- Tabs de métodos -->
@@ -309,11 +296,11 @@ function ensureOnvoSdkLoaded(): Promise<void> {
               <button
                 type="button"
                 (click)="seleccionarMetodo('tarjeta')"
-                class="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors"
+                class="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-all"
                 [class]="
                   selectedMethod() === 'tarjeta'
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200 shadow-[0_0_20px_-10px_rgba(34,211,238,0.5)]'
+                    : 'border-white/10 bg-[#06080F]/60 text-slate-400 hover:border-white/20 hover:text-white'
                 "
               >
                 <span>💳</span>
@@ -323,11 +310,11 @@ function ensureOnvoSdkLoaded(): Promise<void> {
               <button
                 type="button"
                 (click)="seleccionarMetodo('sinpe')"
-                class="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors"
+                class="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-all"
                 [class]="
                   selectedMethod() === 'sinpe'
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200 shadow-[0_0_20px_-10px_rgba(34,211,238,0.5)]'
+                    : 'border-white/10 bg-[#06080F]/60 text-slate-400 hover:border-white/20 hover:text-white'
                 "
               >
                 <span>📱</span>
@@ -337,11 +324,11 @@ function ensureOnvoSdkLoaded(): Promise<void> {
               <button
                 type="button"
                 (click)="seleccionarMetodo('transferencia')"
-                class="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors"
+                class="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-all"
                 [class]="
                   selectedMethod() === 'transferencia'
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200 shadow-[0_0_20px_-10px_rgba(34,211,238,0.5)]'
+                    : 'border-white/10 bg-[#06080F]/60 text-slate-400 hover:border-white/20 hover:text-white'
                 "
               >
                 <span>🏦</span>
@@ -353,10 +340,10 @@ function ensureOnvoSdkLoaded(): Promise<void> {
             @if (selectedMethod() === 'tarjeta') {
               <div class="space-y-4 pt-2">
                 @if (billingStatus()?.mode === 'test') {
-                  <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  <div class="rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-xs text-amber-200">
                     <strong>Tarjetas de prueba (Sandbox):</strong>
-                    Aprobada Visa <code class="rounded bg-white px-1 font-mono">4242 4242 4242 4242</code> ·
-                    3DS <code class="rounded bg-white px-1 font-mono">4000 0000 0000 3220</code> ·
+                    Aprobada Visa <code class="rounded bg-black/40 px-1.5 py-0.5 font-mono text-amber-100">4242 4242 4242 4242</code> ·
+                    3DS <code class="rounded bg-black/40 px-1.5 py-0.5 font-mono text-amber-100">4000 0000 0000 3220</code> ·
                     Cualquier fecha futura y CVC de 3 dígitos.
                   </div>
                 }
@@ -368,7 +355,7 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                         type="button"
                         [disabled]="loadingCardWidget()"
                         (click)="cargarFormularioTarjeta()"
-                        class="h-11 w-full rounded-xl bg-slate-900 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                        class="af-btn-primary h-11 w-full rounded-xl text-sm"
                       >
                         {{
                           loadingCardWidget()
@@ -377,29 +364,30 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                         }}
                       </button>
                     }
+                    <!-- Superficie clara para que los inputs internos del iframe de ONVO Pay tengan contraste óptimo -->
                     <div
                       id="onvo-card-container"
-                      class="rounded-xl border border-slate-200 bg-slate-50/50 p-4"
+                      class="rounded-xl bg-white p-4 text-slate-900 shadow-lg ring-1 ring-cyan-400/35"
                       [class.hidden]="!cardWidgetMounted()"
                     ></div>
                     @if (cardWidgetMounted()) {
-                      <p class="text-[11px] text-slate-500">
+                      <p class="text-[11px] text-slate-400">
                         🔒 Los campos de número de tarjeta, titular, vencimiento y CVC se renderizan dentro del iframe seguro PCI-DSS de ONVO Pay. AgendaFlow nunca lee ni almacena tu tarjeta.
                       </p>
                     }
                   </div>
                 } @else {
-                  <div class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <p class="text-xs text-slate-700">
-                      Para mostrar los campos de <strong>número de tarjeta, titular, vencimiento y CVC</strong> incrustados aquí mismo, agregá
-                      <code class="rounded bg-white px-1 font-mono">ONVO_PUBLISHABLE_KEY</code>
-                      (tu llave pública <code class="font-mono">onvo_test_publishable_key_...</code>) en Render.
+                  <div class="space-y-3 rounded-xl border border-white/10 bg-[#06080F]/60 p-4">
+                    <p class="text-xs text-slate-300">
+                      Para mostrar los campos de <strong class="text-white">número de tarjeta, titular, vencimiento y CVC</strong> incrustados aquí mismo, agregá
+                      <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-cyan-300">ONVO_PUBLISHABLE_KEY</code>
+                      (tu llave pública <code class="font-mono text-slate-400">onvo_test_publishable_key_...</code>) en Render.
                     </p>
                     <button
                       type="button"
                       [disabled]="!billingStatus()?.configured || checkoutLoading()"
                       (click)="irACheckoutAlojado(plan)"
-                      class="h-11 w-full rounded-xl bg-slate-900 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                      class="af-btn-primary h-11 w-full rounded-xl text-sm"
                     >
                       {{
                         checkoutLoading()
@@ -416,41 +404,41 @@ function ensureOnvoSdkLoaded(): Promise<void> {
             @if (selectedMethod() === 'sinpe') {
               <div class="space-y-4 pt-2">
                 @if (billingStatus()?.mode === 'test') {
-                  <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  <div class="rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-xs text-amber-200">
                     <strong>SINPE Móvil de prueba (Sandbox):</strong>
-                    Teléfono exitoso <code class="rounded bg-white px-1 font-mono">+50688888888</code> (se acredita solo ~15 s después) ·
-                    Fallido <code class="rounded bg-white px-1 font-mono">+50688889521</code>.
+                    Teléfono exitoso <code class="rounded bg-black/40 px-1.5 py-0.5 font-mono text-amber-100">+50688888888</code> (se acredita solo ~15 s después) ·
+                    Fallido <code class="rounded bg-black/40 px-1.5 py-0.5 font-mono text-amber-100">+50688889521</code>.
                   </div>
                 }
 
                 @if (sinpeInstructions(); as info) {
-                  <div class="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950">
+                  <div class="space-y-3 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-5 text-sm text-emerald-100">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                      <p class="font-bold">Orden SINPE Móvil creada</p>
-                      <span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                      <p class="font-display font-bold text-emerald-200">Orden SINPE Móvil creada</p>
+                      <span class="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
                         {{ info.status }}
                       </span>
                     </div>
-                    <p class="text-xs text-emerald-900">
+                    <p class="text-xs text-emerald-100/80">
                       Realizá el SINPE Móvil exacto desde el teléfono y cédula que indicaste para que se acredite automáticamente:
                     </p>
-                    <div class="grid gap-3 rounded-lg bg-white p-4 sm:grid-cols-2">
+                    <div class="grid gap-3 rounded-xl border border-white/10 bg-[#06080F]/80 p-4 sm:grid-cols-2">
                       <div>
-                        <p class="text-[11px] text-slate-500">Número SINPE destino</p>
-                        <p class="font-mono text-lg font-extrabold text-slate-900">{{ info.destinationPhone }}</p>
+                        <p class="text-[11px] text-slate-400">Número SINPE destino</p>
+                        <p class="font-mono text-lg font-bold text-cyan-300">{{ info.destinationPhone }}</p>
                       </div>
                       <div>
-                        <p class="text-[11px] text-slate-500">Monto exacto</p>
-                        <p class="text-lg font-extrabold text-slate-900">{{ formatPrecio(info.amount, info.currency) }}</p>
+                        <p class="text-[11px] text-slate-400">Monto exacto</p>
+                        <p class="font-mono text-lg font-bold text-white">{{ formatPrecio(info.amount, info.currency) }}</p>
                       </div>
                     </div>
-                    <p class="text-[11px] text-emerald-800">
-                      ID de orden: <span class="font-mono">{{ info.paymentIntentId }}</span>
+                    <p class="text-[11px] text-emerald-200/80">
+                      ID de orden: <span class="font-mono text-white">{{ info.paymentIntentId }}</span>
                     </p>
                     <button
                       type="button"
                       (click)="sinpeInstructions.set(null)"
-                      class="text-xs font-semibold text-emerald-900 underline"
+                      class="text-xs font-semibold text-cyan-300 underline hover:text-cyan-200"
                     >
                       Generar otra orden SINPE
                     </button>
@@ -459,24 +447,24 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                   <form [formGroup]="sinpeForm" (ngSubmit)="enviarSinpe()" class="space-y-4">
                     <div class="grid gap-3 sm:grid-cols-2">
                       <div class="space-y-1.5">
-                        <label class="block text-sm font-medium text-slate-700">
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
                           Número de teléfono SINPE *
                         </label>
                         <input
                           type="tel"
                           formControlName="phoneNumber"
                           placeholder="+50688888888 o 88888888"
-                          class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                          class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
                         />
                       </div>
 
                       <div class="space-y-1.5">
-                        <label class="block text-sm font-medium text-slate-700">
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
                           Tipo de identificación *
                         </label>
                         <select
                           formControlName="identificationType"
-                          class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                          class="af-input h-10 w-full rounded-xl px-3 text-sm"
                         >
                           @for (t of identificationTypes; track t.value) {
                             <option [ngValue]="t.value">{{ t.label }}</option>
@@ -485,46 +473,46 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                       </div>
 
                       <div class="space-y-1.5">
-                        <label class="block text-sm font-medium text-slate-700">
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
                           Número de identificación (con guiones) *
                         </label>
                         <input
                           type="text"
                           formControlName="identification"
                           placeholder="01-1393-1919"
-                          class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                          class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
                         />
                       </div>
 
                       <div class="space-y-1.5">
-                        <label class="block text-sm font-medium text-slate-700">
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
                           Nombre del titular de la cuenta *
                         </label>
                         <input
                           type="text"
                           formControlName="holderName"
                           placeholder="Juan Pérez"
-                          class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                          class="af-input h-10 w-full rounded-xl px-3 text-sm"
                         />
                       </div>
                     </div>
 
                     <div class="space-y-1.5">
-                      <label class="block text-sm font-medium text-slate-700">
+                      <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
                         Correo para comprobante *
                       </label>
                       <input
                         type="email"
                         formControlName="email"
                         placeholder="tu@correo.com"
-                        class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                        class="af-input h-10 w-full rounded-xl px-3 text-sm"
                       />
                     </div>
 
                     <button
                       type="submit"
                       [disabled]="sinpeForm.invalid || !billingStatus()?.configured || submittingSinpe()"
-                      class="h-11 w-full rounded-xl bg-slate-900 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                      class="af-btn-primary h-11 w-full rounded-xl text-sm"
                     >
                       {{
                         submittingSinpe()
@@ -541,43 +529,43 @@ function ensureOnvoSdkLoaded(): Promise<void> {
             @if (selectedMethod() === 'transferencia') {
               <div class="space-y-4 pt-2">
                 @if (billingStatus()?.mode === 'test') {
-                  <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  <div class="rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-xs text-amber-200">
                     <strong>Transferencia de prueba (Sandbox):</strong>
-                    Identificación exitosa <code class="rounded bg-white px-1 font-mono">00-0000-8888</code> (se acredita solo ~15 s después) ·
-                    Fallida <code class="rounded bg-white px-1 font-mono">00-0000-9521</code>.
+                    Identificación exitosa <code class="rounded bg-black/40 px-1.5 py-0.5 font-mono text-amber-100">00-0000-8888</code> (se acredita solo ~15 s después) ·
+                    Fallida <code class="rounded bg-black/40 px-1.5 py-0.5 font-mono text-amber-100">00-0000-9521</code>.
                   </div>
                 }
 
                 @if (transferInstructions(); as info) {
-                  <div class="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950">
+                  <div class="space-y-3 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-5 text-sm text-emerald-100">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                      <p class="font-bold">Orden de transferencia bancaria creada</p>
-                      <span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                      <p class="font-display font-bold text-emerald-200">Orden de transferencia bancaria creada</p>
+                      <span class="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
                         {{ info.status }}
                       </span>
                     </div>
-                    <p class="text-xs text-emerald-900">
+                    <p class="text-xs text-emerald-100/80">
                       Realizá la transferencia en tiempo real (SINPE PIN) por el monto exacto desde la cuenta registrada a tu identificación:
                     </p>
-                    <div class="grid gap-3 rounded-lg bg-white p-4 sm:grid-cols-2">
+                    <div class="grid gap-3 rounded-xl border border-white/10 bg-[#06080F]/80 p-4 sm:grid-cols-2">
                       <div>
-                        <p class="text-[11px] text-slate-500">Monto exacto</p>
-                        <p class="text-lg font-extrabold text-slate-900">{{ formatPrecio(info.amount, info.currency) }}</p>
+                        <p class="text-[11px] text-slate-400">Monto exacto</p>
+                        <p class="font-mono text-lg font-bold text-white">{{ formatPrecio(info.amount, info.currency) }}</p>
                       </div>
                       <div>
-                        <p class="text-[11px] text-slate-500">Cuenta IBAN destino</p>
-                        <p class="font-mono text-sm font-bold text-slate-900">
+                        <p class="text-[11px] text-slate-400">Cuenta IBAN destino</p>
+                        <p class="font-mono text-sm font-bold text-cyan-300">
                           {{ info.iban ?? 'Ver instrucciones en tu correo / banco' }}
                         </p>
                       </div>
                     </div>
-                    <p class="text-[11px] text-emerald-800">
-                      ID de orden: <span class="font-mono">{{ info.paymentIntentId }}</span>
+                    <p class="text-[11px] text-emerald-200/80">
+                      ID de orden: <span class="font-mono text-white">{{ info.paymentIntentId }}</span>
                     </p>
                     <button
                       type="button"
                       (click)="transferInstructions.set(null)"
-                      class="text-xs font-semibold text-emerald-900 underline"
+                      class="text-xs font-semibold text-cyan-300 underline hover:text-cyan-200"
                     >
                       Generar otra orden de transferencia
                     </button>
@@ -586,12 +574,12 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                   <form [formGroup]="transferForm" (ngSubmit)="enviarTransferencia()" class="space-y-4">
                     <div class="grid gap-3 sm:grid-cols-2">
                       <div class="space-y-1.5">
-                        <label class="block text-sm font-medium text-slate-700">
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
                           Tipo de identificación *
                         </label>
                         <select
                           formControlName="identificationType"
-                          class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                          class="af-input h-10 w-full rounded-xl px-3 text-sm"
                         >
                           @for (t of identificationTypes; track t.value) {
                             <option [ngValue]="t.value">{{ t.label }}</option>
@@ -600,38 +588,38 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                       </div>
 
                       <div class="space-y-1.5">
-                        <label class="block text-sm font-medium text-slate-700">
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
                           Número de identificación (con guiones) *
                         </label>
                         <input
                           type="text"
                           formControlName="identification"
                           placeholder="01-1393-1919"
-                          class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                          class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
                         />
                       </div>
 
                       <div class="space-y-1.5">
-                        <label class="block text-sm font-medium text-slate-700">
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
                           Nombre del titular de la cuenta bancaria *
                         </label>
                         <input
                           type="text"
                           formControlName="holderName"
                           placeholder="María Rodríguez"
-                          class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                          class="af-input h-10 w-full rounded-xl px-3 text-sm"
                         />
                       </div>
 
                       <div class="space-y-1.5">
-                        <label class="block text-sm font-medium text-slate-700">
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
                           Correo para comprobante *
                         </label>
                         <input
                           type="email"
                           formControlName="email"
                           placeholder="tu@correo.com"
-                          class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                          class="af-input h-10 w-full rounded-xl px-3 text-sm"
                         />
                       </div>
                     </div>
@@ -639,7 +627,7 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                     <button
                       type="submit"
                       [disabled]="transferForm.invalid || !billingStatus()?.configured || submittingTransfer()"
-                      class="h-11 w-full rounded-xl bg-slate-900 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                      class="af-btn-primary h-11 w-full rounded-xl text-sm"
                     >
                       {{
                         submittingTransfer()
@@ -657,34 +645,34 @@ function ensureOnvoSdkLoaded(): Promise<void> {
 
       <!-- Historial de pagos -->
       <section class="space-y-3">
-        <h2 class="text-lg font-semibold text-slate-900">Historial de pagos</h2>
+        <h2 class="font-display text-lg font-semibold text-white">Historial de pagos</h2>
         @if (loading()) {
-          <div class="py-8 text-center text-sm text-slate-500">Cargando pagos...</div>
+          <div class="py-8 text-center text-sm text-slate-400">Cargando pagos...</div>
         } @else if (pagos().length === 0) {
-          <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
+          <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-10 text-center text-sm text-slate-400">
             No hay pagos registrados todavía.
           </div>
         } @else {
           <div class="space-y-2.5">
             @for (pago of pagos(); track pago.id) {
-              <div class="flex flex-col justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+              <div class="af-glass flex flex-col justify-between gap-2 rounded-2xl p-4 sm:flex-row sm:items-center">
                 <div>
-                  <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+                  <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
                     <span>{{ pago.planes?.nombre ?? 'Suscripción' }} · {{ pago.metodo.toUpperCase() }}</span>
                     @if (pago.provider && pago.provider !== 'manual') {
-                      <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
+                      <span class="rounded bg-cyan-400/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-cyan-300 ring-1 ring-inset ring-cyan-400/30">
                         {{ pago.provider }}
                       </span>
                     }
                   </p>
-                  <p class="text-xs text-slate-500">
+                  <p class="font-mono text-xs text-slate-400">
                     Periodo: {{ formatFechaCorta(pago.periodo_desde) }} → {{ formatFechaCorta(pago.periodo_hasta) }}
                     @if (pago.referencia) {
                       • Ref: {{ pago.referencia }}
                     }
                   </p>
                 </div>
-                <p class="text-sm font-bold text-slate-900">
+                <p class="font-mono text-sm font-semibold text-cyan-300">
                   {{ formatPrecio(pago.monto, pago.moneda ?? auth.negocio()?.moneda) }}
                 </p>
               </div>
@@ -1127,14 +1115,14 @@ export class SuscripcionPage implements OnInit, OnDestroy {
   estadoBadgeClass(estado: string): string {
     switch (estado) {
       case 'activa':
-        return 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200';
+        return 'bg-emerald-400/10 text-emerald-300 ring-1 ring-inset ring-emerald-400/30';
       case 'trial':
-        return 'bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-200';
+        return 'bg-cyan-400/10 text-cyan-300 ring-1 ring-inset ring-cyan-400/30';
       case 'vencida':
       case 'suspendida':
-        return 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200';
+        return 'bg-rose-400/10 text-rose-300 ring-1 ring-inset ring-rose-400/30';
       default:
-        return 'bg-slate-100 text-slate-700';
+        return 'bg-white/[0.06] text-slate-300 ring-1 ring-inset ring-white/10';
     }
   }
 }

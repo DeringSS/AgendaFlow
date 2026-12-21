@@ -14,8 +14,8 @@ import { formatDuracion, formatPrecio, getApiErrorMessage } from '../../shared/u
     <div class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">Servicios</h1>
-          <p class="text-sm text-slate-600">
+          <h1 class="font-display text-2xl font-bold text-white">Servicios</h1>
+          <p class="text-sm text-slate-400">
             Definí duración exacta, descanso y precio. Tus clientes solo ven estos valores fijos.
           </p>
         </div>
@@ -23,25 +23,25 @@ import { formatDuracion, formatPrecio, getApiErrorMessage } from '../../shared/u
           type="button"
           [disabled]="!auth.negocioOperativo()"
           (click)="openCreate()"
-          class="inline-flex h-10 items-center justify-center rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+          class="af-btn-primary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm"
         >
           + Nuevo servicio
         </button>
       </div>
 
       @if (loading()) {
-        <div class="py-12 text-center text-sm text-slate-500">Cargando servicios...</div>
+        <div class="py-12 text-center text-sm text-slate-400">Cargando servicios...</div>
       } @else if (servicios().length === 0) {
-        <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-          <h2 class="text-base font-semibold text-slate-900">Todavía no tenés servicios</h2>
-          <p class="mt-1 text-sm text-slate-500">
+        <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center">
+          <h2 class="font-display text-base font-semibold text-white">Todavía no tenés servicios</h2>
+          <p class="mt-1 text-sm text-slate-400">
             Agregá tu primer servicio (ej. Corte clásico, 30 min, ₡5.000) para habilitar tu agenda.
           </p>
           <button
             type="button"
             [disabled]="!auth.negocioOperativo()"
             (click)="openCreate()"
-            class="mt-4 inline-flex h-9 items-center rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+            class="af-btn-primary mt-4 inline-flex h-9 items-center rounded-lg px-4 text-sm"
           >
             Crear primer servicio
           </button>
@@ -49,30 +49,30 @@ import { formatDuracion, formatPrecio, getApiErrorMessage } from '../../shared/u
       } @else {
         <div class="space-y-3">
           @for (s of servicios(); track s.id) {
-            <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center">
+            <div class="af-glass af-glass-hover flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
               <div class="min-w-0 flex-1 space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="font-semibold text-slate-900">{{ s.nombre }}</h2>
+                  <h2 class="font-display font-semibold text-white">{{ s.nombre }}</h2>
                   <span
-                    class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    class="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
                     [class]="
                       s.activo
-                        ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200'
-                        : 'bg-slate-100 text-slate-600'
+                        ? 'bg-emerald-400/10 text-emerald-300 ring-1 ring-inset ring-emerald-400/30'
+                        : 'bg-white/[0.06] text-slate-400 ring-1 ring-inset ring-white/10'
                     "
                   >
                     {{ s.activo ? 'Activo' : 'Inactivo' }}
                   </span>
                 </div>
                 @if (s.descripcion) {
-                  <p class="text-sm text-slate-600">{{ s.descripcion }}</p>
+                  <p class="text-sm text-slate-400">{{ s.descripcion }}</p>
                 }
-                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                  <span>⏱️ {{ formatDuracion(s.duracion_min) }}</span>
+                <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-slate-400">
+                  <span>⏱ {{ formatDuracion(s.duracion_min) }}</span>
                   @if (s.buffer_min > 0) {
                     <span>• +{{ s.buffer_min }} min descanso</span>
                   }
-                  <span class="font-semibold text-slate-900">
+                  <span class="font-semibold text-cyan-300">
                     {{ formatPrecio(s.precio, auth.negocio()?.moneda) }}
                   </span>
                 </div>
@@ -83,7 +83,7 @@ import { formatDuracion, formatPrecio, getApiErrorMessage } from '../../shared/u
                   type="button"
                   [disabled]="!auth.negocioOperativo()"
                   (click)="toggleActivo(s)"
-                  class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-medium disabled:opacity-50"
                 >
                   {{ s.activo ? 'Desactivar' : 'Activar' }}
                 </button>
@@ -91,7 +91,7 @@ import { formatDuracion, formatPrecio, getApiErrorMessage } from '../../shared/u
                   type="button"
                   [disabled]="!auth.negocioOperativo()"
                   (click)="openEdit(s)"
-                  class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-medium disabled:opacity-50"
                 >
                   Editar
                 </button>
@@ -99,7 +99,7 @@ import { formatDuracion, formatPrecio, getApiErrorMessage } from '../../shared/u
                   type="button"
                   [disabled]="!auth.negocioOperativo()"
                   (click)="remove(s)"
-                  class="h-9 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                  class="h-9 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 text-xs font-medium text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
                 >
                   Eliminar
                 </button>
@@ -111,61 +111,61 @@ import { formatDuracion, formatPrecio, getApiErrorMessage } from '../../shared/u
 
       <!-- Modal -->
       @if (modalOpen()) {
-        <div class="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4">
-          <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h2 class="text-lg font-bold text-slate-900">
+        <div class="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div class="w-full max-w-md rounded-2xl border border-white/12 bg-[#0D1220] p-6 shadow-2xl">
+            <h2 class="font-display text-lg font-bold text-white">
               {{ editingId() ? 'Editar servicio' : 'Nuevo servicio' }}
             </h2>
-            <p class="mt-0.5 text-xs text-slate-500">La duración debe ser múltiplo de 5 minutos.</p>
+            <p class="mt-0.5 text-xs text-slate-400">La duración debe ser múltiplo de 5 minutos.</p>
 
             <form [formGroup]="form" (ngSubmit)="save()" class="mt-4 space-y-4">
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Nombre</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Nombre</label>
                 <input
                   type="text"
                   formControlName="nombre"
                   placeholder="Ej. Corte + Barba"
-                  class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-200"
+                  class="af-input h-10 w-full rounded-xl px-3 text-sm"
                 />
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Descripción (opcional)</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Descripción (opcional)</label>
                 <textarea
                   rows="2"
                   formControlName="descripcion"
                   placeholder="Detalle corto que verá el cliente"
-                  class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-200"
+                  class="af-input w-full rounded-xl p-3 text-sm"
                 ></textarea>
               </div>
 
               <div class="grid grid-cols-2 gap-3">
                 <div class="space-y-1.5">
-                  <label class="block text-sm font-medium text-slate-700">Duración (min)</label>
+                  <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Duración (min)</label>
                   <input
                     type="number"
                     min="5"
                     max="480"
                     step="5"
                     formControlName="duracionMin"
-                    class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-200"
+                    class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
                   />
                 </div>
                 <div class="space-y-1.5">
-                  <label class="block text-sm font-medium text-slate-700">Descanso (min)</label>
+                  <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Descanso (min)</label>
                   <input
                     type="number"
                     min="0"
                     max="60"
                     step="5"
                     formControlName="bufferMin"
-                    class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-200"
+                    class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
                   />
                 </div>
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
                   Precio ({{ auth.negocio()?.moneda ?? 'CRC' }})
                 </label>
                 <input
@@ -173,12 +173,12 @@ import { formatDuracion, formatPrecio, getApiErrorMessage } from '../../shared/u
                   min="0"
                   step="100"
                   formControlName="precio"
-                  class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-200"
+                  class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
                 />
               </div>
 
-              <label class="flex items-center gap-2 text-sm text-slate-700">
-                <input type="checkbox" formControlName="activo" class="h-4 w-4 rounded border-slate-300" />
+              <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-300">
+                <input type="checkbox" formControlName="activo" class="h-4 w-4 rounded" />
                 Servicio visible para reservas
               </label>
 
@@ -186,14 +186,14 @@ import { formatDuracion, formatPrecio, getApiErrorMessage } from '../../shared/u
                 <button
                   type="button"
                   (click)="closeModal()"
-                  class="h-10 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  class="af-btn-secondary h-10 rounded-xl px-4 text-sm font-medium"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   [disabled]="form.invalid || saving()"
-                  class="h-10 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                  class="af-btn-primary h-10 rounded-xl px-4 text-sm"
                 >
                   {{ saving() ? 'Guardando...' : 'Guardar' }}
                 </button>

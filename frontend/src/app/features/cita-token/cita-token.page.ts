@@ -23,11 +23,11 @@ import {
   imports: [FormsModule, RouterLink],
   template: `
     @if (loading()) {
-      <div class="py-16 text-center text-sm font-medium text-slate-500">Buscando tu cita...</div>
+      <div class="py-16 text-center text-sm font-medium text-slate-400">Buscando tu cita...</div>
     } @else if (!cita()) {
-      <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-        <h1 class="text-lg font-semibold text-slate-900">Cita no encontrada</h1>
-        <p class="mt-1 text-sm text-slate-500">
+      <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center">
+        <h1 class="font-display text-lg font-semibold text-white">Cita no encontrada</h1>
+        <p class="mt-1 text-sm text-slate-400">
           Revisá que el enlace esté completo o comunicate directamente con el negocio.
         </p>
       </div>
@@ -35,67 +35,67 @@ import {
       @let c = cita()!;
       <div class="space-y-5">
         <div
-          class="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-6 py-5 text-white"
-          [style.backgroundColor]="c.negocio.color_primario || '#0f172a'"
+          class="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-6 py-5 text-white shadow-xl"
+          [style.backgroundColor]="c.negocio.color_primario || '#0d1220'"
         >
           <div>
             <p class="text-xs font-medium text-white/80">{{ c.negocio.nombre }}</p>
-            <h1 class="text-xl font-bold">Detalle de tu cita</h1>
+            <h1 class="font-display text-xl font-bold">Detalle de tu cita</h1>
           </div>
           <span
-            class="rounded-full px-3 py-1 text-xs font-semibold"
+            class="rounded-full px-3 py-1 text-xs font-semibold backdrop-blur"
             [class]="estadoBadgeClass(c.estado)"
           >
             {{ estadoLabel(c.estado) }}
           </span>
         </div>
 
-        <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+        <div class="af-glass space-y-4 rounded-2xl p-6">
+          <div class="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-3">
             <div>
-              <p class="text-xs text-slate-500">Servicio</p>
-              <p class="text-lg font-bold text-slate-900">{{ c.servicio }}</p>
+              <p class="text-xs text-slate-400">Servicio</p>
+              <p class="font-display text-lg font-bold text-white">{{ c.servicio }}</p>
             </div>
-            <p class="text-lg font-bold text-slate-900">
+            <p class="font-mono text-lg font-semibold text-cyan-300">
               {{ formatPrecio(c.precio, c.negocio.moneda) }}
             </p>
           </div>
 
           <div class="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <p class="text-xs text-slate-500">Fecha</p>
-              <p class="font-medium capitalize text-slate-900">
+              <p class="text-xs text-slate-400">Fecha</p>
+              <p class="font-medium capitalize text-white">
                 {{ formatFechaLargaLocal(c.inicio, c.negocio.zona_horaria) }}
               </p>
             </div>
             <div>
-              <p class="text-xs text-slate-500">Horario</p>
-              <p class="font-medium text-slate-900">
+              <p class="text-xs text-slate-400">Horario</p>
+              <p class="font-mono font-medium text-white">
                 {{ formatHoraLocal(c.inicio, c.negocio.zona_horaria) }} –
                 {{ formatHoraLocal(c.fin, c.negocio.zona_horaria) }}
-                <span class="text-slate-500">({{ formatDuracion(c.duracion_min) }})</span>
+                <span class="text-slate-400">({{ formatDuracion(c.duracion_min) }})</span>
               </p>
             </div>
             <div>
-              <p class="text-xs text-slate-500">Profesional</p>
-              <p class="font-medium text-slate-900">{{ c.profesional }}</p>
+              <p class="text-xs text-slate-400">Profesional</p>
+              <p class="font-medium text-white">{{ c.profesional }}</p>
             </div>
             <div>
-              <p class="text-xs text-slate-500">Cliente</p>
-              <p class="font-medium text-slate-900">{{ c.cliente_nombre }}</p>
+              <p class="text-xs text-slate-400">Cliente</p>
+              <p class="font-medium text-white">{{ c.cliente_nombre }}</p>
             </div>
           </div>
 
           @if (c.negocio.direccion) {
-            <div class="border-t border-slate-100 pt-3 text-sm">
-              <p class="text-xs text-slate-500">Dirección</p>
-              <p class="font-medium text-slate-800">{{ c.negocio.direccion }}</p>
+            <div class="border-t border-white/[0.08] pt-3 text-sm">
+              <p class="text-xs text-slate-400">Dirección</p>
+              <p class="font-medium text-slate-200">{{ c.negocio.direccion }}</p>
               @if (c.negocio.google_maps_url) {
                 <a
                   [href]="c.negocio.google_maps_url"
                   target="_blank"
                   rel="noreferrer"
-                  class="mt-1 inline-block text-xs font-semibold text-sky-700 hover:underline"
+                  class="mt-1 inline-block text-xs font-semibold text-cyan-300 hover:text-cyan-200 hover:underline"
                 >
                   Abrir en Google Maps ↗
                 </a>
@@ -110,14 +110,14 @@ import {
               [href]="googleCalendarUrl()"
               target="_blank"
               rel="noreferrer"
-              class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium"
             >
               📅 Google Calendar
             </a>
             <button
               type="button"
               (click)="descargarIcs()"
-              class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium"
             >
               ⬇️ Descargar .ics
             </button>
@@ -126,38 +126,38 @@ import {
 
         <!-- Cancelación -->
         @if (c.puede_cancelar) {
-          <div class="rounded-2xl border border-slate-200 bg-white p-5">
+          <div class="af-glass rounded-2xl p-5">
             @if (!showCancelForm()) {
               <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p class="text-sm font-semibold text-slate-900">¿No podés asistir?</p>
-                  <p class="text-xs text-slate-500">
+                  <p class="text-sm font-semibold text-white">¿No podés asistir?</p>
+                  <p class="text-xs text-slate-400">
                     Podés cancelar hasta {{ c.negocio.cancelacion_limite_horas }} horas antes.
                   </p>
                 </div>
                 <button
                   type="button"
                   (click)="showCancelForm.set(true)"
-                  class="h-9 rounded-lg border border-rose-200 bg-rose-50 px-4 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                  class="h-9 rounded-lg border border-rose-400/30 bg-rose-500/10 px-4 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
                 >
                   Cancelar cita
                 </button>
               </div>
             } @else {
               <div class="space-y-3">
-                <p class="text-sm font-semibold text-rose-800">Confirmar cancelación</p>
+                <p class="text-sm font-semibold text-rose-300">Confirmar cancelación</p>
                 <textarea
                   rows="2"
                   maxlength="200"
                   [(ngModel)]="motivo"
                   placeholder="Motivo (opcional)"
-                  class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-slate-900 focus:outline-none"
+                  class="af-input w-full rounded-xl p-3 text-sm"
                 ></textarea>
                 <div class="flex justify-end gap-2">
                   <button
                     type="button"
                     (click)="showCancelForm.set(false)"
-                    class="h-9 rounded-lg border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    class="af-btn-secondary h-9 rounded-lg px-4 text-xs font-medium"
                   >
                     Mantener cita
                   </button>
@@ -165,7 +165,7 @@ import {
                     type="button"
                     [disabled]="canceling()"
                     (click)="cancelarCita()"
-                    class="h-9 rounded-lg bg-rose-600 px-4 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                    class="h-9 rounded-lg border border-rose-400/40 bg-rose-500/25 px-4 text-xs font-semibold text-rose-100 hover:bg-rose-500/35 disabled:opacity-50"
                   >
                     {{ canceling() ? 'Cancelando...' : 'Sí, cancelar mi cita' }}
                   </button>
@@ -174,9 +174,9 @@ import {
             }
           </div>
         } @else if (esActiva()) {
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            <p class="font-semibold">El plazo para cancelar en línea ya pasó</p>
-            <p class="mt-0.5 text-xs text-amber-800">
+          <div class="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-100 backdrop-blur">
+            <p class="font-semibold text-amber-200">El plazo para cancelar en línea ya pasó</p>
+            <p class="mt-0.5 text-xs text-amber-100/80">
               Las cancelaciones se aceptan hasta {{ c.negocio.cancelacion_limite_horas }} horas antes.
               Comunicate directamente con el negocio si necesitás reprogramar.
             </p>
@@ -185,7 +185,7 @@ import {
                 [href]="whatsappUrl()"
                 target="_blank"
                 rel="noreferrer"
-                class="mt-3 inline-flex h-9 items-center rounded-lg bg-amber-700 px-3 text-xs font-semibold text-white hover:bg-amber-800"
+                class="mt-3 inline-flex h-9 items-center rounded-lg bg-amber-400 px-3 text-xs font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Escribir por WhatsApp
               </a>
@@ -196,7 +196,7 @@ import {
         <div class="flex justify-center pt-1">
           <a
             [routerLink]="['/b', c.negocio.slug]"
-            class="text-sm font-semibold text-slate-700 hover:text-slate-900 hover:underline"
+            class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 hover:underline"
           >
             {{ esActiva() ? '← Volver a ' + c.negocio.nombre : 'Agendar nueva cita en ' + c.negocio.nombre }}
           </a>
@@ -276,13 +276,13 @@ export class CitaTokenPage implements OnInit {
   estadoBadgeClass(estado: string): string {
     switch (estado) {
       case 'confirmada':
-        return 'bg-emerald-100 text-emerald-900';
+        return 'bg-emerald-950/60 text-emerald-200 ring-1 ring-emerald-300/40';
       case 'pendiente':
-        return 'bg-amber-100 text-amber-900';
+        return 'bg-amber-950/60 text-amber-200 ring-1 ring-amber-300/40';
       case 'completada':
-        return 'bg-sky-100 text-sky-900';
+        return 'bg-cyan-950/60 text-cyan-200 ring-1 ring-cyan-300/40';
       default:
-        return 'bg-rose-100 text-rose-900';
+        return 'bg-rose-950/60 text-rose-200 ring-1 ring-rose-300/40';
     }
   }
 

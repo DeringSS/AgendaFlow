@@ -8,18 +8,18 @@ import { ToastService } from '../core/services/toast.service';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
-    <div class="min-h-screen bg-slate-50 md:flex">
+    <div class="af-grid-bg min-h-screen text-slate-100 md:flex">
       <!-- Sidebar Desktop -->
-      <aside class="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white md:flex">
-        <div class="flex h-16 items-center gap-2.5 border-b border-slate-200 px-5">
-          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white">
+      <aside class="hidden w-64 shrink-0 flex-col border-r border-white/[0.07] bg-[#080C17]/90 backdrop-blur-xl md:flex">
+        <div class="flex h-16 items-center gap-2.5 border-b border-white/[0.07] px-5">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0D1220] font-display text-xs font-bold text-cyan-300 ring-1 ring-cyan-400/40 shadow-[0_0_20px_-6px_rgba(34,211,238,0.65)]">
             AF
           </span>
           <div class="min-w-0">
-            <p class="truncate text-sm font-bold text-slate-900">
+            <p class="truncate font-display text-sm font-bold text-white">
               {{ auth.negocio()?.nombre ?? 'AgendaFlow' }}
             </p>
-            <p class="truncate text-xs text-slate-500">/{{ auth.negocio()?.slug }}</p>
+            <p class="truncate font-mono text-[11px] text-cyan-400/80">/{{ auth.negocio()?.slug }}</p>
           </div>
         </div>
 
@@ -27,9 +27,9 @@ import { ToastService } from '../core/services/toast.service';
           @for (item of desktopNav; track item.to) {
             <a
               [routerLink]="item.to"
-              routerLinkActive="bg-slate-900 text-white"
+              routerLinkActive="bg-cyan-400/12 text-cyan-300 ring-1 ring-cyan-400/25"
               [routerLinkActiveOptions]="{ exact: item.exact }"
-              class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white"
             >
               <span>{{ item.icon }}</span>
               <span>{{ item.label }}</span>
@@ -37,13 +37,13 @@ import { ToastService } from '../core/services/toast.service';
           }
         </nav>
 
-        <div class="space-y-2 border-t border-slate-200 p-3">
+        <div class="space-y-2 border-t border-white/[0.07] p-3">
           @if (auth.negocio(); as neg) {
             <div class="flex gap-1.5">
               <button
                 type="button"
                 (click)="copyLink()"
-                class="inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                class="af-btn-secondary inline-flex h-9 flex-1 items-center justify-center rounded-lg px-3 text-xs font-medium"
               >
                 Copiar enlace
               </button>
@@ -51,7 +51,7 @@ import { ToastService } from '../core/services/toast.service';
                 [href]="'/b/' + neg.slug"
                 target="_blank"
                 rel="noreferrer"
-                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm text-slate-700 hover:bg-slate-50"
+                class="af-btn-secondary inline-flex h-9 w-9 items-center justify-center rounded-lg text-sm"
                 title="Abrir portal público"
               >
                 ↗
@@ -61,7 +61,7 @@ import { ToastService } from '../core/services/toast.service';
           <button
             type="button"
             (click)="logout()"
-            class="flex h-9 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100"
+            class="flex h-9 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-400 transition hover:bg-white/[0.05] hover:text-white"
           >
             Cerrar sesión
           </button>
@@ -70,48 +70,48 @@ import { ToastService } from '../core/services/toast.service';
 
       <!-- Main -->
       <div class="flex min-w-0 flex-1 flex-col">
-        <header class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 md:hidden">
-          <p class="truncate text-sm font-bold text-slate-900">
+        <header class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-white/[0.07] bg-[#080C17]/85 px-4 backdrop-blur-xl md:hidden">
+          <p class="truncate font-display text-sm font-bold text-white">
             {{ auth.negocio()?.nombre ?? 'AgendaFlow' }}
           </p>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5">
             <a
               routerLink="/panel/suscripcion"
-              class="rounded-lg px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              class="rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1 text-xs font-medium text-cyan-300"
             >
               Plan
             </a>
             <button
               type="button"
               (click)="copyLink()"
-              class="rounded-lg px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              class="rounded-lg px-2 py-1 text-xs font-medium text-slate-300 hover:bg-white/[0.06]"
             >
               Link
             </button>
             <button
               type="button"
               (click)="logout()"
-              class="rounded-lg px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/[0.06]"
             >
               Salir
             </button>
           </div>
         </header>
 
-        <main class="mx-auto w-full max-w-5xl flex-1 space-y-4 px-4 py-6 pb-24 md:px-8 md:pb-8">
+        <main class="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6 pb-24 md:px-8 md:pb-10">
           @if (!auth.negocioOperativo()) {
-            <div class="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-amber-200 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p class="text-sm font-semibold">
+                <p class="text-sm font-semibold text-amber-100">
                   Tu suscripción no está activa ({{ auth.suscripcion()?.estado ?? 'sin plan' }})
                 </p>
-                <p class="text-xs text-amber-800">
+                <p class="text-xs text-amber-200/80">
                   El panel está en modo solo lectura y las reservas públicas están pausadas. Tus datos siguen seguros.
                 </p>
               </div>
               <a
                 routerLink="/panel/suscripcion"
-                class="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
+                class="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-300"
               >
                 Ver plan
               </a>
@@ -122,11 +122,11 @@ import { ToastService } from '../core/services/toast.service';
       </div>
 
       <!-- Bottom Nav Mobile -->
-      <nav class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-slate-200 bg-white md:hidden">
+      <nav class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-white/[0.08] bg-[#080C17]/95 backdrop-blur-xl md:hidden">
         @for (item of mobileNav; track item.to) {
           <a
             [routerLink]="item.to"
-            routerLinkActive="text-slate-900 font-semibold"
+            routerLinkActive="text-cyan-300 font-semibold"
             [routerLinkActiveOptions]="{ exact: item.exact }"
             class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-slate-500"
           >

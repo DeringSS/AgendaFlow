@@ -13,24 +13,25 @@ import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/for
   template: `
     <div class="space-y-6">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Mi negocio</h1>
-        <p class="text-sm text-slate-600">
+        <h1 class="font-display text-2xl font-bold text-white">Mi negocio</h1>
+        <p class="text-sm text-slate-400">
           Compartí tu enlace y código QR, personalizá tu marca y definí tus reglas de reserva.
         </p>
       </div>
 
       <!-- Enlace público y QR -->
       @if (auth.negocio(); as neg) {
-        <div class="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6 sm:flex-row sm:items-center">
+        <div class="af-glass flex flex-col gap-6 rounded-2xl p-6 sm:flex-row sm:items-center">
           <div class="flex shrink-0 flex-col items-center">
             @if (qrDataUrl()) {
+              <!-- Fondo blanco puro para escaneo fiable con cámaras -->
               <img
                 [src]="qrDataUrl()"
                 alt="Código QR del portal de reservas"
-                class="h-36 w-36 rounded-xl border border-slate-200 p-1"
+                class="h-36 w-36 rounded-xl bg-white p-2 shadow-lg ring-1 ring-cyan-400/30"
               />
             } @else {
-              <div class="flex h-36 w-36 items-center justify-center rounded-xl border border-dashed border-slate-300 text-xs text-slate-400">
+              <div class="flex h-36 w-36 items-center justify-center rounded-xl border border-dashed border-white/20 bg-white/[0.03] text-xs text-slate-400">
                 Generando QR...
               </div>
             }
@@ -38,19 +39,19 @@ import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/for
 
           <div class="min-w-0 flex-1 space-y-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">Tu enlace exclusivo de reservas</h2>
-              <p class="mt-0.5 text-sm text-slate-600">
+              <h2 class="font-display text-base font-bold text-white">Tu enlace exclusivo de reservas</h2>
+              <p class="mt-0.5 text-sm text-slate-400">
                 Pegalo en tu bio de Instagram, WhatsApp Business o imprimí el QR en tu local.
               </p>
             </div>
-            <div class="truncate rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800">
+            <div class="truncate rounded-xl border border-cyan-400/20 bg-[#06080F]/80 px-3.5 py-2 font-mono text-sm text-cyan-300">
               {{ portalUrl() }}
             </div>
             <div class="flex flex-wrap gap-2">
               <button
                 type="button"
                 (click)="copyUrl()"
-                class="h-9 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white hover:bg-slate-800"
+                class="af-btn-primary h-9 rounded-lg px-3.5 text-xs"
               >
                 Copiar enlace
               </button>
@@ -58,7 +59,7 @@ import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/for
                 [href]="'/b/' + neg.slug"
                 target="_blank"
                 rel="noreferrer"
-                class="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                class="af-btn-secondary inline-flex h-9 items-center rounded-lg px-3.5 text-xs font-semibold"
               >
                 Abrir portal ↗
               </a>
@@ -66,7 +67,7 @@ import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/for
                 type="button"
                 [disabled]="!qrDataUrl()"
                 (click)="downloadQr()"
-                class="h-9 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                class="af-btn-secondary h-9 rounded-lg px-3.5 text-xs font-semibold disabled:opacity-50"
               >
                 Descargar QR (PNG)
               </button>
@@ -77,103 +78,103 @@ import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/for
 
       <!-- Formulario -->
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-6">
-        <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 class="text-base font-semibold text-slate-900">Perfil y marca</h2>
+        <div class="af-glass space-y-4 rounded-2xl p-6">
+          <h2 class="font-display text-base font-semibold text-white">Perfil y marca</h2>
 
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="space-y-1.5 sm:col-span-2">
-              <label class="block text-sm font-medium text-slate-700">Nombre comercial</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Nombre comercial</label>
               <input
                 type="text"
                 formControlName="nombre"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 text-sm"
               />
             </div>
 
             <div class="space-y-1.5 sm:col-span-2">
-              <label class="block text-sm font-medium text-slate-700">Descripción</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Descripción</label>
               <textarea
                 rows="2"
                 formControlName="descripcion"
-                class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input w-full rounded-xl p-3 text-sm"
               ></textarea>
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">WhatsApp</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">WhatsApp</label>
               <input
                 type="tel"
                 formControlName="whatsapp"
                 placeholder="+50688881111"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
               />
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Teléfono fijo</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Teléfono fijo</label>
               <input
                 type="tel"
                 formControlName="telefono"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
               />
             </div>
 
             <div class="space-y-1.5 sm:col-span-2">
-              <label class="block text-sm font-medium text-slate-700">Dirección</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Dirección</label>
               <input
                 type="text"
                 formControlName="direccion"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 text-sm"
               />
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Enlace Google Maps</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Enlace Google Maps</label>
               <input
                 type="url"
                 formControlName="google_maps_url"
                 placeholder="https://maps.google.com/..."
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 text-sm"
               />
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Instagram</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Instagram</label>
               <input
                 type="text"
                 formControlName="instagram"
                 placeholder="@tunegocio"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 text-sm"
               />
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Color principal del portal</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Color principal del portal</label>
               <div class="flex items-center gap-2">
                 <input
                   type="color"
                   formControlName="color_primario"
-                  class="h-10 w-12 cursor-pointer rounded-lg border border-slate-300 bg-white p-1"
+                  class="h-10 w-12 cursor-pointer rounded-xl border border-white/15 bg-[#06080F] p-1"
                 />
                 <input
                   type="text"
                   formControlName="color_primario"
-                  class="h-10 flex-1 rounded-lg border border-slate-300 px-3 font-mono text-sm uppercase focus:border-slate-900 focus:outline-none"
+                  class="af-input h-10 flex-1 rounded-xl px-3 font-mono text-sm uppercase"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 class="text-base font-semibold text-slate-900">Reglas de reserva</h2>
+        <div class="af-glass space-y-4 rounded-2xl p-6">
+          <h2 class="font-display text-base font-semibold text-white">Reglas de reserva</h2>
 
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="space-y-1.5">
-              <label class="block text-xs font-medium text-slate-600">Intervalo entre horas</label>
+              <label class="block text-xs font-medium text-slate-400">Intervalo entre horas</label>
               <select
                 formControlName="intervalo_slots_min"
-                class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 text-sm"
               >
                 @for (opt of slotOptions; track opt) {
                   <option [ngValue]="opt">Cada {{ opt }} min</option>
@@ -182,44 +183,44 @@ import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/for
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-xs font-medium text-slate-600">Anticipación mínima (h)</label>
+              <label class="block text-xs font-medium text-slate-400">Anticipación mínima (h)</label>
               <input
                 type="number"
                 min="0"
                 max="168"
                 formControlName="anticipacion_min_horas"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
               />
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-xs font-medium text-slate-600">Ventana futura (días)</label>
+              <label class="block text-xs font-medium text-slate-400">Ventana futura (días)</label>
               <input
                 type="number"
                 min="1"
                 max="365"
                 formControlName="ventana_reserva_dias"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
               />
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-xs font-medium text-slate-600">Límite cancelación (h)</label>
+              <label class="block text-xs font-medium text-slate-400">Límite cancelación (h)</label>
               <input
                 type="number"
                 min="0"
                 max="168"
                 formControlName="cancelacion_limite_horas"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
               />
             </div>
           </div>
 
-          <label class="flex items-center gap-2.5 pt-1 text-sm text-slate-700">
+          <label class="flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-slate-300">
             <input
               type="checkbox"
               formControlName="confirmacion_automatica"
-              class="h-4 w-4 rounded border-slate-300"
+              class="h-4 w-4 rounded"
             />
             Confirmar automáticamente las reservas nuevas del portal público
           </label>
@@ -229,7 +230,7 @@ import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/for
           <button
             type="submit"
             [disabled]="!auth.negocioOperativo() || form.invalid || saving()"
-            class="h-11 rounded-xl bg-slate-900 px-6 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            class="af-btn-primary h-11 rounded-xl px-6 text-sm"
           >
             {{ saving() ? 'Guardando cambios...' : 'Guardar configuración' }}
           </button>

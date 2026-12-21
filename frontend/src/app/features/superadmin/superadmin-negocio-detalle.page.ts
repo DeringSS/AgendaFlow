@@ -22,23 +22,23 @@ import {
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="space-y-6">
-      <a routerLink="/superadmin" class="inline-block text-xs font-medium text-slate-500 hover:text-slate-900">
+      <a routerLink="/superadmin" class="inline-block text-xs font-medium text-cyan-300 hover:text-cyan-200 hover:underline">
         ← Volver al panel Super-Admin
       </a>
 
       @if (loading()) {
-        <div class="py-12 text-center text-sm text-slate-500">Cargando detalle del negocio...</div>
+        <div class="py-12 text-center text-sm text-slate-400">Cargando detalle del negocio...</div>
       } @else if (!detalle()) {
-        <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
+        <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center text-sm text-slate-400">
           Negocio no encontrado.
         </div>
       } @else {
         @let d = detalle()!;
         <!-- Header -->
-        <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 sm:flex-row sm:items-center">
+        <div class="af-glass flex flex-col justify-between gap-4 rounded-2xl p-6 sm:flex-row sm:items-center">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-2xl font-bold text-slate-900">{{ d.negocio.nombre }}</h1>
+              <h1 class="font-display text-2xl font-bold text-white">{{ d.negocio.nombre }}</h1>
               <span
                 class="rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase"
                 [class]="estadoBadgeClass(d.suscripcion?.estado ?? null)"
@@ -46,25 +46,25 @@ import {
                 {{ d.suscripcion?.estado ?? 'sin plan' }}
               </span>
               @if (!d.negocio.activo) {
-                <span class="rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+                <span class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-semibold text-rose-300 ring-1 ring-inset ring-rose-400/30">
                   Desactivado
                 </span>
               }
             </div>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
               <a
                 [href]="'/b/' + d.negocio.slug"
                 target="_blank"
                 rel="noreferrer"
-                class="font-mono text-sky-700 hover:underline"
+                class="font-mono text-cyan-300 hover:text-cyan-200 hover:underline"
               >
                 /b/{{ d.negocio.slug }} ↗
               </a>
               @if (d.suscripcion?.fecha_fin) {
-                <span>• Vence: {{ formatFechaCorta(d.suscripcion!.fecha_fin) }}</span>
+                <span class="font-mono">• Vence: {{ formatFechaCorta(d.suscripcion!.fecha_fin) }}</span>
               }
               @if (d.negocio.whatsapp) {
-                <span>• WhatsApp: {{ d.negocio.whatsapp }}</span>
+                <span class="font-mono">• WhatsApp: {{ d.negocio.whatsapp }}</span>
               }
             </div>
           </div>
@@ -73,8 +73,12 @@ import {
             type="button"
             [disabled]="togglingActivo()"
             (click)="toggleActivo()"
-            class="h-10 shrink-0 rounded-lg px-4 text-xs font-semibold text-white disabled:opacity-50"
-            [class]="d.negocio.activo ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'"
+            class="h-10 shrink-0 rounded-xl border px-4 text-xs font-semibold transition disabled:opacity-50"
+            [class]="
+              d.negocio.activo
+                ? 'border-rose-400/35 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'
+                : 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+            "
           >
             {{ d.negocio.activo ? 'Desactivar negocio' : 'Reactivar negocio' }}
           </button>
@@ -85,20 +89,20 @@ import {
           <form
             [formGroup]="estadoForm"
             (ngSubmit)="cambiarEstado()"
-            class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
+            class="af-glass space-y-4 rounded-2xl p-6"
           >
             <div>
-              <h2 class="text-base font-bold text-slate-900">Control de cuenta y suscripción</h2>
-              <p class="text-xs text-slate-500">
+              <h2 class="font-display text-base font-bold text-white">Control de cuenta y suscripción</h2>
+              <p class="text-xs text-slate-400">
                 Administrá el estado operativo de la cuenta (ej. activar, suspender o volver a trial).
               </p>
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Estado</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Estado</label>
               <select
                 formControlName="estado"
-                class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input h-10 w-full rounded-xl px-3 text-sm"
               >
                 <option value="trial">Trial</option>
                 <option value="activa">Activa</option>
@@ -109,34 +113,34 @@ import {
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Notas internas</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Notas internas</label>
               <textarea
                 rows="3"
                 formControlName="notas"
                 placeholder="Motivo del ajuste o seguimiento"
-                class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:border-slate-900 focus:outline-none"
+                class="af-input w-full rounded-xl p-3 text-sm"
               ></textarea>
             </div>
 
             <button
               type="submit"
               [disabled]="estadoForm.invalid || savingEstado()"
-              class="h-10 w-full rounded-lg bg-slate-900 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              class="af-btn-primary h-10 w-full rounded-xl text-sm"
             >
               {{ savingEstado() ? 'Guardando...' : 'Actualizar estado' }}
             </button>
           </form>
 
           <!-- Nota clara de separación de roles -->
-          <div class="flex flex-col justify-between gap-4 rounded-2xl border border-sky-200 bg-sky-50 p-6 text-sky-950">
+          <div class="flex flex-col justify-between gap-4 rounded-2xl border border-cyan-400/25 bg-cyan-500/[0.07] p-6 backdrop-blur">
             <div class="space-y-2">
-              <h2 class="text-base font-bold">Facturación gestionada por el negocio</h2>
-              <p class="text-sm text-sky-900">
-                Los pagos de suscripción (<strong>tarjeta, SINPE Móvil y transferencia</strong>) los realiza el
+              <h2 class="font-display text-base font-bold text-cyan-200">Facturación gestionada por el negocio</h2>
+              <p class="text-sm text-slate-300">
+                Los pagos de suscripción (<strong class="text-white">tarjeta, SINPE Móvil y transferencia</strong>) los realiza el
                 administrador de cada negocio desde su propio panel
-                (<strong class="font-mono">/panel/suscripcion</strong>).
+                (<strong class="font-mono text-cyan-300">/panel/suscripcion</strong>).
               </p>
-              <p class="text-xs text-sky-800">
+              <p class="text-xs text-slate-400">
                 Desde aquí como Super-Admin gestionás el estado de la cuenta, revisás el historial de cobros
                 y auditás los eventos firmados por ONVO Pay.
               </p>
@@ -145,7 +149,7 @@ import {
             <button
               type="button"
               (click)="mostrarCortesia.set(!mostrarCortesia())"
-              class="inline-flex h-9 w-fit items-center justify-center rounded-lg border border-sky-300 bg-white px-3 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+              class="af-btn-secondary inline-flex h-9 w-fit items-center justify-center rounded-lg px-3 text-xs font-semibold"
             >
               {{
                 mostrarCortesia()
@@ -161,21 +165,21 @@ import {
           <form
             [formGroup]="cortesiaForm"
             (ngSubmit)="registrarCortesia()"
-            class="space-y-4 rounded-2xl border border-amber-200 bg-amber-50/60 p-6"
+            class="space-y-4 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-6 backdrop-blur"
           >
             <div>
-              <h2 class="text-base font-bold text-slate-900">Cortesía o conciliación manual</h2>
-              <p class="text-xs text-slate-600">
+              <h2 class="font-display text-base font-bold text-amber-200">Cortesía o conciliación manual</h2>
+              <p class="text-xs text-amber-100/80">
                 Exclusivo para casos administrativos (extensión gratuita o ajuste fuera de la pasarela). No solicita datos de pago.
               </p>
             </div>
 
             <div class="grid gap-3 sm:grid-cols-3">
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Plan a otorgar</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-300">Plan a otorgar</label>
                 <select
                   formControlName="planId"
-                  class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                  class="af-input h-10 w-full rounded-xl px-3 text-sm"
                 >
                   @for (plan of planes(); track plan.id) {
                     <option [value]="plan.id">
@@ -186,22 +190,22 @@ import {
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Monto contable (0 = cortesía)</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-300">Monto contable (0 = cortesía)</label>
                 <input
                   type="number"
                   min="0"
                   formControlName="monto"
-                  class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                  class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
                 />
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Motivo / referencia interna</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-300">Motivo / referencia interna</label>
                 <input
                   type="text"
                   formControlName="referencia"
                   placeholder="Ej. Cortesía apertura / ajuste"
-                  class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none"
+                  class="af-input h-10 w-full rounded-xl px-3 text-sm"
                 />
               </div>
             </div>
@@ -209,7 +213,7 @@ import {
             <button
               type="submit"
               [disabled]="cortesiaForm.invalid || savingCortesia()"
-              class="h-10 rounded-lg bg-amber-600 px-5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+              class="h-10 rounded-xl bg-amber-400 px-5 text-sm font-semibold text-slate-950 transition hover:bg-amber-300 disabled:opacity-50"
             >
               {{ savingCortesia() ? 'Aplicando ajuste...' : 'Aplicar extensión / cortesía' }}
             </button>
@@ -218,32 +222,32 @@ import {
 
         <!-- Historial de pagos (solo lectura) -->
         <section class="space-y-3">
-          <h2 class="text-lg font-semibold text-slate-900">Historial de pagos</h2>
+          <h2 class="font-display text-lg font-semibold text-white">Historial de pagos</h2>
           @if (d.pagos.length === 0) {
-            <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
+            <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-10 text-center text-sm text-slate-400">
               No hay pagos registrados para este negocio.
             </div>
           } @else {
             <div class="space-y-2.5">
               @for (pago of d.pagos; track pago.id) {
-                <div class="flex flex-col justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+                <div class="af-glass flex flex-col justify-between gap-2 rounded-2xl p-4 sm:flex-row sm:items-center">
                   <div>
-                    <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+                    <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
                       <span>{{ pago.planes?.nombre ?? 'Suscripción' }} · {{ pago.metodo.toUpperCase() }}</span>
                       @if (pago.provider && pago.provider !== 'manual') {
-                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
+                        <span class="rounded bg-cyan-400/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-cyan-300 ring-1 ring-inset ring-cyan-400/30">
                           {{ pago.provider }}
                         </span>
                       }
                     </p>
-                    <p class="text-xs text-slate-500">
+                    <p class="font-mono text-xs text-slate-400">
                       {{ formatFechaCorta(pago.periodo_desde) }} → {{ formatFechaCorta(pago.periodo_hasta) }}
                       @if (pago.referencia) {
                         • Ref: {{ pago.referencia }}
                       }
                     </p>
                   </div>
-                  <p class="text-sm font-bold text-slate-900">
+                  <p class="font-mono text-sm font-semibold text-cyan-300">
                     {{ formatPrecio(pago.monto, pago.moneda ?? d.negocio.moneda) }}
                   </p>
                 </div>
@@ -254,23 +258,23 @@ import {
 
         <!-- Bitácora inmutable de auditoría (Capa 9) -->
         <section class="space-y-3">
-          <h2 class="text-lg font-semibold text-slate-900">Bitácora de auditoría de pagos (inmutable)</h2>
+          <h2 class="font-display text-lg font-semibold text-white">Bitácora de auditoría de pagos (inmutable)</h2>
           @if (auditoria().length === 0) {
-            <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-500">
+            <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-8 text-center text-sm text-slate-400">
               Sin eventos de facturación registrados todavía.
             </div>
           } @else {
             <div class="space-y-2">
               @for (ev of auditoria(); track ev.id) {
-                <div class="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs sm:flex-row sm:items-center">
+                <div class="af-glass flex flex-col justify-between gap-2 rounded-xl px-4 py-3 text-xs sm:flex-row sm:items-center">
                   <div class="space-y-0.5">
-                    <p class="font-mono font-semibold text-slate-900">
+                    <p class="font-mono font-semibold text-slate-100">
                       {{ ev.action }}
-                      <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 font-sans text-[10px] uppercase text-slate-600">
+                      <span class="ml-1.5 rounded bg-white/[0.08] px-1.5 py-0.5 font-sans text-[10px] uppercase text-cyan-300">
                         {{ ev.provider }}
                       </span>
                     </p>
-                    <p class="text-slate-500">
+                    <p class="font-mono text-slate-400">
                       @if (ev.event_id) {
                         ID: {{ ev.event_id }}
                       }
@@ -279,7 +283,7 @@ import {
                       }
                     </p>
                   </div>
-                  <span class="shrink-0 text-slate-500">
+                  <span class="shrink-0 font-mono text-slate-500">
                     {{ formatFechaHoraLocal(ev.created_at) }}
                   </span>
                 </div>
@@ -420,14 +424,14 @@ export class SuperAdminNegocioDetallePage implements OnInit {
   estadoBadgeClass(estado: string | null): string {
     switch (estado) {
       case 'activa':
-        return 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200';
+        return 'bg-emerald-400/10 text-emerald-300 ring-1 ring-inset ring-emerald-400/30';
       case 'trial':
-        return 'bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-200';
+        return 'bg-cyan-400/10 text-cyan-300 ring-1 ring-inset ring-cyan-400/30';
       case 'vencida':
       case 'suspendida':
-        return 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200';
+        return 'bg-rose-400/10 text-rose-300 ring-1 ring-inset ring-rose-400/30';
       default:
-        return 'bg-slate-100 text-slate-600';
+        return 'bg-white/[0.06] text-slate-300 ring-1 ring-inset ring-white/10';
     }
   }
 }

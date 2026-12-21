@@ -14,8 +14,8 @@ import { formatFechaCorta, getApiErrorMessage } from '../../shared/utils/format.
     <div class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">Clientes</h1>
-          <p class="text-sm text-slate-600">
+          <h1 class="font-display text-2xl font-bold text-white">Clientes</h1>
+          <p class="text-sm text-slate-400">
             Directorio automático de clientes que reservan en tu negocio.
           </p>
         </div>
@@ -24,33 +24,33 @@ import { formatFechaCorta, getApiErrorMessage } from '../../shared/utils/format.
           [value]="search()"
           (input)="onSearch($event)"
           placeholder="Buscar por nombre o WhatsApp..."
-          class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-slate-900 focus:outline-none sm:w-72"
+          class="af-input h-10 w-full rounded-xl px-3.5 text-sm sm:w-72"
         />
       </div>
 
       @if (loading()) {
-        <div class="py-12 text-center text-sm text-slate-500">Cargando clientes...</div>
+        <div class="py-12 text-center text-sm text-slate-400">Cargando clientes...</div>
       } @else if (filteredClientes().length === 0) {
-        <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
+        <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center text-sm text-slate-400">
           {{ search() ? 'Sin resultados para tu búsqueda.' : 'Aún no hay clientes registrados.' }}
         </div>
       } @else {
         <div class="space-y-2.5">
           @for (c of filteredClientes(); track c.id) {
-            <div class="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+            <div class="af-glass af-glass-hover flex flex-col justify-between gap-3 rounded-2xl p-4 sm:flex-row sm:items-center">
               <div class="min-w-0 space-y-0.5">
-                <p class="font-semibold text-slate-900">{{ c.nombre }}</p>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-                  <span>{{ c.whatsapp }}</span>
+                <p class="font-display font-semibold text-white">{{ c.nombre }}</p>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                  <span class="font-mono text-cyan-300/90">{{ c.whatsapp }}</span>
                   @if (c.email) {
                     <span>• {{ c.email }}</span>
                   }
-                  <span class="text-slate-400">
+                  <span class="text-slate-500">
                     • Desde {{ formatFechaCorta(c.created_at, auth.negocio()?.zona_horaria) }}
                   </span>
                 </div>
                 @if (c.notas) {
-                  <p class="pt-1 text-xs text-slate-500">📝 {{ c.notas }}</p>
+                  <p class="pt-1 text-xs text-slate-400">📝 {{ c.notas }}</p>
                 }
               </div>
 
@@ -59,7 +59,7 @@ import { formatFechaCorta, getApiErrorMessage } from '../../shared/utils/format.
                   [href]="waLink(c.whatsapp)"
                   target="_blank"
                   rel="noreferrer"
-                  class="inline-flex h-9 items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                  class="inline-flex h-9 items-center rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 text-xs font-semibold text-emerald-300 hover:bg-emerald-400/20"
                 >
                   WhatsApp
                 </a>
@@ -67,7 +67,7 @@ import { formatFechaCorta, getApiErrorMessage } from '../../shared/utils/format.
                   type="button"
                   [disabled]="!auth.negocioOperativo()"
                   (click)="openEdit(c)"
-                  class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-medium disabled:opacity-50"
                 >
                   Editar
                 </button>
@@ -78,37 +78,37 @@ import { formatFechaCorta, getApiErrorMessage } from '../../shared/utils/format.
       }
 
       @if (editing()) {
-        <div class="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4">
-          <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h2 class="text-lg font-bold text-slate-900">Editar cliente</h2>
-            <p class="text-xs text-slate-500">{{ editing()!.whatsapp }}</p>
+        <div class="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div class="w-full max-w-md rounded-2xl border border-white/12 bg-[#0D1220] p-6 shadow-2xl">
+            <h2 class="font-display text-lg font-bold text-white">Editar cliente</h2>
+            <p class="font-mono text-xs text-cyan-300/90">{{ editing()!.whatsapp }}</p>
 
             <form [formGroup]="form" (ngSubmit)="save()" class="mt-4 space-y-4">
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Nombre</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Nombre</label>
                 <input
                   type="text"
                   formControlName="nombre"
-                  class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                  class="af-input h-10 w-full rounded-xl px-3 text-sm"
                 />
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Correo (opcional)</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Correo (opcional)</label>
                 <input
                   type="email"
                   formControlName="email"
-                  class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                  class="af-input h-10 w-full rounded-xl px-3 text-sm"
                 />
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Notas internas</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Notas internas</label>
                 <textarea
                   rows="3"
                   formControlName="notas"
                   placeholder="Ej. Prefiere fade bajo con tijera arriba"
-                  class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:border-slate-900 focus:outline-none"
+                  class="af-input w-full rounded-xl p-3 text-sm"
                 ></textarea>
               </div>
 
@@ -116,14 +116,14 @@ import { formatFechaCorta, getApiErrorMessage } from '../../shared/utils/format.
                 <button
                   type="button"
                   (click)="editing.set(null)"
-                  class="h-10 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  class="af-btn-secondary h-10 rounded-xl px-4 text-sm font-medium"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   [disabled]="form.invalid || saving()"
-                  class="h-10 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                  class="af-btn-primary h-10 rounded-xl px-4 text-sm"
                 >
                   {{ saving() ? 'Guardando...' : 'Guardar' }}
                 </button>

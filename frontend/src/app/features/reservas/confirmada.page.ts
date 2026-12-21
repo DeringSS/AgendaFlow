@@ -21,14 +21,14 @@ import {
   imports: [RouterLink],
   template: `
     @if (loading()) {
-      <div class="py-16 text-center text-sm font-medium text-slate-500">Cargando confirmación...</div>
+      <div class="py-16 text-center text-sm font-medium text-slate-400">Cargando confirmación...</div>
     } @else if (!cita()) {
-      <div class="space-y-4 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-        <h1 class="text-lg font-semibold text-slate-900">No encontramos esta reserva</h1>
-        <p class="text-sm text-slate-500">Verificá que el enlace esté completo.</p>
+      <div class="af-glass space-y-4 rounded-2xl border-dashed border-white/15 px-6 py-12 text-center">
+        <h1 class="font-display text-lg font-semibold text-white">No encontramos esta reserva</h1>
+        <p class="text-sm text-slate-400">Verificá que el enlace esté completo.</p>
         <a
           [routerLink]="['/b', slug()]"
-          class="inline-flex h-10 items-center rounded-lg bg-slate-900 px-4 text-sm font-medium text-white"
+          class="af-btn-primary inline-flex h-10 items-center rounded-xl px-4 text-sm"
         >
           Volver al portal
         </a>
@@ -37,13 +37,13 @@ import {
       @let c = cita()!;
       <div class="space-y-5">
         <div
-          class="rounded-2xl px-6 py-8 text-center text-white"
-          [style.backgroundColor]="c.negocio.color_primario || '#0f172a'"
+          class="rounded-2xl px-6 py-8 text-center text-white shadow-xl"
+          [style.backgroundColor]="c.negocio.color_primario || '#0d1220'"
         >
-          <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-2xl">
+          <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-2xl ring-1 ring-white/30 backdrop-blur">
             ✓
           </div>
-          <h1 class="text-2xl font-bold">
+          <h1 class="font-display text-2xl font-bold">
             {{ c.estado === 'confirmada' ? '¡Tu cita está confirmada!' : '¡Solicitud recibida!' }}
           </h1>
           <p class="mt-1 text-sm text-white/85">
@@ -56,52 +56,52 @@ import {
         </div>
 
         <!-- Resumen -->
-        <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+        <div class="af-glass space-y-3 rounded-2xl p-6">
+          <div class="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-3">
             <div>
-              <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Servicio</p>
-              <p class="text-lg font-bold text-slate-900">{{ c.servicio }}</p>
+              <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Servicio</p>
+              <p class="font-display text-lg font-bold text-white">{{ c.servicio }}</p>
             </div>
-            <p class="text-lg font-bold text-slate-900">
+            <p class="font-mono text-lg font-semibold text-cyan-300">
               {{ formatPrecio(c.precio, c.negocio.moneda) }}
             </p>
           </div>
 
           <div class="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <p class="text-xs text-slate-500">Fecha</p>
-              <p class="font-medium capitalize text-slate-900">
+              <p class="text-xs text-slate-400">Fecha</p>
+              <p class="font-medium capitalize text-white">
                 {{ formatFechaLargaLocal(c.inicio, c.negocio.zona_horaria) }}
               </p>
             </div>
             <div>
-              <p class="text-xs text-slate-500">Horario</p>
-              <p class="font-medium text-slate-900">
+              <p class="text-xs text-slate-400">Horario</p>
+              <p class="font-mono font-medium text-white">
                 {{ formatHoraLocal(c.inicio, c.negocio.zona_horaria) }} –
                 {{ formatHoraLocal(c.fin, c.negocio.zona_horaria) }}
-                <span class="text-slate-500">({{ formatDuracion(c.duracion_min) }})</span>
+                <span class="text-slate-400">({{ formatDuracion(c.duracion_min) }})</span>
               </p>
             </div>
             <div>
-              <p class="text-xs text-slate-500">Profesional</p>
-              <p class="font-medium text-slate-900">{{ c.profesional }}</p>
+              <p class="text-xs text-slate-400">Profesional</p>
+              <p class="font-medium text-white">{{ c.profesional }}</p>
             </div>
             <div>
-              <p class="text-xs text-slate-500">Reservado a nombre de</p>
-              <p class="font-medium text-slate-900">{{ c.cliente_nombre }}</p>
+              <p class="text-xs text-slate-400">Reservado a nombre de</p>
+              <p class="font-medium text-white">{{ c.cliente_nombre }}</p>
             </div>
           </div>
 
           @if (c.negocio.direccion) {
-            <div class="border-t border-slate-100 pt-3 text-sm">
-              <p class="text-xs text-slate-500">Dirección</p>
-              <p class="font-medium text-slate-800">{{ c.negocio.direccion }}</p>
+            <div class="border-t border-white/[0.08] pt-3 text-sm">
+              <p class="text-xs text-slate-400">Dirección</p>
+              <p class="font-medium text-slate-200">{{ c.negocio.direccion }}</p>
               @if (c.negocio.google_maps_url) {
                 <a
                   [href]="c.negocio.google_maps_url"
                   target="_blank"
                   rel="noreferrer"
-                  class="mt-1 inline-block text-xs font-semibold text-sky-700 hover:underline"
+                  class="mt-1 inline-block text-xs font-semibold text-cyan-300 hover:text-cyan-200 hover:underline"
                 >
                   Abrir en Google Maps ↗
                 </a>
@@ -111,21 +111,21 @@ import {
         </div>
 
         <!-- Acciones -->
-        <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Guardar o compartir</p>
+        <div class="af-glass space-y-3 rounded-2xl p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Guardar o compartir</p>
           <div class="grid gap-2.5 sm:grid-cols-2">
             <a
               [href]="googleCalendarUrl()"
               target="_blank"
               rel="noreferrer"
-              class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium"
             >
               📅 Google Calendar
             </a>
             <button
               type="button"
               (click)="descargarIcs()"
-              class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium"
             >
               ⬇️ Descargar .ics
             </button>
@@ -134,7 +134,7 @@ import {
                 [href]="whatsappUrl()"
                 target="_blank"
                 rel="noreferrer"
-                class="inline-flex h-10 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 sm:col-span-2"
+                class="inline-flex h-10 items-center justify-center rounded-xl border border-emerald-400/35 bg-emerald-500/20 px-4 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/30 sm:col-span-2"
               >
                 💬 Enviar resumen por WhatsApp
               </a>
@@ -143,31 +143,31 @@ import {
         </div>
 
         <!-- Enlace único de gestión -->
-        <div class="space-y-3 rounded-2xl border border-slate-200 bg-slate-100/70 p-5">
-          <p class="text-sm font-semibold text-slate-900">Guardá tu enlace personal</p>
-          <p class="text-xs text-slate-600">
+        <div class="space-y-3 rounded-2xl border border-cyan-400/25 bg-cyan-500/[0.07] p-5 backdrop-blur">
+          <p class="font-display text-sm font-semibold text-white">Guardá tu enlace personal</p>
+          <p class="text-xs text-slate-300">
             Usá este enlace si necesitás consultar o cancelar tu cita más adelante (sin crear cuenta).
           </p>
-          <div class="truncate rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-700">
+          <div class="truncate rounded-xl border border-white/10 bg-[#06080F]/80 px-3 py-2 font-mono text-xs text-cyan-300">
             {{ citaUrl() }}
           </div>
           <div class="flex flex-wrap gap-2">
             <button
               type="button"
               (click)="copiarEnlace()"
-              class="h-9 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800"
+              class="af-btn-primary h-9 rounded-lg px-4 text-xs"
             >
               Copiar enlace
             </button>
             <a
               [routerLink]="['/cita', token()]"
-              class="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              class="af-btn-secondary inline-flex h-9 items-center rounded-lg px-4 text-xs font-semibold"
             >
               Ver / cancelar cita
             </a>
             <a
               [routerLink]="['/b', c.negocio.slug]"
-              class="inline-flex h-9 items-center rounded-lg px-3 text-xs font-medium text-slate-600 hover:text-slate-900"
+              class="inline-flex h-9 items-center rounded-lg px-3 text-xs font-medium text-slate-300 hover:text-white"
             >
               Volver al negocio
             </a>

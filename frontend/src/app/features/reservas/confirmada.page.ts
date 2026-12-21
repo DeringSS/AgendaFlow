@@ -14,11 +14,12 @@ import {
   buildWhatsappUrl,
   downloadIcsFile,
 } from '../../shared/utils/calendar.util';
+import { AfIconComponent } from '../../shared/components/af-icon.component';
 
 @Component({
   selector: 'app-confirmada-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, AfIconComponent],
   template: `
     @if (loading()) {
       <div class="py-16 text-center text-sm font-medium text-slate-400">Cargando confirmación...</div>
@@ -40,8 +41,8 @@ import {
           class="rounded-2xl px-6 py-8 text-center text-white shadow-xl"
           [style.backgroundColor]="c.negocio.color_primario || '#0d1220'"
         >
-          <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-2xl ring-1 ring-white/30 backdrop-blur">
-            ✓
+          <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/30 backdrop-blur">
+            <app-icon name="check" sizeClass="h-6 w-6" />
           </div>
           <h1 class="font-display text-2xl font-bold">
             {{ c.estado === 'confirmada' ? '¡Tu cita está confirmada!' : '¡Solicitud recibida!' }}
@@ -118,25 +119,28 @@ import {
               [href]="googleCalendarUrl()"
               target="_blank"
               rel="noreferrer"
-              class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium"
             >
-              📅 Google Calendar
+              <app-icon name="calendar" sizeClass="h-4 w-4 text-cyan-400" />
+              Google Calendar
             </a>
             <button
               type="button"
               (click)="descargarIcs()"
-              class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium"
             >
-              ⬇️ Descargar .ics
+              <app-icon name="download" sizeClass="h-4 w-4 text-cyan-400" />
+              Descargar .ics
             </button>
             @if (whatsappUrl()) {
               <a
                 [href]="whatsappUrl()"
                 target="_blank"
                 rel="noreferrer"
-                class="inline-flex h-10 items-center justify-center rounded-xl border border-emerald-400/35 bg-emerald-500/20 px-4 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/30 sm:col-span-2"
+                class="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/20 px-4 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/30 sm:col-span-2"
               >
-                💬 Enviar resumen por WhatsApp
+                <app-icon name="chat" sizeClass="h-4 w-4" />
+                Enviar resumen por WhatsApp
               </a>
             }
           </div>

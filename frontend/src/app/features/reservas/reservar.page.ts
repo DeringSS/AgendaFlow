@@ -16,6 +16,7 @@ import {
   normalizarWhatsappCR,
   sumarDiasYyyyMmDd,
 } from '../../shared/utils/format.util';
+import { AfIconComponent } from '../../shared/components/af-icon.component';
 
 type ServicioPublico = PortalPayload['servicios'][number];
 type ProfesionalPublico = PortalPayload['profesionales'][number];
@@ -23,7 +24,7 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
 @Component({
   selector: 'app-reservar-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AfIconComponent],
   template: `
     @if (loadingPortal()) {
       <div class="py-16 text-center text-sm font-medium text-slate-400">Cargando agenda...</div>
@@ -114,7 +115,10 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
                       @if (srv.descripcion) {
                         <p class="mt-0.5 text-xs text-slate-400">{{ srv.descripcion }}</p>
                       }
-                      <p class="mt-1.5 font-mono text-xs text-slate-400">⏱ {{ formatDuracion(srv.duracion_min) }}</p>
+                      <p class="mt-1.5 inline-flex items-center gap-1 font-mono text-xs text-slate-400">
+                        <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-cyan-400/80" />
+                        {{ formatDuracion(srv.duracion_min) }}
+                      </p>
                     </div>
                     <span class="shrink-0 font-mono text-base font-semibold text-cyan-300">
                       {{ formatPrecio(srv.precio, neg.moneda) }}
@@ -151,8 +155,8 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
                     : ''
                 "
               >
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-400/15 text-lg text-indigo-300 ring-1 ring-indigo-400/35">
-                  ✨
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-400/15 text-indigo-300 ring-1 ring-indigo-400/35">
+                  <app-icon name="sparkles" sizeClass="h-5 w-5" />
                 </div>
                 <div>
                   <p class="font-display font-semibold text-white">Cualquier profesional disponible</p>
@@ -292,13 +296,16 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
                   {{ formatPrecio(selectedServicio()!.precio, neg.moneda) }}
                 </span>
               </div>
-              <p class="capitalize text-slate-200">
-                📅 {{ formatFechaLargaLocal(selectedHora()!, neg.zona_horaria) }} ·
+              <p class="flex flex-wrap items-center gap-1.5 capitalize text-slate-200">
+                <app-icon name="calendar" sizeClass="h-4 w-4 text-cyan-400" />
+                <span>{{ formatFechaLargaLocal(selectedHora()!, neg.zona_horaria) }} ·</span>
                 <strong class="font-mono text-white">{{ formatHoraLocal(selectedHora()!, neg.zona_horaria) }}</strong>
               </p>
-              <p class="text-xs text-slate-300">
-                ⏱ {{ formatDuracion(selectedServicio()!.duracion_min) }} · 👤
-                {{ selectedProfesional()?.nombre ?? 'Cualquier profesional disponible' }}
+              <p class="flex flex-wrap items-center gap-1.5 text-xs text-slate-300">
+                <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-cyan-400/80" />
+                <span>{{ formatDuracion(selectedServicio()!.duracion_min) }} ·</span>
+                <app-icon name="user" sizeClass="h-3.5 w-3.5 text-cyan-400/80" />
+                <span>{{ selectedProfesional()?.nombre ?? 'Cualquier profesional disponible' }}</span>
               </p>
             </div>
 

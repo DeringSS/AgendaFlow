@@ -5,11 +5,12 @@ import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
 import type { Cliente } from '../../core/models/api.models';
 import { formatFechaCorta, getApiErrorMessage } from '../../shared/utils/format.util';
+import { AfIconComponent } from '../../shared/components/af-icon.component';
 
 @Component({
   selector: 'app-clientes-page',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AfIconComponent],
   template: `
     <div class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -50,7 +51,10 @@ import { formatFechaCorta, getApiErrorMessage } from '../../shared/utils/format.
                   </span>
                 </div>
                 @if (c.notas) {
-                  <p class="pt-1 text-xs text-slate-400">📝 {{ c.notas }}</p>
+                  <p class="flex items-center gap-1.5 pt-1 text-xs text-slate-400">
+                    <app-icon name="note" sizeClass="h-3.5 w-3.5 shrink-0 text-cyan-400/80" />
+                    <span>{{ c.notas }}</span>
+                  </p>
                 }
               </div>
 

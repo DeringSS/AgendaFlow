@@ -5,11 +5,12 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../core/config/environment';
 import type { PortalPayload } from '../../core/models/api.models';
 import { formatDuracion, formatPrecio } from '../../shared/utils/format.util';
+import { AfIconComponent } from '../../shared/components/af-icon.component';
 
 @Component({
   selector: 'app-portal-negocio-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, AfIconComponent],
   template: `
     @if (loading()) {
       <div class="py-16 text-center text-sm font-medium text-slate-400">Cargando negocio...</div>
@@ -38,10 +39,16 @@ import { formatDuracion, formatPrecio } from '../../shared/utils/format.util';
             </div>
             <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/85">
               @if (data.negocio.direccion) {
-                <span>📍 {{ data.negocio.direccion }}</span>
+                <span class="inline-flex items-center gap-1.5">
+                  <app-icon name="map-pin" sizeClass="h-3.5 w-3.5" />
+                  {{ data.negocio.direccion }}
+                </span>
               }
               @if (data.negocio.whatsapp) {
-                <span class="font-mono">📞 {{ data.negocio.whatsapp }}</span>
+                <span class="inline-flex items-center gap-1.5 font-mono">
+                  <app-icon name="phone" sizeClass="h-3.5 w-3.5" />
+                  {{ data.negocio.whatsapp }}
+                </span>
               }
             </div>
           </div>
@@ -77,7 +84,10 @@ import { formatDuracion, formatPrecio } from '../../shared/utils/format.util';
                     @if (s.descripcion) {
                       <p class="mt-0.5 text-sm text-slate-400">{{ s.descripcion }}</p>
                     }
-                    <p class="mt-2 font-mono text-xs text-slate-400">⏱ {{ formatDuracion(s.duracion_min) }}</p>
+                    <p class="mt-2 inline-flex items-center gap-1 font-mono text-xs text-slate-400">
+                      <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-cyan-400/80" />
+                      {{ formatDuracion(s.duracion_min) }}
+                    </p>
                   </div>
                   <div class="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
                     <span class="font-mono text-base font-semibold text-cyan-300">

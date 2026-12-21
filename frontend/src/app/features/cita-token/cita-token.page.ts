@@ -16,11 +16,12 @@ import {
   buildWhatsappUrl,
   downloadIcsFile,
 } from '../../shared/utils/calendar.util';
+import { AfIconComponent } from '../../shared/components/af-icon.component';
 
 @Component({
   selector: 'app-cita-token-page',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, AfIconComponent],
   template: `
     @if (loading()) {
       <div class="py-16 text-center text-sm font-medium text-slate-400">Buscando tu cita...</div>
@@ -110,16 +111,18 @@ import {
               [href]="googleCalendarUrl()"
               target="_blank"
               rel="noreferrer"
-              class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium"
             >
-              📅 Google Calendar
+              <app-icon name="calendar" sizeClass="h-4 w-4 text-cyan-400" />
+              Google Calendar
             </a>
             <button
               type="button"
               (click)="descargarIcs()"
-              class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium"
             >
-              ⬇️ Descargar .ics
+              <app-icon name="download" sizeClass="h-4 w-4 text-cyan-400" />
+              Descargar .ics
             </button>
           </div>
         }

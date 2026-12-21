@@ -3,11 +3,19 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthService } from '../core/services/auth.service';
 import { ToastService } from '../core/services/toast.service';
 import { DsafLogoComponent } from '../shared/components/dsaf-logo.component';
+import { AfIconComponent, type AfIconName } from '../shared/components/af-icon.component';
+
+interface PanelNavItem {
+  to: string;
+  label: string;
+  icon: AfIconName;
+  exact: boolean;
+}
 
 @Component({
   selector: 'app-panel-layout',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, DsafLogoComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, DsafLogoComponent, AfIconComponent],
   template: `
     <div class="af-grid-bg min-h-screen text-slate-100 md:flex">
       <!-- Sidebar Desktop -->
@@ -31,7 +39,7 @@ import { DsafLogoComponent } from '../shared/components/dsaf-logo.component';
               [routerLinkActiveOptions]="{ exact: item.exact }"
               class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white"
             >
-              <span>{{ item.icon }}</span>
+              <app-icon [name]="item.icon" sizeClass="h-4 w-4" />
               <span>{{ item.label }}</span>
             </a>
           }
@@ -130,7 +138,7 @@ import { DsafLogoComponent } from '../shared/components/dsaf-logo.component';
             [routerLinkActiveOptions]="{ exact: item.exact }"
             class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-slate-500"
           >
-            <span class="text-base leading-none">{{ item.icon }}</span>
+            <app-icon [name]="item.icon" sizeClass="h-5 w-5" />
             <span>{{ item.label }}</span>
           </a>
         }
@@ -143,23 +151,23 @@ export class PanelLayoutComponent {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
 
-  readonly desktopNav = [
-    { to: '/panel', label: 'Hoy', icon: '🏠', exact: true },
-    { to: '/panel/agenda', label: 'Agenda', icon: '📅', exact: false },
-    { to: '/panel/servicios', label: 'Servicios', icon: '✂️', exact: false },
-    { to: '/panel/profesionales', label: 'Profesionales', icon: '👤', exact: false },
-    { to: '/panel/horarios', label: 'Horarios', icon: '🕒', exact: false },
-    { to: '/panel/clientes', label: 'Clientes', icon: '👥', exact: false },
-    { to: '/panel/negocio', label: 'Mi negocio', icon: '⚙️', exact: false },
-    { to: '/panel/suscripcion', label: 'Suscripción', icon: '💳', exact: false },
+  readonly desktopNav: PanelNavItem[] = [
+    { to: '/panel', label: 'Hoy', icon: 'home', exact: true },
+    { to: '/panel/agenda', label: 'Agenda', icon: 'calendar', exact: false },
+    { to: '/panel/servicios', label: 'Servicios', icon: 'scissors', exact: false },
+    { to: '/panel/profesionales', label: 'Profesionales', icon: 'user', exact: false },
+    { to: '/panel/horarios', label: 'Horarios', icon: 'clock', exact: false },
+    { to: '/panel/clientes', label: 'Clientes', icon: 'users', exact: false },
+    { to: '/panel/negocio', label: 'Mi negocio', icon: 'settings', exact: false },
+    { to: '/panel/suscripcion', label: 'Suscripción', icon: 'card', exact: false },
   ];
 
-  readonly mobileNav = [
-    { to: '/panel', label: 'Hoy', icon: '🏠', exact: true },
-    { to: '/panel/agenda', label: 'Agenda', icon: '📅', exact: false },
-    { to: '/panel/servicios', label: 'Servicios', icon: '✂️', exact: false },
-    { to: '/panel/horarios', label: 'Horarios', icon: '🕒', exact: false },
-    { to: '/panel/negocio', label: 'Negocio', icon: '⚙️', exact: false },
+  readonly mobileNav: PanelNavItem[] = [
+    { to: '/panel', label: 'Hoy', icon: 'home', exact: true },
+    { to: '/panel/agenda', label: 'Agenda', icon: 'calendar', exact: false },
+    { to: '/panel/servicios', label: 'Servicios', icon: 'scissors', exact: false },
+    { to: '/panel/horarios', label: 'Horarios', icon: 'clock', exact: false },
+    { to: '/panel/negocio', label: 'Negocio', icon: 'settings', exact: false },
   ];
 
   async copyLink(): Promise<void> {

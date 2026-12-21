@@ -5,11 +5,12 @@ import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
 import type { Servicio } from '../../core/models/api.models';
 import { formatDuracion, formatPrecio, getApiErrorMessage } from '../../shared/utils/format.util';
+import { AfIconComponent } from '../../shared/components/af-icon.component';
 
 @Component({
   selector: 'app-servicios-page',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AfIconComponent],
   template: `
     <div class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -68,7 +69,10 @@ import { formatDuracion, formatPrecio, getApiErrorMessage } from '../../shared/u
                   <p class="text-sm text-slate-400">{{ s.descripcion }}</p>
                 }
                 <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-slate-400">
-                  <span>⏱ {{ formatDuracion(s.duracion_min) }}</span>
+                  <span class="inline-flex items-center gap-1">
+                    <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-cyan-400/80" />
+                    {{ formatDuracion(s.duracion_min) }}
+                  </span>
                   @if (s.buffer_min > 0) {
                     <span>• +{{ s.buffer_min }} min descanso</span>
                   }

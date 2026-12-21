@@ -12,6 +12,7 @@ import type {
   Plan,
 } from '../../core/models/api.models';
 import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared/utils/format.util';
+import { AfIconComponent } from '../../shared/components/af-icon.component';
 
 type MetodoPagoTab = 'tarjeta' | 'sinpe' | 'transferencia';
 
@@ -79,7 +80,7 @@ function ensureOnvoSdkLoaded(): Promise<void> {
 @Component({
   selector: 'app-suscripcion-page',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AfIconComponent],
   template: `
     <div class="space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -228,8 +229,9 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                   Modo Sandbox
                 </span>
               }
-              <span class="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-inset ring-emerald-400/30">
-                🔒 3D Secure 2 · 0 datos de tarjeta en AgendaFlow
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-inset ring-emerald-400/30">
+                <app-icon name="lock" sizeClass="h-3.5 w-3.5" />
+                3D Secure 2 · 0 datos de tarjeta en AgendaFlow
               </span>
             </div>
           </div>
@@ -303,7 +305,7 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                     : 'border-white/10 bg-[#06080F]/60 text-slate-400 hover:border-white/20 hover:text-white'
                 "
               >
-                <span>💳</span>
+                <app-icon name="card" sizeClass="h-4 w-4" />
                 <span>Tarjeta</span>
               </button>
 
@@ -317,7 +319,7 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                     : 'border-white/10 bg-[#06080F]/60 text-slate-400 hover:border-white/20 hover:text-white'
                 "
               >
-                <span>📱</span>
+                <app-icon name="phone" sizeClass="h-4 w-4" />
                 <span>SINPE Móvil</span>
               </button>
 
@@ -331,7 +333,7 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                     : 'border-white/10 bg-[#06080F]/60 text-slate-400 hover:border-white/20 hover:text-white'
                 "
               >
-                <span>🏦</span>
+                <app-icon name="bank" sizeClass="h-4 w-4" />
                 <span>Transferencia</span>
               </button>
             </div>
@@ -371,8 +373,9 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                       [class.hidden]="!cardWidgetMounted()"
                     ></div>
                     @if (cardWidgetMounted()) {
-                      <p class="text-[11px] text-slate-400">
-                        🔒 Los campos de número de tarjeta, titular, vencimiento y CVC se renderizan dentro del iframe seguro PCI-DSS de ONVO Pay. AgendaFlow nunca lee ni almacena tu tarjeta.
+                      <p class="flex items-start gap-1.5 text-[11px] text-slate-400">
+                        <app-icon name="lock" sizeClass="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
+                        <span>Los campos de número de tarjeta, titular, vencimiento y CVC se renderizan dentro del iframe seguro PCI-DSS de ONVO Pay. AgendaFlow nunca lee ni almacena tu tarjeta.</span>
                       </p>
                     }
                   </div>

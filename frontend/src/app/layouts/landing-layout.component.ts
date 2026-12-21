@@ -1,19 +1,19 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { DsafLogoComponent } from '../shared/components/dsaf-logo.component';
 
 @Component({
   selector: 'app-landing-layout',
   standalone: true,
-  imports: [RouterLink, RouterOutlet],
+  imports: [RouterLink, RouterOutlet, DsafLogoComponent],
   template: `
     <div class="af-grid-bg flex min-h-screen flex-col text-slate-100">
       <header class="sticky top-0 z-30 border-b border-white/[0.07] bg-[#06080F]/75 backdrop-blur-xl">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <a routerLink="/" class="group flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-white">
-            <span class="relative flex h-8 w-8 items-center justify-center rounded-lg bg-[#0D1220] text-xs font-bold text-cyan-300 ring-1 ring-cyan-400/40 shadow-[0_0_20px_-6px_rgba(34,211,238,0.65)] transition group-hover:ring-cyan-300">
-              AF
-            </span>
-            <span>Agenda<span class="text-cyan-400">Flow</span></span>
+          <a routerLink="/" class="group flex items-center gap-3 font-display text-base font-bold tracking-tight text-white">
+            <app-dsaf-logo size="md" />
+            <span class="hidden h-5 w-px bg-white/15 sm:inline-block" aria-hidden="true"></span>
+            <span class="hidden sm:inline">Agenda<span class="text-cyan-400">Flow</span></span>
           </a>
 
           <nav class="flex items-center gap-2 sm:gap-3">

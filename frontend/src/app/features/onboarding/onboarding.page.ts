@@ -5,22 +5,22 @@ import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
 import { getApiErrorMessage, normalizarWhatsappCR, slugify } from '../../shared/utils/format.util';
+import { DsafLogoComponent } from '../../shared/components/dsaf-logo.component';
 
 type SlugStatus = 'idle' | 'checking' | 'available' | 'unavailable';
 
 @Component({
   selector: 'app-onboarding-page',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, DsafLogoComponent],
   template: `
     <div class="af-grid-bg min-h-screen px-4 py-10 text-slate-100">
       <div class="mx-auto max-w-xl">
         <div class="mb-7 flex items-center justify-between">
-          <div class="flex items-center gap-2.5 font-display font-bold text-white">
-            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0D1220] text-xs font-bold text-cyan-300 ring-1 ring-cyan-400/40 shadow-[0_0_20px_-6px_rgba(34,211,238,0.6)]">
-              AF
-            </span>
-            <span>Agenda<span class="text-cyan-400">Flow</span></span>
+          <div class="flex items-center gap-3 font-display font-bold text-white">
+            <app-dsaf-logo size="md" />
+            <span class="hidden h-5 w-px bg-white/15 sm:inline-block" aria-hidden="true"></span>
+            <span class="hidden sm:inline">Agenda<span class="text-cyan-400">Flow</span></span>
           </div>
           <button
             type="button"

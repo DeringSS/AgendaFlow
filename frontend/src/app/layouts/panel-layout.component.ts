@@ -2,19 +2,19 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
 import { ToastService } from '../core/services/toast.service';
+import { DsafLogoComponent } from '../shared/components/dsaf-logo.component';
 
 @Component({
   selector: 'app-panel-layout',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, DsafLogoComponent],
   template: `
     <div class="af-grid-bg min-h-screen text-slate-100 md:flex">
       <!-- Sidebar Desktop -->
       <aside class="hidden w-64 shrink-0 flex-col border-r border-white/[0.07] bg-[#080C17]/90 backdrop-blur-xl md:flex">
-        <div class="flex h-16 items-center gap-2.5 border-b border-white/[0.07] px-5">
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0D1220] font-display text-xs font-bold text-cyan-300 ring-1 ring-cyan-400/40 shadow-[0_0_20px_-6px_rgba(34,211,238,0.65)]">
-            AF
-          </span>
+        <div class="flex h-16 items-center gap-2.5 border-b border-white/[0.07] px-4">
+          <app-dsaf-logo size="sm" />
+          <span class="h-6 w-px shrink-0 bg-white/12" aria-hidden="true"></span>
           <div class="min-w-0">
             <p class="truncate font-display text-sm font-bold text-white">
               {{ auth.negocio()?.nombre ?? 'AgendaFlow' }}

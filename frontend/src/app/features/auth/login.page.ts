@@ -4,17 +4,16 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { getApiErrorMessage } from '../../shared/utils/format.util';
+import { DsafLogoComponent } from '../../shared/components/dsaf-logo.component';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, DsafLogoComponent],
   template: `
     <div class="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col justify-center px-4 py-12">
       <div class="mb-7 text-center">
-        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0D1220] font-display text-sm font-bold text-cyan-300 ring-1 ring-cyan-400/40 shadow-[0_0_28px_-6px_rgba(34,211,238,0.65)]">
-          AF
-        </div>
+        <app-dsaf-logo size="lg" class="mx-auto mb-3 inline-block" />
         <h1 class="font-display text-2xl font-bold text-white">Iniciar sesión</h1>
         <p class="mt-1 text-sm text-slate-400">Accedé al panel de tu negocio</p>
       </div>

@@ -1,20 +1,23 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
+import { DsafLogoComponent } from '../shared/components/dsaf-logo.component';
 
 @Component({
   selector: 'app-superadmin-layout',
   standalone: true,
-  imports: [RouterLink, RouterOutlet],
+  imports: [RouterLink, RouterOutlet, DsafLogoComponent],
   template: `
     <div class="af-grid-bg min-h-screen text-slate-100">
       <header class="sticky top-0 z-20 border-b border-white/[0.07] bg-[#080C17]/85 backdrop-blur-xl">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <a routerLink="/superadmin" class="flex items-center gap-2.5 font-display font-bold text-white">
-            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0D1220] text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/40 shadow-[0_0_20px_-6px_rgba(52,211,153,0.6)]">
-              SA
+            <app-dsaf-logo size="sm" />
+            <span class="h-5 w-px bg-white/15" aria-hidden="true"></span>
+            <span class="hidden text-sm font-bold sm:inline">Agenda<span class="text-cyan-400">Flow</span></span>
+            <span class="rounded-full border border-emerald-400/35 bg-emerald-400/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+              Super-Admin
             </span>
-            <span>Agenda<span class="text-cyan-400">Flow</span> <span class="text-slate-500">·</span> <span class="text-sm font-medium text-emerald-300">Super-Admin</span></span>
           </a>
           <button
             type="button"

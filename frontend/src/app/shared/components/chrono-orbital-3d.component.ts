@@ -170,7 +170,7 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
       this.scene = scene;
 
       const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-      camera.position.set(0, 0.25, 6.8);
+      camera.position.set(0, 0.2, 7.5);
 
       const renderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -187,6 +187,7 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
 
       // Root group for smooth pointer parallax
       const root = new THREE.Group();
+      root.position.y = 0.22;
       scene.add(root);
 
       // Lighting rig tailored for dark obsidian glass + neon cyan/indigo accents
@@ -490,7 +491,7 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
       // 3) Floating 3D Appointment Ribbon Card
       // ============================================================
       const cardGroup = new THREE.Group();
-      cardGroup.position.set(-1.52, -0.82, 0.52);
+      cardGroup.position.set(-1.52, -0.52, 0.52);
       cardGroup.rotation.y = 0.24;
       root.add(cardGroup);
 
@@ -650,7 +651,7 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
         hourHandPivot.rotation.z = -elapsed * 0.08 - 0.8;
 
         // Appointment ribbon card bobbing out of phase
-        cardGroup.position.y = -0.82 + Math.sin(elapsed * 1.05 + 2.4) * 0.08;
+        cardGroup.position.y = -0.52 + Math.sin(elapsed * 1.05 + 2.4) * 0.08;
 
         // Orbit ring & particles gentle motion
         orbitRing.rotation.z += 0.0018;

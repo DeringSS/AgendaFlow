@@ -49,9 +49,9 @@ interface FaqItem {
       <!-- 1. Hero Split with Chrono-Orbital 3D -->
       <section
         id="inicio"
-        class="relative mx-auto max-w-6xl scroll-mt-20 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:pb-24 lg:pt-20"
+        class="relative mx-auto max-w-6xl scroll-mt-20 px-4 pb-12 pt-5 sm:px-6 sm:pt-6 lg:pb-16 lg:pt-7"
       >
-        <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
+        <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-6">
           <div class="space-y-6 text-center lg:col-span-6 lg:text-left">
             <div
               appScrollReveal="down"
@@ -121,11 +121,11 @@ interface FaqItem {
           </div>
 
           <div appScrollReveal="scale" [revealDelay]="180" class="relative lg:col-span-6">
-            <app-chrono-orbital-3d class="block h-[310px] w-full sm:h-[400px] lg:h-[460px]" />
+            <app-chrono-orbital-3d class="block h-[300px] w-full sm:h-[370px] lg:h-[420px]" />
 
             <!-- Floating glass HUD chip: top-right -->
             <div
-              class="af-glass af-float-slow pointer-events-none absolute right-2 top-6 hidden items-center gap-2.5 rounded-2xl px-3.5 py-2.5 shadow-xl shadow-black/40 sm:flex"
+              class="af-glass af-float-slow pointer-events-none absolute right-1 top-1 z-20 hidden items-center gap-2.5 rounded-2xl !bg-[#090F1E]/92 px-3.5 py-2.5 shadow-xl shadow-black/50 sm:flex"
             >
               <span class="relative flex h-2.5 w-2.5 shrink-0">
                 <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
@@ -139,7 +139,7 @@ interface FaqItem {
 
             <!-- Floating glass HUD chip: bottom-left -->
             <div
-              class="af-glass af-float-slow-delayed pointer-events-none absolute bottom-8 left-2 hidden items-center gap-2.5 rounded-2xl px-3.5 py-2.5 shadow-xl shadow-black/40 sm:flex"
+              class="af-glass af-float-slow-delayed pointer-events-none absolute bottom-1 left-1 z-20 hidden items-center gap-2.5 rounded-2xl !bg-[#090F1E]/92 px-3.5 py-2.5 shadow-xl shadow-black/50 sm:flex"
             >
               <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-400/15 text-cyan-300 ring-1 ring-cyan-400/30">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">

@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Exo 2', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Chakra Petch', 'Exo 2', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 :root {
   --brand-primary: #22d3ee;
   --bg-obsidian: #06080f;
@@ -13,12 +19,18 @@
 }
 
 @layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   html,
   body {
     background-color: var(--bg-obsidian);
     color: #f8fafc;
     font-family:
-      'Plus Jakarta Sans',
+      'Exo 2',
       system-ui,
       -apple-system,
       BlinkMacSystemFont,
@@ -26,16 +38,20 @@
       sans-serif;
   }
 
+  body {
+    overflow-x: clip;
+  }
+
   h1,
   h2,
   h3,
   .font-display {
     font-family:
-      'Space Grotesk',
-      'Plus Jakarta Sans',
+      'Chakra Petch',
+      'Exo 2',
       system-ui,
       sans-serif;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.015em;
   }
 
   .font-mono {
@@ -88,7 +104,8 @@
 
 .af-glass-hover:hover {
   border-color: rgba(34, 211, 238, 0.32);
-  box-shadow: 0 0 32px -12px rgba(34, 211, 238, 0.28);
+  box-shadow: 0 10px 36px -14px rgba(34, 211, 238, 0.32);
+  transform: translateY(-3px);
 }
 
 .af-btn-primary {
@@ -181,5 +198,98 @@
   50% {
     opacity: 0.85;
     transform: scale(1.04);
+  }
+}
+
+@keyframes af-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes af-shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.af-float-slow {
+  animation: af-float-slow 6s ease-in-out infinite;
+}
+
+.af-float-slow-delayed {
+  animation: af-float-slow 7s ease-in-out 1.4s infinite;
+}
+
+.af-shimmer-line {
+  position: relative;
+  overflow: hidden;
+}
+
+.af-shimmer-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.55), transparent);
+  animation: af-shimmer-sweep 3.8s ease-in-out infinite;
+}
+
+/* Scroll-triggered reveal system */
+.af-reveal {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.af-reveal--up {
+  transform: translate3d(0, 32px, 0);
+}
+
+.af-reveal--down {
+  transform: translate3d(0, -28px, 0);
+}
+
+.af-reveal--left {
+  transform: translate3d(32px, 0, 0);
+}
+
+.af-reveal--right {
+  transform: translate3d(-32px, 0, 0);
+}
+
+.af-reveal--scale {
+  transform: translate3d(0, 22px, 0) scale(0.95);
+}
+
+.af-reveal--fade {
+  transform: none;
+}
+
+.af-reveal--visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .af-float-slow,
+  .af-float-slow-delayed,
+  .af-shimmer-line::after {
+    animation: none;
   }
 }

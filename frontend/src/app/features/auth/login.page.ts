@@ -11,40 +11,44 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col justify-center px-4 py-12">
-      <div class="mb-6 text-center">
-        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-sm font-bold text-white">
+      <div class="mb-7 text-center">
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0D1220] font-display text-sm font-bold text-cyan-300 ring-1 ring-cyan-400/40 shadow-[0_0_28px_-6px_rgba(34,211,238,0.65)]">
           AF
         </div>
-        <h1 class="text-2xl font-bold text-slate-900">Iniciar sesión</h1>
-        <p class="mt-1 text-sm text-slate-600">Accedé al panel de tu negocio</p>
+        <h1 class="font-display text-2xl font-bold text-white">Iniciar sesión</h1>
+        <p class="mt-1 text-sm text-slate-400">Accedé al panel de tu negocio</p>
       </div>
 
-      <div class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div class="af-glass space-y-5 rounded-2xl p-6 shadow-2xl shadow-black/40 sm:p-7">
         <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
           <div class="space-y-1.5">
-            <label class="block text-sm font-medium text-slate-700">Correo electrónico</label>
+            <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+              Correo electrónico
+            </label>
             <input
               type="email"
               formControlName="email"
               placeholder="vos@tunegocio.com"
-              class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-200"
+              class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
             />
           </div>
 
           <div class="space-y-1.5">
-            <label class="block text-sm font-medium text-slate-700">Contraseña</label>
+            <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+              Contraseña
+            </label>
             <input
               type="password"
               formControlName="password"
               placeholder="••••••••"
-              class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-200"
+              class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
             />
           </div>
 
           <button
             type="submit"
             [disabled]="form.invalid || submitting()"
-            class="h-10 w-full rounded-lg bg-slate-900 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+            class="af-btn-primary h-11 w-full rounded-xl text-sm"
           >
             {{ submitting() ? 'Entrando...' : 'Entrar' }}
           </button>
@@ -52,10 +56,10 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
 
         <div class="relative">
           <div class="absolute inset-0 flex items-center">
-            <div class="w-full border-t border-slate-200"></div>
+            <div class="w-full border-t border-white/[0.08]"></div>
           </div>
-          <div class="relative flex justify-center text-xs uppercase">
-            <span class="bg-white px-2 text-slate-500">o probá al instante</span>
+          <div class="relative flex justify-center text-[11px] uppercase tracking-wider">
+            <span class="bg-[#0D1220] px-2.5 text-slate-500">o probá al instante</span>
           </div>
         </div>
 
@@ -63,14 +67,14 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
           type="button"
           [disabled]="demoLoading()"
           (click)="demoLogin()"
-          class="h-10 w-full rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+          class="af-btn-secondary h-11 w-full rounded-xl text-sm font-medium disabled:opacity-50"
         >
           {{ demoLoading() ? 'Ingresando...' : 'Entrar como Barbero Demo (1 clic)' }}
         </button>
 
-        <p class="text-center text-sm text-slate-600">
+        <p class="text-center text-sm text-slate-400">
           ¿Todavía no tenés cuenta?
-          <a routerLink="/registro" class="font-semibold text-slate-900 hover:underline">
+          <a routerLink="/registro" class="font-semibold text-cyan-300 hover:text-cyan-200 hover:underline">
             Creá tu negocio gratis
           </a>
         </p>

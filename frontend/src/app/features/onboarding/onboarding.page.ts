@@ -13,67 +13,74 @@ type SlugStatus = 'idle' | 'checking' | 'available' | 'unavailable';
   standalone: true,
   imports: [ReactiveFormsModule],
   template: `
-    <div class="min-h-screen bg-slate-50 px-4 py-10">
+    <div class="af-grid-bg min-h-screen px-4 py-10 text-slate-100">
       <div class="mx-auto max-w-xl">
-        <div class="mb-6 flex items-center justify-between">
-          <div class="flex items-center gap-2 font-bold text-slate-900">
-            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white">
+        <div class="mb-7 flex items-center justify-between">
+          <div class="flex items-center gap-2.5 font-display font-bold text-white">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0D1220] text-xs font-bold text-cyan-300 ring-1 ring-cyan-400/40 shadow-[0_0_20px_-6px_rgba(34,211,238,0.6)]">
               AF
             </span>
-            <span>AgendaFlow</span>
+            <span>Agenda<span class="text-cyan-400">Flow</span></span>
           </div>
           <button
             type="button"
             (click)="logout()"
-            class="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-200/70"
+            class="af-btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium"
           >
             Cerrar sesión
           </button>
         </div>
 
-        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+        <div class="af-glass rounded-2xl p-6 shadow-2xl shadow-black/40 sm:p-8">
           <div class="mb-6">
-            <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
               14 días gratis
             </span>
-            <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900">Configurá tu negocio</h1>
-            <p class="mt-1 text-sm text-slate-600">
+            <h1 class="mt-3 font-display text-2xl font-bold tracking-tight text-white">
+              Configurá tu negocio
+            </h1>
+            <p class="mt-1 text-sm text-slate-400">
               En un minuto tendrás tu enlace exclusivo para recibir citas en línea.
             </p>
           </div>
 
           <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5">
             <div class="space-y-1.5">
-              <label class="block text-sm font-medium text-slate-700">Nombre del negocio</label>
+              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+                Nombre del negocio
+              </label>
               <input
                 type="text"
                 formControlName="nombre"
                 placeholder="Ej. Barbería El Patrón"
-                class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-200"
+                class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
               />
               @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
-                <p class="text-xs font-medium text-rose-600">Ingresá entre 2 y 80 caracteres.</p>
+                <p class="text-xs font-medium text-rose-400">Ingresá entre 2 y 80 caracteres.</p>
               }
             </div>
 
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <label class="block text-sm font-medium text-slate-700">Enlace público (slug)</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Enlace público (slug)
+                </label>
                 @switch (slugStatus()) {
                   @case ('checking') {
-                    <span class="text-xs text-slate-500">Verificando...</span>
+                    <span class="text-xs text-cyan-300">Verificando...</span>
                   }
                   @case ('available') {
-                    <span class="text-xs font-semibold text-emerald-700">✓ Disponible</span>
+                    <span class="text-xs font-semibold text-emerald-300">✓ Disponible</span>
                   }
                   @case ('unavailable') {
-                    <span class="text-xs font-semibold text-rose-600">{{ slugError() }}</span>
+                    <span class="text-xs font-semibold text-rose-400">{{ slugError() }}</span>
                   }
                 }
               </div>
 
-              <div class="flex overflow-hidden rounded-lg border border-slate-300 focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-200">
-                <span class="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-xs text-slate-500 sm:text-sm">
+              <div class="flex overflow-hidden rounded-xl border border-white/12 bg-[#06080F]/80 focus-within:border-cyan-400 focus-within:ring-2 focus-within:ring-cyan-400/20">
+                <span class="flex items-center border-r border-white/10 bg-white/[0.04] px-3 font-mono text-xs text-slate-400 sm:text-sm">
                   /b/
                 </span>
                 <input
@@ -81,44 +88,48 @@ type SlugStatus = 'idle' | 'checking' | 'available' | 'unavailable';
                   formControlName="slug"
                   (input)="onSlugManualInput()"
                   placeholder="barberia-el-patron"
-                  class="h-10 w-full px-3 text-sm focus:outline-none"
+                  class="h-11 w-full bg-transparent px-3 font-mono text-sm text-white placeholder:text-slate-500 focus:outline-none"
                 />
               </div>
 
               <p class="text-xs text-slate-500">
                 Vista previa:
-                <span class="font-medium text-slate-700">{{ origin }}/b/{{ form.controls.slug.value || 'tu-negocio' }}</span>
+                <span class="font-mono text-cyan-300/90">{{ origin }}/b/{{ form.controls.slug.value || 'tu-negocio' }}</span>
               </p>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">WhatsApp (opcional)</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+                  WhatsApp (opcional)
+                </label>
                 <input
                   type="tel"
                   formControlName="whatsapp"
                   placeholder="8888-1111"
-                  class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-200"
+                  class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
                 />
                 <p class="text-xs text-slate-500">8 dígitos locales o formato +506...</p>
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-sm font-medium text-slate-700">Tu nombre profesional</label>
+                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Tu nombre profesional
+                </label>
                 <input
                   type="text"
                   formControlName="nombreProfesional"
                   placeholder="Ej. Carlos Méndez"
-                  class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-200"
+                  class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
                 />
-                <p class="text-xs text-slate-500">Opcional: se usa tu perfil si lo dejás vacío.</p>
+                <p class="text-xs text-slate-500">Opcional: usa tu perfil si queda vacío.</p>
               </div>
             </div>
 
             <button
               type="submit"
               [disabled]="form.invalid || slugStatus() === 'unavailable' || slugStatus() === 'checking' || submitting()"
-              class="h-11 w-full rounded-xl bg-slate-900 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              class="af-btn-primary h-11 w-full rounded-xl text-sm"
             >
               {{ submitting() ? 'Creando negocio...' : 'Crear mi negocio y empezar' }}
             </button>

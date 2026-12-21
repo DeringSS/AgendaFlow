@@ -10,13 +10,13 @@ import { ToastService } from '../../core/services/toast.service';
         <button
           type="button"
           (click)="toastService.dismiss(toast.id)"
-          class="pointer-events-auto rounded-xl border px-4 py-3 text-left text-sm font-medium shadow-lg transition"
+          class="pointer-events-auto rounded-xl border px-4 py-3 text-left text-sm font-medium shadow-2xl backdrop-blur-xl transition hover:brightness-110"
           [class]="
             toast.tone === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              ? 'border-emerald-400/35 bg-[#081C19]/90 text-emerald-200 shadow-emerald-950/50'
               : toast.tone === 'error'
-                ? 'border-rose-200 bg-rose-50 text-rose-900'
-                : 'border-slate-200 bg-white text-slate-900'
+                ? 'border-rose-400/35 bg-[#1F0A14]/90 text-rose-200 shadow-rose-950/50'
+                : 'border-cyan-400/30 bg-[#0D1220]/90 text-slate-100 shadow-cyan-950/40'
           "
         >
           {{ toast.text }}

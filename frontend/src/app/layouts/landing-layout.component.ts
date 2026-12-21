@@ -18,22 +18,16 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 
           <nav class="flex items-center gap-2 sm:gap-3">
             <a
-              routerLink="/demo"
-              class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
-            >
-              Demo
-            </a>
-            <a
               routerLink="/login"
               class="af-btn-secondary inline-flex h-9 items-center rounded-lg px-3.5 text-sm font-medium"
             >
-              Entrar
+              Iniciar sesión
             </a>
             <a
               routerLink="/registro"
-              class="af-btn-primary hidden h-9 items-center rounded-lg px-4 text-sm sm:inline-flex"
+              class="af-btn-primary inline-flex h-9 items-center rounded-lg px-4 text-sm"
             >
-              Probar gratis
+              Registrarse
             </a>
           </nav>
         </div>

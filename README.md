@@ -48,7 +48,7 @@ npx supabase --workdir backend test db
 
 ```bash
 cd backend
-cp .env.example .env         # Completa con URL y ANON_KEY de `supabase status`
+# Crea backend/.env con tus variables de Supabase y ONVO Pay
 npm install
 npm run start:dev
 ```
@@ -65,14 +65,3 @@ npm start
 ```
 
 - **App Web:** `http://localhost:4200`
-
-## Credenciales Demo Locales
-
-| Rol | Email | Contraseña |
-|-----|-------|------------|
-| Barbero Demo (Barbería El Patrón) | `demo@agendaflow.app` | `Demo1234!` |
-| Super-Admin | `admin@agendaflow.app` | `Admin1234!` |
-
-- **Portal público demo:** `/b/barberia-el-patron`
-- **Acceso rápido 1 clic:** `/demo`
-- **Supabase Studio local:** `http://127.0.0.1:54323`

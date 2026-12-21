@@ -54,28 +54,10 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
           </button>
         </form>
 
-        <div class="relative">
-          <div class="absolute inset-0 flex items-center">
-            <div class="w-full border-t border-white/[0.08]"></div>
-          </div>
-          <div class="relative flex justify-center text-[11px] uppercase tracking-wider">
-            <span class="bg-[#0D1220] px-2.5 text-slate-500">o probá al instante</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          [disabled]="demoLoading()"
-          (click)="demoLogin()"
-          class="af-btn-secondary h-11 w-full rounded-xl text-sm font-medium disabled:opacity-50"
-        >
-          {{ demoLoading() ? 'Ingresando...' : 'Entrar como Barbero Demo (1 clic)' }}
-        </button>
-
         <p class="text-center text-sm text-slate-400">
           ¿Todavía no tenés cuenta?
           <a routerLink="/registro" class="font-semibold text-cyan-300 hover:text-cyan-200 hover:underline">
-            Creá tu negocio gratis
+            Registrarse gratis
           </a>
         </p>
       </div>
@@ -89,7 +71,6 @@ export class LoginPage {
   private readonly router = inject(Router);
 
   readonly submitting = signal(false);
-  readonly demoLoading = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -108,19 +89,6 @@ export class LoginPage {
       this.toast.error(getApiErrorMessage(err));
     } finally {
       this.submitting.set(false);
-    }
-  }
-
-  async demoLogin(): Promise<void> {
-    this.demoLoading.set(true);
-    try {
-      await this.auth.demoLogin('barbero');
-      this.toast.success('Entraste a la cuenta Barbero Demo');
-      void this.router.navigate(['/panel']);
-    } catch (err) {
-      this.toast.error(getApiErrorMessage(err));
-    } finally {
-      this.demoLoading.set(false);
     }
   }
 }

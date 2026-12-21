@@ -34,10 +34,10 @@ import { formatPrecio } from '../../shared/utils/format.util';
 
             <div class="flex flex-col items-center gap-3 pt-1 sm:flex-row sm:justify-center lg:justify-start">
               <a
-                routerLink="/demo"
+                routerLink="/registro"
                 class="af-btn-primary inline-flex h-12 w-full items-center justify-center rounded-xl px-6 text-sm sm:w-auto sm:text-base"
               >
-                Probar Demo en 1 clic
+                Registrarse gratis
               </a>
               <a
                 routerLink="/b/barberia-el-patron"

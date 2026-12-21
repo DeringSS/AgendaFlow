@@ -13,7 +13,8 @@ export class ScrollRevealDirective implements OnInit {
 
   readonly appScrollReveal = input<ScrollRevealVariant>('up');
   readonly revealDelay = input<number>(0);
-  readonly revealThreshold = input<number>(0.12);
+  readonly revealThreshold = input<number>(0.08);
+  readonly revealOnce = input<boolean>(false);
 
   ngOnInit(): void {
     const node = this.el.nativeElement;
@@ -42,15 +43,23 @@ export class ScrollRevealDirective implements OnInit {
         (entries) => {
           for (const entry of entries) {
             if (entry.isIntersecting) {
+              node.style.transitionDelay = delay > 0 ? `${delay}ms` : '';
               node.classList.add('af-reveal--visible');
-              observer.disconnect();
-              break;
+              if (this.revealOnce()) {
+                observer.disconnect();
+              }
+            } else if (!this.revealOnce() && entry.intersectionRatio === 0) {
+              node.style.transitionDelay = '0ms';
+              node.classList.remove('af-reveal--visible');
+              if (variant === 'up') {
+                node.classList.toggle('af-reveal--from-top', entry.boundingClientRect.top < 0);
+              }
             }
           }
         },
         {
           threshold: this.revealThreshold(),
-          rootMargin: '0px 0px -8% 0px',
+          rootMargin: '0px 0px -4% 0px',
         },
       );
 

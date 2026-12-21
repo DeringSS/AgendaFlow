@@ -275,6 +275,10 @@
   transform: none;
 }
 
+.af-reveal--from-top {
+  transform: translate3d(0, -26px, 0);
+}
+
 .af-reveal--visible {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);

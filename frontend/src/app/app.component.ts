@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { inject as injectVercelAnalytics } from '@vercel/analytics';
 import { ToastContainerComponent } from './shared/components/toast-container.component';
 
 @Component({
@@ -11,4 +12,8 @@ import { ToastContainerComponent } from './shared/components/toast-container.com
     <app-toast-container />
   `,
 })
-export class AppComponent {}
+export class AppComponent implements OnInit {
+  ngOnInit(): void {
+    injectVercelAnalytics();
+  }
+}

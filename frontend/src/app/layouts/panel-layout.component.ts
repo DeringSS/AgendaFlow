@@ -17,41 +17,41 @@ interface PanelNavItem {
   standalone: true,
   imports: [RouterLink, RouterLinkActive, RouterOutlet, DsafLogoComponent, AfIconComponent],
   template: `
-    <div class="af-grid-bg min-h-screen text-slate-100 md:flex">
+    <div class="min-h-screen bg-[var(--af-bg)] text-[var(--af-ink)] md:flex">
       <!-- Sidebar Desktop -->
-      <aside class="hidden w-64 shrink-0 flex-col border-r border-white/[0.07] bg-[#080C17]/90 backdrop-blur-xl md:flex">
-        <div class="flex h-16 items-center gap-2.5 border-b border-white/[0.07] px-4">
-          <app-dsaf-logo size="sm" />
-          <span class="h-6 w-px shrink-0 bg-white/12" aria-hidden="true"></span>
+      <aside class="hidden w-64 shrink-0 flex-col border-r border-[var(--af-border)] bg-white md:flex">
+        <div class="flex h-16 items-center gap-2.5 border-b border-[var(--af-border)] px-4">
+          <app-dsaf-logo size="sm" variant="light" />
+          <span class="h-6 w-px shrink-0 bg-[var(--af-border-strong)]" aria-hidden="true"></span>
           <div class="min-w-0">
-            <p class="truncate font-display text-sm font-bold text-white">
+            <p class="truncate text-sm font-bold text-[#1B1113]">
               {{ auth.negocio()?.nombre ?? 'AgendaFlow' }}
             </p>
-            <p class="truncate font-mono text-[11px] text-cyan-400/80">/{{ auth.negocio()?.slug }}</p>
+            <p class="truncate font-mono text-[11px] text-[#8F0417]">/{{ auth.negocio()?.slug }}</p>
           </div>
         </div>
 
-        <nav class="flex-1 space-y-1 p-3">
+        <nav aria-label="Navegación del panel" class="flex-1 space-y-1 p-3">
           @for (item of desktopNav; track item.to) {
             <a
               [routerLink]="item.to"
-              routerLinkActive="bg-cyan-400/12 text-cyan-300 ring-1 ring-cyan-400/25"
+              routerLinkActive="bg-[#FFE8EB] text-[#8F0417] border-[#FFA3AE] font-semibold"
               [routerLinkActiveOptions]="{ exact: item.exact }"
-              class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+              class="flex items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-[#524245] transition-colors hover:bg-[#F4EEED] hover:text-[#1B1113]"
             >
-              <app-icon [name]="item.icon" sizeClass="h-4 w-4" />
+              <app-icon [name]="item.icon" sizeClass="h-4 w-4 shrink-0" />
               <span>{{ item.label }}</span>
             </a>
           }
         </nav>
 
-        <div class="space-y-2 border-t border-white/[0.07] p-3">
+        <div class="space-y-2 border-t border-[var(--af-border)] p-3">
           @if (auth.negocio(); as neg) {
             <div class="flex gap-1.5">
               <button
                 type="button"
                 (click)="copyLink()"
-                class="af-btn-secondary inline-flex h-9 flex-1 items-center justify-center rounded-lg px-3 text-xs font-medium"
+                class="af-btn-secondary inline-flex h-9 flex-1 items-center justify-center rounded-lg px-3 text-xs font-semibold"
               >
                 Copiar enlace
               </button>
@@ -61,6 +61,7 @@ interface PanelNavItem {
                 rel="noreferrer"
                 class="af-btn-secondary inline-flex h-9 w-9 items-center justify-center rounded-lg text-sm"
                 title="Abrir portal público"
+                aria-label="Abrir portal público"
               >
                 ↗
               </a>
@@ -69,7 +70,7 @@ interface PanelNavItem {
           <button
             type="button"
             (click)="logout()"
-            class="flex h-9 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-400 transition hover:bg-white/[0.05] hover:text-white"
+            class="flex h-9 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#524245] transition-colors hover:bg-[#FFE8EB] hover:text-[#8F0417]"
           >
             Cerrar sesión
           </button>
@@ -78,28 +79,28 @@ interface PanelNavItem {
 
       <!-- Main -->
       <div class="flex min-w-0 flex-1 flex-col">
-        <header class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-white/[0.07] bg-[#080C17]/85 px-4 backdrop-blur-xl md:hidden">
-          <p class="truncate font-display text-sm font-bold text-white">
+        <header class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--af-border)] bg-white px-4 md:hidden">
+          <p class="truncate text-sm font-bold text-[#1B1113]">
             {{ auth.negocio()?.nombre ?? 'AgendaFlow' }}
           </p>
           <div class="flex items-center gap-1.5">
             <a
               routerLink="/panel/suscripcion"
-              class="rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1 text-xs font-medium text-cyan-300"
+              class="rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-2.5 py-1 text-xs font-semibold text-[#8F0417]"
             >
               Plan
             </a>
             <button
               type="button"
               (click)="copyLink()"
-              class="rounded-lg px-2 py-1 text-xs font-medium text-slate-300 hover:bg-white/[0.06]"
+              class="rounded-lg px-2 py-1 text-xs font-medium text-[#524245] hover:bg-[#F4EEED]"
             >
               Link
             </button>
             <button
               type="button"
               (click)="logout()"
-              class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/[0.06]"
+              class="rounded-lg px-2 py-1 text-xs font-medium text-[#524245] hover:bg-[#FFE8EB] hover:text-[#8F0417]"
             >
               Salir
             </button>
@@ -108,18 +109,18 @@ interface PanelNavItem {
 
         <main class="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6 pb-24 md:px-8 md:pb-10">
           @if (!auth.negocioOperativo()) {
-            <div class="flex flex-col gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-amber-200 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-3 rounded-xl border border-[#F2D39C] bg-[#FEF6E7] p-4 text-[#92400E] sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p class="text-sm font-semibold text-amber-100">
+                <p class="text-sm font-semibold text-[#78350F]">
                   Tu suscripción no está activa ({{ auth.suscripcion()?.estado ?? 'sin plan' }})
                 </p>
-                <p class="text-xs text-amber-200/80">
+                <p class="text-xs text-[#92400E]">
                   El panel está en modo solo lectura y las reservas públicas están pausadas. Tus datos siguen seguros.
                 </p>
               </div>
               <a
                 routerLink="/panel/suscripcion"
-                class="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-300"
+                class="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#92400E] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#78350F]"
               >
                 Ver plan
               </a>
@@ -130,13 +131,16 @@ interface PanelNavItem {
       </div>
 
       <!-- Bottom Nav Mobile -->
-      <nav class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-white/[0.08] bg-[#080C17]/95 backdrop-blur-xl md:hidden">
+      <nav
+        aria-label="Navegación móvil del panel"
+        class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-[var(--af-border)] bg-white md:hidden"
+      >
         @for (item of mobileNav; track item.to) {
           <a
             [routerLink]="item.to"
-            routerLinkActive="text-cyan-300 font-semibold"
+            routerLinkActive="text-[#E11D3A] font-semibold"
             [routerLinkActiveOptions]="{ exact: item.exact }"
-            class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-slate-500"
+            class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-[#6E5B5F]"
           >
             <app-icon [name]="item.icon" sizeClass="h-5 w-5" />
             <span>{{ item.label }}</span>

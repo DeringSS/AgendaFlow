@@ -14,7 +14,7 @@ export class ScrollRevealDirective implements OnInit {
   readonly appScrollReveal = input<ScrollRevealVariant>('up');
   readonly revealDelay = input<number>(0);
   readonly revealThreshold = input<number>(0.08);
-  readonly revealOnce = input<boolean>(false);
+  readonly revealOnce = input<boolean>(true);
 
   ngOnInit(): void {
     const node = this.el.nativeElement;

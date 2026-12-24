@@ -15,40 +15,18 @@ import type * as ThreeTypes from 'three';
   standalone: true,
   template: `
     <div class="relative flex h-full w-full items-center justify-center overflow-hidden">
-      <!-- Ambient obsidian halo glow behind holographic calendar -->
-      <div
-        class="pointer-events-none absolute inset-0"
-        style="
-          background:
-            radial-gradient(circle at 48% 50%, rgba(34, 211, 238, 0.22) 0%, rgba(99, 102, 241, 0.13) 36%, transparent 70%);
-          animation: af-pulse-soft 6s ease-in-out infinite;
-        "
-      ></div>
-
       @if (webglFailed()) {
-        <!-- Holographic Calendar + Analog Clock SVG Fallback if WebGL is unavailable -->
+        <!-- Ruby Red Calendar + Analog Clock SVG Fallback if WebGL is unavailable -->
         <div class="relative flex h-64 w-72 items-center justify-center sm:h-72 sm:w-80">
           <svg viewBox="0 0 280 260" class="h-full w-full" fill="none">
-            <defs>
-              <linearGradient id="af-cal-header" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#0ea5e9" />
-                <stop offset="100%" stop-color="#22d3ee" />
-              </linearGradient>
-              <linearGradient id="af-cal-ring" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.85" />
-                <stop offset="100%" stop-color="#6366f1" stop-opacity="0.25" />
-              </linearGradient>
-            </defs>
-
-            <!-- Subtle tilted orbit ring -->
             <ellipse
               cx="140"
               cy="136"
               rx="126"
               ry="42"
               transform="rotate(-12 140 136)"
-              stroke="url(#af-cal-ring)"
-              stroke-width="1.2"
+              stroke="#FFA3AE"
+              stroke-width="1.3"
               stroke-dasharray="5 5"
             />
 
@@ -58,48 +36,44 @@ import type * as ThreeTypes from 'three';
               y="62"
               width="148"
               height="148"
-              rx="16"
-              fill="#091326"
-              fill-opacity="0.92"
-              stroke="#22d3ee"
-              stroke-opacity="0.8"
+              rx="14"
+              fill="#FFFFFF"
+              stroke="#E6DBDA"
               stroke-width="1.6"
             />
 
-            <!-- Top cyan header -->
+            <!-- Top crimson header -->
             <path
-              d="M56 78a16 16 0 0116-16h116a16 16 0 0116 16v18H56V78z"
-              fill="url(#af-cal-header)"
-              fill-opacity="0.85"
+              d="M56 76a14 14 0 0114-14h120a14 14 0 0114 14v20H56V76z"
+              fill="#5B0A14"
             />
 
             <!-- Binding rings -->
-            <rect x="88" y="46" width="12" height="28" rx="6" fill="#0d1b33" stroke="#67e8f9" stroke-width="2" />
-            <rect x="160" y="46" width="12" height="28" rx="6" fill="#0d1b33" stroke="#67e8f9" stroke-width="2" />
+            <rect x="88" y="46" width="12" height="28" rx="6" fill="#FFE8EB" stroke="#8F0417" stroke-width="2" />
+            <rect x="160" y="46" width="12" height="28" rx="6" fill="#FFE8EB" stroke="#8F0417" stroke-width="2" />
 
             <!-- 4x3 day slot grid -->
-            <rect x="72" y="110" width="24" height="22" rx="4" fill="#11203a" stroke="#22d3ee" stroke-opacity="0.35" />
-            <rect x="102" y="110" width="24" height="22" rx="4" fill="#22d3ee" fill-opacity="0.78" />
-            <rect x="132" y="110" width="24" height="22" rx="4" fill="#11203a" stroke="#22d3ee" stroke-opacity="0.35" />
-            <rect x="162" y="110" width="24" height="22" rx="4" fill="#11203a" stroke="#22d3ee" stroke-opacity="0.35" />
+            <rect x="72" y="110" width="24" height="22" rx="4" fill="#F4EEED" stroke="#E6DBDA" />
+            <rect x="102" y="110" width="24" height="22" rx="4" fill="#E11D3A" />
+            <rect x="132" y="110" width="24" height="22" rx="4" fill="#F4EEED" stroke="#E6DBDA" />
+            <rect x="162" y="110" width="24" height="22" rx="4" fill="#F4EEED" stroke="#E6DBDA" />
 
-            <rect x="72" y="139" width="24" height="22" rx="4" fill="#22d3ee" fill-opacity="0.65" />
-            <rect x="102" y="139" width="24" height="22" rx="4" fill="#11203a" stroke="#22d3ee" stroke-opacity="0.35" />
-            <!-- Active booked slot with checkmark -->
-            <rect x="132" y="139" width="24" height="22" rx="4" fill="#34d399" stroke="#a7f3d0" stroke-width="1" />
-            <path d="M139 150l3.5 3.5 6.5-7" stroke="#041017" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            <rect x="162" y="139" width="24" height="22" rx="4" fill="#6366f1" fill-opacity="0.78" />
+            <rect x="72" y="139" width="24" height="22" rx="4" fill="#FF4757" />
+            <rect x="102" y="139" width="24" height="22" rx="4" fill="#F4EEED" stroke="#E6DBDA" />
+            <rect x="132" y="139" width="24" height="22" rx="4" fill="#0F6B4B" />
+            <path d="M139 150l3.5 3.5 6.5-7" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="162" y="139" width="24" height="22" rx="4" fill="#8F0417" />
 
-            <rect x="72" y="168" width="24" height="22" rx="4" fill="#11203a" stroke="#22d3ee" stroke-opacity="0.35" />
-            <rect x="102" y="168" width="24" height="22" rx="4" fill="#22d3ee" fill-opacity="0.65" />
-            <rect x="132" y="168" width="24" height="22" rx="4" fill="#6366f1" fill-opacity="0.75" />
-            <rect x="162" y="168" width="24" height="22" rx="4" fill="#11203a" stroke="#22d3ee" stroke-opacity="0.35" />
+            <rect x="72" y="168" width="24" height="22" rx="4" fill="#F4EEED" stroke="#E6DBDA" />
+            <rect x="102" y="168" width="24" height="22" rx="4" fill="#FFA3AE" />
+            <rect x="132" y="168" width="24" height="22" rx="4" fill="#5B0A14" />
+            <rect x="162" y="168" width="24" height="22" rx="4" fill="#F4EEED" stroke="#E6DBDA" />
 
-            <!-- Floating holographic clock -->
-            <circle cx="212" cy="84" r="32" fill="#091326" stroke="#22d3ee" stroke-width="2.2" />
-            <circle cx="212" cy="84" r="24" stroke="#67e8f9" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="2 5" />
-            <path d="M212 84V66M212 84l11 7" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" />
-            <circle cx="212" cy="84" r="3" fill="#e0f2fe" />
+            <!-- Floating clock -->
+            <circle cx="212" cy="84" r="32" fill="#FFFFFF" stroke="#8F0417" stroke-width="2.2" />
+            <circle cx="212" cy="84" r="24" stroke="#FFA3AE" stroke-width="1.1" stroke-dasharray="2 5" />
+            <path d="M212 84V66M212 84l11 7" stroke="#E11D3A" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="212" cy="84" r="3" fill="#5B0A14" />
           </svg>
         </div>
       } @else {
@@ -122,6 +96,7 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
   private scene: ThreeTypes.Scene | null = null;
   private rafId: number | null = null;
   private resizeObserver: ResizeObserver | null = null;
+  private intersectionObserver: IntersectionObserver | null = null;
   private destroyed = false;
 
   private pointerMoveListener: ((e: PointerEvent) => void) | null = null;
@@ -190,30 +165,27 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
       root.position.y = 0.22;
       scene.add(root);
 
-      // Lighting rig tailored for dark obsidian glass + neon cyan/indigo accents
-      scene.add(new THREE.AmbientLight(0x94a3b8, 0.72));
+      // Warm studio lighting rig for Ruby Red palette on editorial light canvas
+      scene.add(new THREE.AmbientLight(0xffffff, 1.05));
 
-      const keyLight = new THREE.DirectionalLight(0x22d3ee, 2.3);
-      keyLight.position.set(4.5, 4, 6);
+      const keyLight = new THREE.DirectionalLight(0xfff5f6, 1.9);
+      keyLight.position.set(4.5, 4.5, 6);
       scene.add(keyLight);
 
-      const rimLight = new THREE.PointLight(0x6366f1, 24, 18, 1.4);
+      const rimLight = new THREE.PointLight(0xffa3ae, 10, 18, 1.4);
       rimLight.position.set(-4.5, -2.5, -3);
       scene.add(rimLight);
 
-      const topLight = new THREE.DirectionalLight(0xe0f2fe, 1.6);
+      const topLight = new THREE.DirectionalLight(0xffffff, 1.2);
       topLight.position.set(0, 6, 3);
       scene.add(topLight);
 
-      // ============================================================
-      // 1) Double-sided 3D Holographic Calendar Tablet (rotates 360°)
-      // ============================================================
+      // 1) Double-sided 3D Calendar Tablet (Ruby Red matte/satin)
       const calendarGroup = new THREE.Group();
       calendarGroup.position.set(0, -0.05, 0);
       calendarGroup.rotation.x = 0.08;
       root.add(calendarGroup);
 
-      // Main extruded beveled obsidian-glass body
       const bodyShape = this.createRoundedRectShape(THREE, 2.45, 2.55, 0.22);
       const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
         depth: 0.14,
@@ -225,15 +197,11 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
       bodyGeo.translate(0, 0, -0.07);
 
       const bodyMat = new THREE.MeshPhysicalMaterial({
-        color: 0x091326,
-        metalness: 0.3,
-        roughness: 0.14,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.1,
-        emissive: 0x082f49,
-        emissiveIntensity: 0.55,
-        transparent: true,
-        opacity: 0.9,
+        color: 0xffffff,
+        metalness: 0.06,
+        roughness: 0.34,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.28,
       });
       calendarGroup.add(new THREE.Mesh(bodyGeo, bodyMat));
 
@@ -241,11 +209,11 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
       calendarGroup.add(
         new THREE.LineSegments(
           bodyEdges,
-          new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.78 }),
+          new THREE.LineBasicMaterial({ color: 0xcebdbc, transparent: true, opacity: 0.9 }),
         ),
       );
 
-      // Top electric cyan header bar
+      // Deep ruby top header bar (#5B0A14)
       const headerShape = this.createRoundedRectShape(THREE, 2.44, 0.46, 0.12);
       const headerGeo = new THREE.ExtrudeGeometry(headerShape, {
         depth: 0.18,
@@ -256,23 +224,18 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
       });
       headerGeo.translate(0, 0, -0.09);
 
-      const headerMat = new THREE.MeshPhysicalMaterial({
-        color: 0x0ea5e9,
-        emissive: 0x06b6d4,
-        emissiveIntensity: 0.7,
-        metalness: 0.25,
-        roughness: 0.18,
-        clearcoat: 0.9,
-        transparent: true,
-        opacity: 0.85,
+      const headerMat = new THREE.MeshStandardMaterial({
+        color: 0x5b0a14,
+        metalness: 0.12,
+        roughness: 0.38,
       });
       const headerMesh = new THREE.Mesh(headerGeo, headerMat);
       headerMesh.position.set(0, 1.02, 0);
       calendarGroup.add(headerMesh);
 
-      // Subtle header indicator bars on both front & back faces
+      // Header indicator bars on both faces
       const headerBarGeo = new THREE.BoxGeometry(0.95, 0.075, 0.024);
-      const headerBarMat = new THREE.MeshBasicMaterial({ color: 0xa5f3fc });
+      const headerBarMat = new THREE.MeshBasicMaterial({ color: 0xffe8eb });
       for (const zSide of [0.115, -0.115]) {
         const bar = new THREE.Mesh(headerBarGeo, headerBarMat);
         bar.position.set(-0.42, 1.02, zSide);
@@ -280,20 +243,18 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
 
         const pill = new THREE.Mesh(
           new THREE.BoxGeometry(0.32, 0.075, 0.024),
-          new THREE.MeshBasicMaterial({ color: 0xe0f2fe }),
+          new THREE.MeshBasicMaterial({ color: 0xffa3ae }),
         );
         pill.position.set(0.72, 1.02, zSide);
         calendarGroup.add(pill);
       }
 
-      // Two sculpted 3D binding rings on top
+      // Two sculpted binding rings in crimson (#8F0417)
       const ringGeo = new THREE.TorusGeometry(0.22, 0.048, 16, 40);
       const ringMat = new THREE.MeshStandardMaterial({
-        color: 0xe0f2fe,
-        emissive: 0x22d3ee,
-        emissiveIntensity: 0.5,
-        metalness: 0.75,
-        roughness: 0.18,
+        color: 0x8f0417,
+        metalness: 0.45,
+        roughness: 0.28,
       });
       for (const xPos of [-0.68, 0.68]) {
         const ring = new THREE.Mesh(ringGeo, ringMat);
@@ -302,64 +263,52 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
         calendarGroup.add(ring);
       }
 
-      // 4x3 Grid of 3D day-slot tiles (protruding equally on front & back)
+      // 4x3 Grid of 3D day-slot tiles in Ruby Red ramp + emerald confirmed slot
       const cols = [-0.78, -0.26, 0.26, 0.78];
       const rows = [0.42, -0.14, -0.7];
-      const cyanBooked = new Set([1, 4, 9]);
-      const indigoBooked = new Set([7, 10]);
-      const heroIndex = 6; // Row 2, Col 3: confirmed active reservation
+      const primaryBooked = new Set([1, 4, 9]);
+      const deepBooked = new Set([7, 10]);
+      const heroIndex = 6;
 
       const stdTileGeo = new THREE.BoxGeometry(0.4, 0.36, 0.23);
       const heroTileGeo = new THREE.BoxGeometry(0.42, 0.38, 0.32);
 
       const availMat = new THREE.MeshStandardMaterial({
-        color: 0x11203a,
-        metalness: 0.35,
+        color: 0xf4eeed,
+        metalness: 0.04,
+        roughness: 0.55,
+      });
+      const primaryMat = new THREE.MeshStandardMaterial({
+        color: 0xe11d3a,
+        metalness: 0.08,
         roughness: 0.35,
-        transparent: true,
-        opacity: 0.92,
       });
-      const cyanMat = new THREE.MeshStandardMaterial({
-        color: 0x22d3ee,
-        emissive: 0x06b6d4,
-        emissiveIntensity: 0.85,
-        metalness: 0.25,
-        roughness: 0.2,
-        transparent: true,
-        opacity: 0.9,
-      });
-      const indigoMat = new THREE.MeshStandardMaterial({
-        color: 0x6366f1,
-        emissive: 0x4f46e5,
-        emissiveIntensity: 0.85,
-        metalness: 0.25,
-        roughness: 0.22,
-        transparent: true,
-        opacity: 0.9,
+      const deepMat = new THREE.MeshStandardMaterial({
+        color: 0x8f0417,
+        metalness: 0.1,
+        roughness: 0.36,
       });
       const heroMat = new THREE.MeshPhysicalMaterial({
-        color: 0x34d399,
-        emissive: 0x10b981,
-        emissiveIntensity: 0.85,
-        metalness: 0.2,
-        roughness: 0.14,
-        clearcoat: 1.0,
+        color: 0x0f6b4b,
+        metalness: 0.08,
+        roughness: 0.28,
+        clearcoat: 0.4,
       });
 
       const availEdgesGeo = new THREE.EdgesGeometry(stdTileGeo);
       const availEdgesMat = new THREE.LineBasicMaterial({
-        color: 0x22d3ee,
+        color: 0xcebdbc,
         transparent: true,
-        opacity: 0.35,
+        opacity: 0.8,
       });
       const heroEdgesGeo = new THREE.EdgesGeometry(heroTileGeo);
       const heroEdgesMat = new THREE.LineBasicMaterial({
-        color: 0xa7f3d0,
+        color: 0xb6dfd0,
         transparent: true,
         opacity: 0.9,
       });
 
-      const checkMat = new THREE.MeshBasicMaterial({ color: 0x041017 });
+      const checkMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const shortLegGeo = new THREE.BoxGeometry(0.11, 0.04, 0.02);
       const longLegGeo = new THREE.BoxGeometry(0.21, 0.04, 0.02);
 
@@ -371,7 +320,6 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
             tile.position.set(x, y, 0);
             tile.add(new THREE.LineSegments(heroEdgesGeo, heroEdgesMat));
 
-            // 3D checkmark mounted on both front & back faces of the active tile
             for (const dir of [1, -1]) {
               const checkGroup = new THREE.Group();
               checkGroup.position.set(0, 0, dir * 0.17);
@@ -391,12 +339,12 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
             }
 
             calendarGroup.add(tile);
-          } else if (cyanBooked.has(index)) {
-            const tile = new THREE.Mesh(stdTileGeo, cyanMat);
+          } else if (primaryBooked.has(index)) {
+            const tile = new THREE.Mesh(stdTileGeo, primaryMat);
             tile.position.set(x, y, 0);
             calendarGroup.add(tile);
-          } else if (indigoBooked.has(index)) {
-            const tile = new THREE.Mesh(stdTileGeo, indigoMat);
+          } else if (deepBooked.has(index)) {
+            const tile = new THREE.Mesh(stdTileGeo, deepMat);
             tile.position.set(x, y, 0);
             calendarGroup.add(tile);
           } else {
@@ -409,22 +357,18 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
         }
       }
 
-      // ============================================================
-      // 2) Floating 3D Holographic Analog Clock (stays readable)
-      // ============================================================
+      // 2) Floating 3D Analog Clock
       const clockGroup = new THREE.Group();
       clockGroup.position.set(1.52, 0.88, 0.55);
       clockGroup.rotation.y = -0.25;
       root.add(clockGroup);
 
       const clockRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.54, 0.032, 16, 64),
+        new THREE.TorusGeometry(0.54, 0.034, 16, 64),
         new THREE.MeshStandardMaterial({
-          color: 0x22d3ee,
-          emissive: 0x06b6d4,
-          emissiveIntensity: 0.9,
-          metalness: 0.65,
-          roughness: 0.18,
+          color: 0x8f0417,
+          metalness: 0.4,
+          roughness: 0.28,
         }),
       );
       clockGroup.add(clockRing);
@@ -432,20 +376,17 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
       const dialGeo = new THREE.CylinderGeometry(0.51, 0.51, 0.06, 40);
       dialGeo.rotateX(Math.PI / 2);
       const dialMat = new THREE.MeshPhysicalMaterial({
-        color: 0x091326,
-        metalness: 0.25,
-        roughness: 0.16,
-        clearcoat: 1.0,
-        transparent: true,
-        opacity: 0.9,
+        color: 0xffffff,
+        metalness: 0.04,
+        roughness: 0.28,
+        clearcoat: 0.35,
       });
       clockGroup.add(new THREE.Mesh(dialGeo, dialMat));
 
-      // 12 radial hour ticks on front face
       const cardinalTickGeo = new THREE.BoxGeometry(0.035, 0.085, 0.02);
       const minorTickGeo = new THREE.BoxGeometry(0.022, 0.055, 0.02);
-      const cardinalTickMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9 });
-      const minorTickMat = new THREE.MeshBasicMaterial({ color: 0x475569 });
+      const cardinalTickMat = new THREE.MeshBasicMaterial({ color: 0x5b0a14 });
+      const minorTickMat = new THREE.MeshBasicMaterial({ color: 0xcebdbc });
 
       for (let i = 0; i < 12; i++) {
         const angle = (i / 12) * Math.PI * 2;
@@ -459,12 +400,11 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
         clockGroup.add(tick);
       }
 
-      // Animated clock hands
       const minuteHandPivot = new THREE.Group();
       minuteHandPivot.position.set(0, 0, 0.055);
       const minuteHand = new THREE.Mesh(
         new THREE.BoxGeometry(0.032, 0.34, 0.018),
-        new THREE.MeshBasicMaterial({ color: 0x22d3ee }),
+        new THREE.MeshBasicMaterial({ color: 0xe11d3a }),
       );
       minuteHand.position.set(0, 0.135, 0);
       minuteHandPivot.add(minuteHand);
@@ -474,7 +414,7 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
       hourHandPivot.position.set(0, 0, 0.068);
       const hourHand = new THREE.Mesh(
         new THREE.BoxGeometry(0.04, 0.22, 0.02),
-        new THREE.MeshBasicMaterial({ color: 0xe0f2fe }),
+        new THREE.MeshBasicMaterial({ color: 0x5b0a14 }),
       );
       hourHand.position.set(0, 0.085, 0);
       hourHandPivot.add(hourHand);
@@ -482,14 +422,12 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
 
       const hub = new THREE.Mesh(
         new THREE.SphereGeometry(0.048, 14, 14),
-        new THREE.MeshBasicMaterial({ color: 0x67e8f9 }),
+        new THREE.MeshBasicMaterial({ color: 0x8f0417 }),
       );
       hub.position.set(0, 0, 0.075);
       clockGroup.add(hub);
 
-      // ============================================================
-      // 3) Floating 3D Appointment Ribbon Card
-      // ============================================================
+      // 3) Floating Appointment Ribbon Card
       const cardGroup = new THREE.Group();
       cardGroup.position.set(-1.52, -0.52, 0.52);
       cardGroup.rotation.y = 0.24;
@@ -497,73 +435,68 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
 
       const cardGeo = new THREE.BoxGeometry(1.12, 0.44, 0.06);
       const cardMat = new THREE.MeshPhysicalMaterial({
-        color: 0x0b162c,
-        metalness: 0.28,
-        roughness: 0.16,
-        clearcoat: 0.9,
-        transparent: true,
-        opacity: 0.88,
+        color: 0xffffff,
+        metalness: 0.05,
+        roughness: 0.3,
+        clearcoat: 0.3,
       });
       cardGroup.add(new THREE.Mesh(cardGeo, cardMat));
       cardGroup.add(
         new THREE.LineSegments(
           new THREE.EdgesGeometry(cardGeo),
-          new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.72 }),
+          new THREE.LineBasicMaterial({ color: 0xffa3ae, transparent: true, opacity: 0.95 }),
         ),
       );
 
-      // Emerald live dot + two glowing schedule bars
       const statusDot = new THREE.Mesh(
         new THREE.SphereGeometry(0.065, 14, 14),
-        new THREE.MeshBasicMaterial({ color: 0x34d399 }),
+        new THREE.MeshBasicMaterial({ color: 0x0f6b4b }),
       );
       statusDot.position.set(-0.38, 0, 0.04);
       cardGroup.add(statusDot);
 
       const line1 = new THREE.Mesh(
         new THREE.BoxGeometry(0.58, 0.055, 0.018),
-        new THREE.MeshBasicMaterial({ color: 0x67e8f9 }),
+        new THREE.MeshBasicMaterial({ color: 0x5b0a14 }),
       );
       line1.position.set(0.08, 0.068, 0.038);
       cardGroup.add(line1);
 
       const line2 = new THREE.Mesh(
         new THREE.BoxGeometry(0.4, 0.045, 0.018),
-        new THREE.MeshBasicMaterial({ color: 0x818cf8 }),
+        new THREE.MeshBasicMaterial({ color: 0xe11d3a }),
       );
       line2.position.set(-0.01, -0.068, 0.038);
       cardGroup.add(line2);
 
-      // ============================================================
-      // 4) Thin tilted orbital ring & sparse depth particles
-      // ============================================================
+      // 4) Thin tilted orbital ring & sparse Ruby Red depth accents
       const orbitRing = new THREE.Mesh(
-        new THREE.TorusGeometry(2.38, 0.008, 12, 128),
+        new THREE.TorusGeometry(2.38, 0.009, 12, 128),
         new THREE.MeshBasicMaterial({
-          color: 0x22d3ee,
+          color: 0xffa3ae,
           transparent: true,
-          opacity: 0.45,
+          opacity: 0.85,
         }),
       );
       orbitRing.rotation.x = Math.PI * 0.42;
       orbitRing.rotation.y = Math.PI * 0.1;
       root.add(orbitRing);
 
-      const particleCount = 75;
+      const particleCount = 48;
       const positions = new Float32Array(particleCount * 3);
       const colors = new Float32Array(particleCount * 3);
-      const cyanColor = new THREE.Color(0x22d3ee);
-      const indigoColor = new THREE.Color(0x818cf8);
+      const crimsonColor = new THREE.Color(0x8f0417);
+      const roseColor = new THREE.Color(0xff4757);
 
       for (let i = 0; i < particleCount; i++) {
-        const radius = 2.55 + Math.random() * 1.1;
+        const radius = 2.55 + Math.random() * 1.0;
         const theta = Math.random() * Math.PI * 2;
         const phi = Math.acos(2 * Math.random() - 1);
         positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
         positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
         positions[i * 3 + 2] = radius * Math.cos(phi);
 
-        const c = i % 3 === 0 ? indigoColor : cyanColor;
+        const c = i % 2 === 0 ? crimsonColor : roseColor;
         colors[i * 3] = c.r;
         colors[i * 3 + 1] = c.g;
         colors[i * 3 + 2] = c.b;
@@ -575,10 +508,10 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
       const particles = new THREE.Points(
         particlesGeo,
         new THREE.PointsMaterial({
-          size: 0.032,
+          size: 0.036,
           vertexColors: true,
           transparent: true,
-          opacity: 0.55,
+          opacity: 0.45,
           depthWrite: false,
         }),
       );
@@ -593,8 +526,8 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
         if (rect.width === 0 || rect.height === 0) return;
         const nx = (e.clientX - rect.left) / rect.width - 0.5;
         const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        targetRotY = nx * 0.42;
-        targetRotX = ny * 0.28;
+        targetRotY = nx * 0.36;
+        targetRotX = ny * 0.22;
       };
       this.pointerLeaveListener = () => {
         targetRotX = 0;
@@ -612,6 +545,7 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         this.renderer.setSize(w, h, false);
+        this.renderer.render(scene, camera);
       });
       this.resizeObserver.observe(host);
 
@@ -626,43 +560,71 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
       renderer.render(scene, camera);
       if (prefersReduced) return;
 
-      let paused = document.hidden;
-      this.visibilityListener = () => {
-        paused = document.hidden;
-      };
-      document.addEventListener('visibilitychange', this.visibilityListener);
-
+      let tabHidden = document.hidden;
+      let inViewport = true;
       const clock = new THREE.Clock();
+
+      const stopLoop = () => {
+        if (this.rafId !== null) {
+          cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+      };
+
       const animate = () => {
-        if (this.destroyed) return;
+        if (this.destroyed || tabHidden || !inViewport) {
+          this.rafId = null;
+          return;
+        }
         this.rafId = requestAnimationFrame(animate);
-        if (paused) return;
 
         const elapsed = clock.getElapsedTime();
 
-        // Slow continuous 360° calendar showcase spin + gentle float
-        calendarGroup.rotation.y += 0.0042;
-        calendarGroup.position.y = -0.05 + Math.sin(elapsed * 0.9) * 0.08;
-        calendarGroup.rotation.x = 0.08 + Math.sin(elapsed * 0.5) * 0.04;
+        calendarGroup.rotation.y += 0.0038;
+        calendarGroup.position.y = -0.05 + Math.sin(elapsed * 0.85) * 0.07;
+        calendarGroup.rotation.x = 0.08 + Math.sin(elapsed * 0.45) * 0.035;
 
-        // Floating clock with live sweeping hands
-        clockGroup.position.y = 0.88 + Math.sin(elapsed * 1.15 + 1.0) * 0.09;
-        minuteHandPivot.rotation.z = -elapsed * 0.55;
-        hourHandPivot.rotation.z = -elapsed * 0.08 - 0.8;
+        clockGroup.position.y = 0.88 + Math.sin(elapsed * 1.1 + 1.0) * 0.08;
+        minuteHandPivot.rotation.z = -elapsed * 0.5;
+        hourHandPivot.rotation.z = -elapsed * 0.07 - 0.8;
 
-        // Appointment ribbon card bobbing out of phase
-        cardGroup.position.y = -0.52 + Math.sin(elapsed * 1.05 + 2.4) * 0.08;
+        cardGroup.position.y = -0.52 + Math.sin(elapsed * 1.0 + 2.4) * 0.07;
 
-        // Orbit ring & particles gentle motion
-        orbitRing.rotation.z += 0.0018;
-        particles.rotation.y += 0.0006;
+        orbitRing.rotation.z += 0.0016;
+        particles.rotation.y += 0.0005;
 
-        // Pointer parallax smoothing
         root.rotation.x += (targetRotX - root.rotation.x) * 0.04;
         root.rotation.y += (targetRotY - root.rotation.y) * 0.04;
 
         renderer.render(scene, camera);
       };
+
+      const syncLoop = () => {
+        if (this.destroyed) return;
+        if (tabHidden || !inViewport) {
+          stopLoop();
+        } else if (this.rafId === null) {
+          animate();
+        }
+      };
+
+      this.visibilityListener = () => {
+        tabHidden = document.hidden;
+        syncLoop();
+      };
+      document.addEventListener('visibilitychange', this.visibilityListener);
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        this.intersectionObserver = new IntersectionObserver(
+          (entries) => {
+            inViewport = entries.some((e) => e.isIntersecting);
+            syncLoop();
+          },
+          { threshold: 0.02 },
+        );
+        this.intersectionObserver.observe(host);
+      }
+
       animate();
     } catch {
       this.ngZone.run(() => {
@@ -680,6 +642,10 @@ export class ChronoOrbital3dComponent implements AfterViewInit, OnDestroy {
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
       this.resizeObserver = null;
+    }
+    if (this.intersectionObserver) {
+      this.intersectionObserver.disconnect();
+      this.intersectionObserver = null;
     }
     const host = this.canvasHost?.nativeElement;
     if (host) {

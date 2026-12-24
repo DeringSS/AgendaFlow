@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
     <linearGradient id="dsaf-fav-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#67E8F9" />
-      <stop offset="45%" stop-color="#22D3EE" />
-      <stop offset="100%" stop-color="#818CF8" />
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="52%" stop-color="#FFE8EB" />
+      <stop offset="100%" stop-color="#FFA3AE" />
     </linearGradient>
     <path
       id="dsaf-fav-glyphs"
@@ -13,26 +13,26 @@
     />
   </defs>
 
-  <!-- Rounded obsidian badge -->
+  <!-- Rounded Ruby Red badge -->
   <rect
     x="1.5"
     y="1.5"
     width="61"
     height="61"
     rx="14"
-    fill="#06080F"
-    stroke="#22D3EE"
-    stroke-opacity="0.45"
+    fill="#5B0A14"
+    stroke="#E11D3A"
+    stroke-opacity="0.7"
     stroke-width="2"
   />
 
-  <!-- Subtle indigo glitch offset -->
-  <use href="#dsaf-fav-glyphs" transform="translate(1.8, 1.5)" fill="#6366F1" opacity="0.65" fill-rule="evenodd" />
+  <!-- Subtle Ruby Red offset -->
+  <use href="#dsaf-fav-glyphs" transform="translate(1.8, 1.5)" fill="#E11D3A" opacity="0.55" fill-rule="evenodd" />
 
   <!-- High-contrast 2x2 DS / AF lettermark -->
   <use href="#dsaf-fav-glyphs" fill="url(#dsaf-fav-grad)" fill-rule="evenodd" />
 
-  <!-- Diagonal neon slash separating DS / AF -->
-  <polygon points="8,33.2 56,30.2 54.5,32.6 9.5,35" fill="#22D3EE" opacity="0.88" />
-  <polygon points="44,30.4 55,29.6 54,31.2 43,31.8" fill="#F43F5E" opacity="0.8" />
+  <!-- Diagonal Ruby slash separating DS / AF -->
+  <polygon points="8,33.2 56,30.2 54.5,32.6 9.5,35" fill="#FF4757" opacity="0.92" />
+  <polygon points="44,30.4 55,29.6 54,31.2 43,31.8" fill="#FFA3AE" opacity="0.88" />
 </svg>

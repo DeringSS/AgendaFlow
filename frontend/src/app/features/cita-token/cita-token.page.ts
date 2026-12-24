@@ -24,11 +24,11 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
   imports: [FormsModule, RouterLink, AfIconComponent],
   template: `
     @if (loading()) {
-      <div class="py-16 text-center text-sm font-medium text-slate-400">Buscando tu cita...</div>
+      <div class="py-16 text-center text-sm font-medium text-[#6E5B5F]">Buscando tu cita...</div>
     } @else if (!cita()) {
-      <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center">
-        <h1 class="font-display text-lg font-semibold text-white">Cita no encontrada</h1>
-        <p class="mt-1 text-sm text-slate-400">
+      <div class="af-card rounded-2xl border-dashed border-[var(--af-border-strong)] px-6 py-12 text-center">
+        <h1 class="font-editorial text-2xl font-bold text-[#1B1113]">Cita no encontrada</h1>
+        <p class="mt-1.5 text-sm text-[#524245]">
           Revisá que el enlace esté completo o comunicate directamente con el negocio.
         </p>
       </div>
@@ -36,67 +36,67 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
       @let c = cita()!;
       <div class="space-y-5">
         <div
-          class="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-6 py-5 text-white shadow-xl"
-          [style.backgroundColor]="c.negocio.color_primario || '#0d1220'"
+          class="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-6 py-5 text-white"
+          [style.backgroundColor]="c.negocio.color_primario || '#5B0A14'"
         >
           <div>
-            <p class="text-xs font-medium text-white/80">{{ c.negocio.nombre }}</p>
-            <h1 class="font-display text-xl font-bold">Detalle de tu cita</h1>
+            <p class="text-xs font-medium text-white/85">{{ c.negocio.nombre }}</p>
+            <h1 class="text-xl font-bold">Detalle de tu cita</h1>
           </div>
           <span
-            class="rounded-full px-3 py-1 text-xs font-semibold backdrop-blur"
+            class="rounded-full px-3 py-1 text-xs font-semibold"
             [class]="estadoBadgeClass(c.estado)"
           >
             {{ estadoLabel(c.estado) }}
           </span>
         </div>
 
-        <div class="af-glass space-y-4 rounded-2xl p-6">
-          <div class="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-3">
+        <div class="af-card space-y-4 rounded-2xl p-6">
+          <div class="flex items-start justify-between gap-4 border-b border-[var(--af-border)] pb-3">
             <div>
-              <p class="text-xs text-slate-400">Servicio</p>
-              <p class="font-display text-lg font-bold text-white">{{ c.servicio }}</p>
+              <p class="text-xs text-[#6E5B5F]">Servicio</p>
+              <p class="text-lg font-bold text-[#1B1113]">{{ c.servicio }}</p>
             </div>
-            <p class="font-mono text-lg font-semibold text-cyan-300">
+            <p class="font-mono text-lg font-semibold text-[#8F0417]">
               {{ formatPrecio(c.precio, c.negocio.moneda) }}
             </p>
           </div>
 
           <div class="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <p class="text-xs text-slate-400">Fecha</p>
-              <p class="font-medium capitalize text-white">
+              <p class="text-xs text-[#6E5B5F]">Fecha</p>
+              <p class="font-semibold capitalize text-[#1B1113]">
                 {{ formatFechaLargaLocal(c.inicio, c.negocio.zona_horaria) }}
               </p>
             </div>
             <div>
-              <p class="text-xs text-slate-400">Horario</p>
-              <p class="font-mono font-medium text-white">
+              <p class="text-xs text-[#6E5B5F]">Horario</p>
+              <p class="font-mono font-semibold text-[#1B1113]">
                 {{ formatHoraLocal(c.inicio, c.negocio.zona_horaria) }} –
                 {{ formatHoraLocal(c.fin, c.negocio.zona_horaria) }}
-                <span class="text-slate-400">({{ formatDuracion(c.duracion_min) }})</span>
+                <span class="text-[#6E5B5F]">({{ formatDuracion(c.duracion_min) }})</span>
               </p>
             </div>
             <div>
-              <p class="text-xs text-slate-400">Profesional</p>
-              <p class="font-medium text-white">{{ c.profesional }}</p>
+              <p class="text-xs text-[#6E5B5F]">Profesional</p>
+              <p class="font-semibold text-[#1B1113]">{{ c.profesional }}</p>
             </div>
             <div>
-              <p class="text-xs text-slate-400">Cliente</p>
-              <p class="font-medium text-white">{{ c.cliente_nombre }}</p>
+              <p class="text-xs text-[#6E5B5F]">Cliente</p>
+              <p class="font-semibold text-[#1B1113]">{{ c.cliente_nombre }}</p>
             </div>
           </div>
 
           @if (c.negocio.direccion) {
-            <div class="border-t border-white/[0.08] pt-3 text-sm">
-              <p class="text-xs text-slate-400">Dirección</p>
-              <p class="font-medium text-slate-200">{{ c.negocio.direccion }}</p>
+            <div class="border-t border-[var(--af-border)] pt-3 text-sm">
+              <p class="text-xs text-[#6E5B5F]">Dirección</p>
+              <p class="font-medium text-[#1B1113]">{{ c.negocio.direccion }}</p>
               @if (c.negocio.google_maps_url) {
                 <a
                   [href]="c.negocio.google_maps_url"
                   target="_blank"
                   rel="noreferrer"
-                  class="mt-1 inline-block text-xs font-semibold text-cyan-300 hover:text-cyan-200 hover:underline"
+                  class="mt-1 inline-block text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline"
                 >
                   Abrir en Google Maps ↗
                 </a>
@@ -111,17 +111,17 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
               [href]="googleCalendarUrl()"
               target="_blank"
               rel="noreferrer"
-              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
             >
-              <app-icon name="calendar" sizeClass="h-4 w-4 text-cyan-400" />
+              <app-icon name="calendar" sizeClass="h-4 w-4 text-[#8F0417]" />
               Google Calendar
             </a>
             <button
               type="button"
               (click)="descargarIcs()"
-              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
             >
-              <app-icon name="download" sizeClass="h-4 w-4 text-cyan-400" />
+              <app-icon name="download" sizeClass="h-4 w-4 text-[#8F0417]" />
               Descargar .ics
             </button>
           </div>
@@ -129,27 +129,29 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
 
         <!-- Cancelación -->
         @if (c.puede_cancelar) {
-          <div class="af-glass rounded-2xl p-5">
+          <div class="af-card rounded-2xl p-5">
             @if (!showCancelForm()) {
               <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p class="text-sm font-semibold text-white">¿No podés asistir?</p>
-                  <p class="text-xs text-slate-400">
+                  <p class="text-sm font-bold text-[#1B1113]">¿No podés asistir?</p>
+                  <p class="text-xs text-[#524245]">
                     Podés cancelar hasta {{ c.negocio.cancelacion_limite_horas }} horas antes.
                   </p>
                 </div>
                 <button
                   type="button"
                   (click)="showCancelForm.set(true)"
-                  class="h-9 rounded-lg border border-rose-400/30 bg-rose-500/10 px-4 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+                  class="af-btn-danger h-9 rounded-lg px-4 text-xs"
                 >
                   Cancelar cita
                 </button>
               </div>
             } @else {
               <div class="space-y-3">
-                <p class="text-sm font-semibold text-rose-300">Confirmar cancelación</p>
+                <p class="text-sm font-bold text-[#8F0417]">Confirmar cancelación</p>
+                <label for="cancel-motivo" class="sr-only">Motivo de cancelación</label>
                 <textarea
+                  id="cancel-motivo"
                   rows="2"
                   maxlength="200"
                   [(ngModel)]="motivo"
@@ -160,7 +162,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                   <button
                     type="button"
                     (click)="showCancelForm.set(false)"
-                    class="af-btn-secondary h-9 rounded-lg px-4 text-xs font-medium"
+                    class="af-btn-secondary h-9 rounded-lg px-4 text-xs font-semibold"
                   >
                     Mantener cita
                   </button>
@@ -168,7 +170,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                     type="button"
                     [disabled]="canceling()"
                     (click)="cancelarCita()"
-                    class="h-9 rounded-lg border border-rose-400/40 bg-rose-500/25 px-4 text-xs font-semibold text-rose-100 hover:bg-rose-500/35 disabled:opacity-50"
+                    class="af-btn-primary h-9 rounded-lg px-4 text-xs"
                   >
                     {{ canceling() ? 'Cancelando...' : 'Sí, cancelar mi cita' }}
                   </button>
@@ -177,9 +179,9 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
             }
           </div>
         } @else if (esActiva()) {
-          <div class="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-100 backdrop-blur">
-            <p class="font-semibold text-amber-200">El plazo para cancelar en línea ya pasó</p>
-            <p class="mt-0.5 text-xs text-amber-100/80">
+          <div class="rounded-2xl border border-[#F2D39C] bg-[#FEF6E7] p-4 text-sm text-[#92400E]">
+            <p class="font-bold text-[#78350F]">El plazo para cancelar en línea ya pasó</p>
+            <p class="mt-0.5 text-xs text-[#92400E]">
               Las cancelaciones se aceptan hasta {{ c.negocio.cancelacion_limite_horas }} horas antes.
               Comunicate directamente con el negocio si necesitás reprogramar.
             </p>
@@ -188,7 +190,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                 [href]="whatsappUrl()"
                 target="_blank"
                 rel="noreferrer"
-                class="mt-3 inline-flex h-9 items-center rounded-lg bg-amber-400 px-3 text-xs font-semibold text-slate-950 hover:bg-amber-300"
+                class="mt-3 inline-flex h-9 items-center rounded-lg bg-[#92400E] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#78350F]"
               >
                 Escribir por WhatsApp
               </a>
@@ -199,7 +201,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
         <div class="flex justify-center pt-1">
           <a
             [routerLink]="['/b', c.negocio.slug]"
-            class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 hover:underline"
+            class="text-sm font-semibold text-[#8F0417] underline-offset-4 hover:underline"
           >
             {{ esActiva() ? '← Volver a ' + c.negocio.nombre : 'Agendar nueva cita en ' + c.negocio.nombre }}
           </a>
@@ -279,13 +281,13 @@ export class CitaTokenPage implements OnInit {
   estadoBadgeClass(estado: string): string {
     switch (estado) {
       case 'confirmada':
-        return 'bg-emerald-950/60 text-emerald-200 ring-1 ring-emerald-300/40';
+        return 'bg-[#EAF6F1] text-[#0F6B4B] border border-[#B6DFD0]';
       case 'pendiente':
-        return 'bg-amber-950/60 text-amber-200 ring-1 ring-amber-300/40';
+        return 'bg-[#FEF6E7] text-[#92400E] border border-[#F2D39C]';
       case 'completada':
-        return 'bg-cyan-950/60 text-cyan-200 ring-1 ring-cyan-300/40';
+        return 'bg-[#FFE8EB] text-[#8F0417] border border-[#FFA3AE]';
       default:
-        return 'bg-rose-950/60 text-rose-200 ring-1 ring-rose-300/40';
+        return 'bg-white text-[#5B0A14] border border-[#FFA3AE]';
     }
   }
 

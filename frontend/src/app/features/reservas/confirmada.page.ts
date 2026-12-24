@@ -22,11 +22,11 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
   imports: [RouterLink, AfIconComponent],
   template: `
     @if (loading()) {
-      <div class="py-16 text-center text-sm font-medium text-slate-400">Cargando confirmación...</div>
+      <div class="py-16 text-center text-sm font-medium text-[#6E5B5F]">Cargando confirmación...</div>
     } @else if (!cita()) {
-      <div class="af-glass space-y-4 rounded-2xl border-dashed border-white/15 px-6 py-12 text-center">
-        <h1 class="font-display text-lg font-semibold text-white">No encontramos esta reserva</h1>
-        <p class="text-sm text-slate-400">Verificá que el enlace esté completo.</p>
+      <div class="af-card space-y-4 rounded-2xl border-dashed border-[var(--af-border-strong)] px-6 py-12 text-center">
+        <h1 class="font-editorial text-2xl font-bold text-[#1B1113]">No encontramos esta reserva</h1>
+        <p class="text-sm text-[#524245]">Verificá que el enlace esté completo.</p>
         <a
           [routerLink]="['/b', slug()]"
           class="af-btn-primary inline-flex h-10 items-center rounded-xl px-4 text-sm"
@@ -38,16 +38,16 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
       @let c = cita()!;
       <div class="space-y-5">
         <div
-          class="rounded-2xl px-6 py-8 text-center text-white shadow-xl"
-          [style.backgroundColor]="c.negocio.color_primario || '#0d1220'"
+          class="rounded-2xl px-6 py-8 text-center text-white"
+          [style.backgroundColor]="c.negocio.color_primario || '#5B0A14'"
         >
-          <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/30 backdrop-blur">
+          <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/30">
             <app-icon name="check" sizeClass="h-6 w-6" />
           </div>
-          <h1 class="font-display text-2xl font-bold">
+          <h1 class="text-2xl font-bold">
             {{ c.estado === 'confirmada' ? '¡Tu cita está confirmada!' : '¡Solicitud recibida!' }}
           </h1>
-          <p class="mt-1 text-sm text-white/85">
+          <p class="mt-1 text-sm text-white/90">
             {{
               c.estado === 'confirmada'
                 ? 'Te esperamos en ' + c.negocio.nombre
@@ -57,52 +57,52 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
         </div>
 
         <!-- Resumen -->
-        <div class="af-glass space-y-3 rounded-2xl p-6">
-          <div class="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-3">
+        <div class="af-card space-y-3 rounded-2xl p-6">
+          <div class="flex items-start justify-between gap-4 border-b border-[var(--af-border)] pb-3">
             <div>
-              <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Servicio</p>
-              <p class="font-display text-lg font-bold text-white">{{ c.servicio }}</p>
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#6E5B5F]">Servicio</p>
+              <p class="text-lg font-bold text-[#1B1113]">{{ c.servicio }}</p>
             </div>
-            <p class="font-mono text-lg font-semibold text-cyan-300">
+            <p class="font-mono text-lg font-semibold text-[#8F0417]">
               {{ formatPrecio(c.precio, c.negocio.moneda) }}
             </p>
           </div>
 
           <div class="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <p class="text-xs text-slate-400">Fecha</p>
-              <p class="font-medium capitalize text-white">
+              <p class="text-xs text-[#6E5B5F]">Fecha</p>
+              <p class="font-semibold capitalize text-[#1B1113]">
                 {{ formatFechaLargaLocal(c.inicio, c.negocio.zona_horaria) }}
               </p>
             </div>
             <div>
-              <p class="text-xs text-slate-400">Horario</p>
-              <p class="font-mono font-medium text-white">
+              <p class="text-xs text-[#6E5B5F]">Horario</p>
+              <p class="font-mono font-semibold text-[#1B1113]">
                 {{ formatHoraLocal(c.inicio, c.negocio.zona_horaria) }} –
                 {{ formatHoraLocal(c.fin, c.negocio.zona_horaria) }}
-                <span class="text-slate-400">({{ formatDuracion(c.duracion_min) }})</span>
+                <span class="text-[#6E5B5F]">({{ formatDuracion(c.duracion_min) }})</span>
               </p>
             </div>
             <div>
-              <p class="text-xs text-slate-400">Profesional</p>
-              <p class="font-medium text-white">{{ c.profesional }}</p>
+              <p class="text-xs text-[#6E5B5F]">Profesional</p>
+              <p class="font-semibold text-[#1B1113]">{{ c.profesional }}</p>
             </div>
             <div>
-              <p class="text-xs text-slate-400">Reservado a nombre de</p>
-              <p class="font-medium text-white">{{ c.cliente_nombre }}</p>
+              <p class="text-xs text-[#6E5B5F]">Reservado a nombre de</p>
+              <p class="font-semibold text-[#1B1113]">{{ c.cliente_nombre }}</p>
             </div>
           </div>
 
           @if (c.negocio.direccion) {
-            <div class="border-t border-white/[0.08] pt-3 text-sm">
-              <p class="text-xs text-slate-400">Dirección</p>
-              <p class="font-medium text-slate-200">{{ c.negocio.direccion }}</p>
+            <div class="border-t border-[var(--af-border)] pt-3 text-sm">
+              <p class="text-xs text-[#6E5B5F]">Dirección</p>
+              <p class="font-medium text-[#1B1113]">{{ c.negocio.direccion }}</p>
               @if (c.negocio.google_maps_url) {
                 <a
                   [href]="c.negocio.google_maps_url"
                   target="_blank"
                   rel="noreferrer"
-                  class="mt-1 inline-block text-xs font-semibold text-cyan-300 hover:text-cyan-200 hover:underline"
+                  class="mt-1 inline-block text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline"
                 >
                   Abrir en Google Maps ↗
                 </a>
@@ -112,24 +112,24 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
         </div>
 
         <!-- Acciones -->
-        <div class="af-glass space-y-3 rounded-2xl p-5">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Guardar o compartir</p>
+        <div class="af-card space-y-3 rounded-2xl p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-[#6E5B5F]">Guardar o compartir</p>
           <div class="grid gap-2.5 sm:grid-cols-2">
             <a
               [href]="googleCalendarUrl()"
               target="_blank"
               rel="noreferrer"
-              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
             >
-              <app-icon name="calendar" sizeClass="h-4 w-4 text-cyan-400" />
+              <app-icon name="calendar" sizeClass="h-4 w-4 text-[#8F0417]" />
               Google Calendar
             </a>
             <button
               type="button"
               (click)="descargarIcs()"
-              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium"
+              class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
             >
-              <app-icon name="download" sizeClass="h-4 w-4 text-cyan-400" />
+              <app-icon name="download" sizeClass="h-4 w-4 text-[#8F0417]" />
               Descargar .ics
             </button>
             @if (whatsappUrl()) {
@@ -137,7 +137,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                 [href]="whatsappUrl()"
                 target="_blank"
                 rel="noreferrer"
-                class="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/20 px-4 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/30 sm:col-span-2"
+                class="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#B6DFD0] bg-[#EAF6F1] px-4 text-sm font-semibold text-[#0F6B4B] transition-colors hover:bg-[#d7efe5] sm:col-span-2"
               >
                 <app-icon name="chat" sizeClass="h-4 w-4" />
                 Enviar resumen por WhatsApp
@@ -147,12 +147,12 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
         </div>
 
         <!-- Enlace único de gestión -->
-        <div class="space-y-3 rounded-2xl border border-cyan-400/25 bg-cyan-500/[0.07] p-5 backdrop-blur">
-          <p class="font-display text-sm font-semibold text-white">Guardá tu enlace personal</p>
-          <p class="text-xs text-slate-300">
+        <div class="space-y-3 rounded-2xl border border-[#FFA3AE] bg-[#FFE8EB] p-5">
+          <p class="text-sm font-bold text-[#5B0A14]">Guardá tu enlace personal</p>
+          <p class="text-xs text-[#8F0417]">
             Usá este enlace si necesitás consultar o cancelar tu cita más adelante (sin crear cuenta).
           </p>
-          <div class="truncate rounded-xl border border-white/10 bg-[#06080F]/80 px-3 py-2 font-mono text-xs text-cyan-300">
+          <div class="truncate rounded-xl border border-[#FFA3AE] bg-white px-3 py-2 font-mono text-xs text-[#8F0417]">
             {{ citaUrl() }}
           </div>
           <div class="flex flex-wrap gap-2">
@@ -171,7 +171,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
             </a>
             <a
               [routerLink]="['/b', c.negocio.slug]"
-              class="inline-flex h-9 items-center rounded-lg px-3 text-xs font-medium text-slate-300 hover:text-white"
+              class="inline-flex h-9 items-center rounded-lg px-3 text-xs font-semibold text-[#5B0A14] hover:underline"
             >
               Volver al negocio
             </a>

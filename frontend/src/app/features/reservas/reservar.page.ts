@@ -27,21 +27,21 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
   imports: [ReactiveFormsModule, RouterLink, AfIconComponent],
   template: `
     @if (loadingPortal()) {
-      <div class="py-16 text-center text-sm font-medium text-slate-400">Cargando agenda...</div>
+      <div class="py-16 text-center text-sm font-medium text-[#6E5B5F]">Cargando agenda...</div>
     } @else if (!portal()) {
-      <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center">
-        <h1 class="font-display text-lg font-semibold text-white">Negocio no encontrado</h1>
-        <p class="mt-1 text-sm text-slate-400">Revisá que el enlace sea correcto.</p>
+      <div class="af-card rounded-2xl border-dashed border-[var(--af-border-strong)] px-6 py-12 text-center">
+        <h1 class="font-editorial text-2xl font-bold text-[#1B1113]">Negocio no encontrado</h1>
+        <p class="mt-1.5 text-sm text-[#524245]">Revisá que el enlace sea correcto.</p>
       </div>
     } @else if (!portal()!.disponible) {
-      <div class="space-y-4 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-6 py-12 text-center backdrop-blur">
-        <h1 class="font-display text-lg font-semibold text-amber-200">Reservas temporalmente no disponibles</h1>
-        <p class="text-sm text-amber-100/80">
+      <div class="space-y-4 rounded-2xl border border-[#F2D39C] bg-[#FEF6E7] px-6 py-12 text-center">
+        <h1 class="text-lg font-bold text-[#78350F]">Reservas temporalmente no disponibles</h1>
+        <p class="text-sm text-[#92400E]">
           {{ portal()!.negocio.nombre }} no está recibiendo reservas en línea en este momento.
         </p>
         <a
           [routerLink]="['/b', slug()]"
-          class="inline-flex h-10 items-center rounded-xl bg-amber-400 px-4 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+          class="inline-flex h-10 items-center rounded-xl bg-[#92400E] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#78350F]"
         >
           Volver al inicio
         </a>
@@ -51,19 +51,19 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
       <div class="space-y-5">
         <!-- Header del negocio -->
         <div
-          class="flex items-center justify-between gap-4 rounded-2xl px-5 py-4 text-white shadow-xl"
-          [style.backgroundColor]="neg.color_primario || '#0d1220'"
+          class="flex items-center justify-between gap-4 rounded-2xl px-5 py-4 text-white"
+          [style.backgroundColor]="neg.color_primario || '#5B0A14'"
         >
           <div class="min-w-0">
             <a
               [routerLink]="['/b', neg.slug]"
-              class="inline-flex items-center gap-1 text-xs font-medium text-white/80 hover:text-white"
+              class="inline-flex items-center gap-1 text-xs font-medium text-white/85 hover:text-white"
             >
               ← {{ neg.nombre }}
             </a>
-            <h1 class="mt-0.5 truncate font-display text-lg font-bold">Reservar cita</h1>
+            <h1 class="mt-0.5 truncate text-lg font-bold">Reservar cita</h1>
           </div>
-          <span class="shrink-0 rounded-full bg-white/15 px-3 py-1 font-mono text-xs font-semibold ring-1 ring-white/20 backdrop-blur">
+          <span class="shrink-0 rounded-full bg-white/15 px-3 py-1 font-mono text-xs font-semibold ring-1 ring-white/25">
             Paso {{ step() }}/4
           </span>
         </div>
@@ -75,13 +75,13 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
               type="button"
               [disabled]="!canJumpTo(s.num)"
               (click)="goToStep(s.num)"
-              class="rounded-xl border px-2 py-2 text-center text-xs font-medium transition"
+              class="rounded-xl border px-2 py-2 text-center text-xs font-semibold transition-colors disabled:cursor-not-allowed"
               [class]="
                 step() === s.num
-                  ? 'border-cyan-400/60 bg-cyan-400/15 text-cyan-200 shadow-[0_0_16px_-8px_rgba(34,211,238,0.6)]'
+                  ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#8F0417]'
                   : s.num < step()
-                    ? 'border-white/15 bg-[#0D1220]/80 text-slate-200 hover:border-cyan-400/30'
-                    : 'border-white/[0.06] bg-white/[0.02] text-slate-500'
+                    ? 'border-[var(--af-border-strong)] bg-white text-[#1B1113] hover:border-[#8F0417]'
+                    : 'border-[var(--af-border)] bg-[#F4EEED] text-[#6E5B5F]'
               "
             >
               <span class="hidden font-mono sm:inline">{{ s.num }}. </span>{{ s.label }}
@@ -92,9 +92,9 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
         <!-- PASO 1: Servicio -->
         @if (step() === 1) {
           <section class="space-y-3">
-            <h2 class="font-display text-lg font-bold text-white">1. Elegí tu servicio</h2>
+            <h2 class="text-lg font-bold text-[#1B1113]">1. Elegí tu servicio</h2>
             @if (portal()!.servicios.length === 0) {
-              <div class="af-glass rounded-2xl border-dashed border-white/15 p-10 text-center text-sm text-slate-400">
+              <div class="af-card rounded-2xl border-dashed border-[var(--af-border-strong)] p-10 text-center text-sm text-[#524245]">
                 Este negocio aún no tiene servicios disponibles.
               </div>
             } @else {
@@ -103,24 +103,24 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
                   <button
                     type="button"
                     (click)="selectServicio(srv)"
-                    class="af-glass flex w-full items-center justify-between gap-4 rounded-2xl p-4 text-left transition hover:border-cyan-400/45"
+                    class="af-card flex w-full items-center justify-between gap-4 rounded-2xl p-4 text-left transition-colors active:scale-[0.99] hover:border-[#8F0417]"
                     [class]="
                       selectedServicio()?.id === srv.id
-                        ? 'border-cyan-400/70 bg-cyan-400/[0.08] ring-1 ring-cyan-400/30'
+                        ? 'border-[#E11D3A] bg-[#FFE8EB]'
                         : ''
                     "
                   >
                     <div class="min-w-0">
-                      <p class="font-display font-semibold text-white">{{ srv.nombre }}</p>
+                      <p class="font-bold text-[#1B1113]">{{ srv.nombre }}</p>
                       @if (srv.descripcion) {
-                        <p class="mt-0.5 text-xs text-slate-400">{{ srv.descripcion }}</p>
+                        <p class="mt-0.5 text-xs text-[#524245]">{{ srv.descripcion }}</p>
                       }
-                      <p class="mt-1.5 inline-flex items-center gap-1 font-mono text-xs text-slate-400">
-                        <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-cyan-400/80" />
+                      <p class="mt-1.5 inline-flex items-center gap-1 font-mono text-xs text-[#6E5B5F]">
+                        <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-[#8F0417]" />
                         {{ formatDuracion(srv.duracion_min) }}
                       </p>
                     </div>
-                    <span class="shrink-0 font-mono text-base font-semibold text-cyan-300">
+                    <span class="shrink-0 font-mono text-base font-semibold text-[#8F0417]">
                       {{ formatPrecio(srv.precio, neg.moneda) }}
                     </span>
                   </button>
@@ -134,11 +134,11 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
         @if (step() === 2) {
           <section class="space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="font-display text-lg font-bold text-white">2. ¿Con quién querés atenderte?</h2>
+              <h2 class="text-lg font-bold text-[#1B1113]">2. ¿Con quién querés atenderte?</h2>
               <button
                 type="button"
                 (click)="step.set(1)"
-                class="text-xs font-medium text-cyan-300 hover:text-cyan-200 hover:underline"
+                class="text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline"
               >
                 Cambiar servicio
               </button>
@@ -148,19 +148,19 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
               <button
                 type="button"
                 (click)="selectProfesional(null)"
-                class="af-glass flex w-full items-center gap-3 rounded-2xl p-4 text-left transition hover:border-cyan-400/45"
+                class="af-card flex w-full items-center gap-3 rounded-2xl p-4 text-left transition-colors active:scale-[0.99] hover:border-[#8F0417]"
                 [class]="
                   selectedProfesional() === null && profesionalChosen()
-                    ? 'border-cyan-400/70 bg-cyan-400/[0.08] ring-1 ring-cyan-400/30'
+                    ? 'border-[#E11D3A] bg-[#FFE8EB]'
                     : ''
                 "
               >
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-400/15 text-indigo-300 ring-1 ring-indigo-400/35">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5B0A14] text-[#FFE8EB]">
                   <app-icon name="sparkles" sizeClass="h-5 w-5" />
                 </div>
                 <div>
-                  <p class="font-display font-semibold text-white">Cualquier profesional disponible</p>
-                  <p class="text-xs text-slate-400">Te mostramos más horarios libres y asignamos automáticamente.</p>
+                  <p class="font-bold text-[#1B1113]">Cualquier profesional disponible</p>
+                  <p class="text-xs text-[#524245]">Te mostramos más horarios libres y asignamos automáticamente.</p>
                 </div>
               </button>
 
@@ -168,20 +168,20 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
                 <button
                   type="button"
                   (click)="selectProfesional(prof)"
-                  class="af-glass flex w-full items-center gap-3 rounded-2xl p-4 text-left transition hover:border-cyan-400/45"
+                  class="af-card flex w-full items-center gap-3 rounded-2xl p-4 text-left transition-colors active:scale-[0.99] hover:border-[#8F0417]"
                   [class]="
                     selectedProfesional()?.id === prof.id
-                      ? 'border-cyan-400/70 bg-cyan-400/[0.08] ring-1 ring-cyan-400/30'
+                      ? 'border-[#E11D3A] bg-[#FFE8EB]'
                       : ''
                   "
                 >
-                  <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cyan-400/15 font-display text-sm font-bold text-cyan-300 ring-1 ring-cyan-400/35">
+                  <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#FFA3AE] bg-[#FFE8EB] text-sm font-bold text-[#8F0417]">
                     {{ initials(prof.nombre) }}
                   </div>
                   <div class="min-w-0">
-                    <p class="font-display font-semibold text-white">{{ prof.nombre }}</p>
+                    <p class="font-bold text-[#1B1113]">{{ prof.nombre }}</p>
                     @if (prof.bio) {
-                      <p class="mt-0.5 text-xs text-slate-400">{{ prof.bio }}</p>
+                      <p class="mt-0.5 text-xs text-[#524245]">{{ prof.bio }}</p>
                     }
                   </div>
                 </button>
@@ -194,25 +194,25 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
         @if (step() === 3) {
           <section class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="font-display text-lg font-bold text-white">3. Elegí día y hora</h2>
+              <h2 class="text-lg font-bold text-[#1B1113]">3. Elegí día y hora</h2>
               <button
                 type="button"
                 (click)="step.set(profesionalesElegibles().length > 1 ? 2 : 1)"
-                class="text-xs font-medium text-cyan-300 hover:text-cyan-200 hover:underline"
+                class="text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline"
               >
                 ← Atrás
               </button>
             </div>
 
             <!-- Días disponibles -->
-            <div class="af-glass space-y-2.5 rounded-2xl p-4">
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Días disponibles</p>
+            <div class="af-card space-y-2.5 rounded-2xl p-4">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#6E5B5F]">Días disponibles</p>
               @if (loadingDias()) {
-                <p class="py-6 text-center text-sm text-slate-400">Buscando fechas libres...</p>
+                <p class="py-6 text-center text-sm text-[#6E5B5F]">Buscando fechas libres...</p>
               } @else if (diasDisponibles().length === 0) {
                 <div class="py-6 text-center">
-                  <p class="text-sm font-medium text-white">No hay fechas libres próximas</p>
-                  <p class="mt-1 text-xs text-slate-400">
+                  <p class="text-sm font-semibold text-[#1B1113]">No hay fechas libres próximas</p>
+                  <p class="mt-1 text-xs text-[#524245]">
                     Probá eligiendo otro profesional o servicio.
                   </p>
                 </div>
@@ -222,16 +222,16 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
                     <button
                       type="button"
                       (click)="selectFecha(d.fecha)"
-                      class="flex min-w-16 shrink-0 flex-col items-center rounded-xl border px-3 py-2.5 text-center transition"
+                      class="flex min-w-16 shrink-0 flex-col items-center rounded-xl border px-3 py-2.5 text-center transition-colors active:scale-[0.97]"
                       [class]="
                         selectedFecha() === d.fecha
-                          ? 'border-cyan-400 bg-cyan-400 text-slate-950 shadow-[0_0_18px_-4px_rgba(34,211,238,0.6)]'
-                          : 'border-white/10 bg-[#06080F]/70 text-slate-200 hover:border-cyan-400/40'
+                          ? 'border-[#E11D3A] bg-[#E11D3A] text-white'
+                          : 'border-[var(--af-border-strong)] bg-[#FAF7F6] text-[#1B1113] hover:border-[#8F0417] hover:bg-[#FFE8EB]'
                       "
                     >
-                      <span class="text-[11px] uppercase opacity-80">{{ d.diaSemana }}</span>
+                      <span class="text-[11px] uppercase opacity-85">{{ d.diaSemana }}</span>
                       <span class="font-mono text-lg font-bold leading-tight">{{ d.diaNum }}</span>
-                      <span class="text-[11px] capitalize opacity-80">{{ d.mes }}</span>
+                      <span class="text-[11px] capitalize opacity-85">{{ d.mes }}</span>
                     </button>
                   }
                 </div>
@@ -240,15 +240,15 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
 
             <!-- Horas disponibles -->
             @if (selectedFecha()) {
-              <div class="af-glass space-y-3 rounded-2xl p-4">
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <div class="af-card space-y-3 rounded-2xl p-4">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#6E5B5F]">
                   Horas libres ({{ selectedServicio()?.duracion_min }} min)
                 </p>
 
                 @if (loadingHoras()) {
-                  <p class="py-6 text-center text-sm text-slate-400">Calculando horarios...</p>
+                  <p class="py-6 text-center text-sm text-[#6E5B5F]">Calculando horarios...</p>
                 } @else if (horasDisponibles().length === 0) {
-                  <p class="py-6 text-center text-sm text-slate-400">
+                  <p class="py-6 text-center text-sm text-[#524245]">
                     Ya no quedan espacios libres ese día. Elegí otra fecha.
                   </p>
                 } @else {
@@ -257,11 +257,11 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
                       <button
                         type="button"
                         (click)="selectHora(slot.inicio)"
-                        class="h-10 rounded-xl border font-mono text-sm font-semibold transition"
+                        class="h-10 rounded-xl border font-mono text-sm font-semibold transition-colors active:scale-[0.97]"
                         [class]="
                           selectedHora() === slot.inicio
-                            ? 'border-cyan-400 bg-cyan-400 text-slate-950 shadow-[0_0_16px_-4px_rgba(34,211,238,0.6)]'
-                            : 'border-white/10 bg-[#06080F]/70 text-slate-200 hover:border-cyan-400/50 hover:text-cyan-200'
+                            ? 'border-[#E11D3A] bg-[#E11D3A] text-white'
+                            : 'border-[var(--af-border-strong)] bg-[#FAF7F6] text-[#1B1113] hover:border-[#8F0417] hover:bg-[#FFE8EB]'
                         "
                       >
                         {{ formatHoraLocal(slot.inicio, neg.zona_horaria) }}
@@ -278,33 +278,33 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
         @if (step() === 4 && selectedServicio() && selectedHora()) {
           <section class="space-y-4">
             <div class="flex items-center justify-between">
-              <h2 class="font-display text-lg font-bold text-white">4. Tus datos y confirmar</h2>
+              <h2 class="text-lg font-bold text-[#1B1113]">4. Tus datos y confirmar</h2>
               <button
                 type="button"
                 (click)="step.set(3)"
-                class="text-xs font-medium text-cyan-300 hover:text-cyan-200 hover:underline"
+                class="text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline"
               >
                 Cambiar hora
               </button>
             </div>
 
             <!-- Resumen -->
-            <div class="space-y-2 rounded-2xl border border-cyan-400/25 bg-cyan-500/[0.08] p-4 text-sm backdrop-blur">
+            <div class="space-y-2 rounded-2xl border border-[#FFA3AE] bg-[#FFE8EB] p-4 text-sm">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-display font-bold text-white">{{ selectedServicio()!.nombre }}</span>
-                <span class="font-mono font-bold text-cyan-300">
+                <span class="font-bold text-[#5B0A14]">{{ selectedServicio()!.nombre }}</span>
+                <span class="font-mono font-bold text-[#8F0417]">
                   {{ formatPrecio(selectedServicio()!.precio, neg.moneda) }}
                 </span>
               </div>
-              <p class="flex flex-wrap items-center gap-1.5 capitalize text-slate-200">
-                <app-icon name="calendar" sizeClass="h-4 w-4 text-cyan-400" />
+              <p class="flex flex-wrap items-center gap-1.5 capitalize text-[#5B0A14]">
+                <app-icon name="calendar" sizeClass="h-4 w-4 text-[#8F0417]" />
                 <span>{{ formatFechaLargaLocal(selectedHora()!, neg.zona_horaria) }} ·</span>
-                <strong class="font-mono text-white">{{ formatHoraLocal(selectedHora()!, neg.zona_horaria) }}</strong>
+                <strong class="font-mono text-[#5B0A14]">{{ formatHoraLocal(selectedHora()!, neg.zona_horaria) }}</strong>
               </p>
-              <p class="flex flex-wrap items-center gap-1.5 text-xs text-slate-300">
-                <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-cyan-400/80" />
+              <p class="flex flex-wrap items-center gap-1.5 text-xs text-[#8F0417]">
+                <app-icon name="clock" sizeClass="h-3.5 w-3.5" />
                 <span>{{ formatDuracion(selectedServicio()!.duracion_min) }} ·</span>
-                <app-icon name="user" sizeClass="h-3.5 w-3.5 text-cyan-400/80" />
+                <app-icon name="user" sizeClass="h-3.5 w-3.5" />
                 <span>{{ selectedProfesional()?.nombre ?? 'Cualquier profesional disponible' }}</span>
               </p>
             </div>
@@ -312,37 +312,42 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
             <form
               [formGroup]="form"
               (ngSubmit)="confirmarCita()"
-              class="af-glass space-y-4 rounded-2xl p-5"
+              class="af-card space-y-4 rounded-2xl p-5"
             >
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Tu nombre</label>
+                <label for="reserva-nombre" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Tu nombre</label>
                 <input
+                  id="reserva-nombre"
                   type="text"
+                  autocomplete="name"
                   formControlName="nombre"
                   placeholder="Ej. María González"
                   class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
                 />
                 @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
-                  <p class="text-xs font-medium text-rose-400">Ingresá tu nombre (mín. 2 caracteres).</p>
+                  <p class="text-xs font-medium text-[#8F0417]">Ingresá tu nombre (mín. 2 caracteres).</p>
                 }
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Número de WhatsApp</label>
+                <label for="reserva-whatsapp" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Número de WhatsApp</label>
                 <input
+                  id="reserva-whatsapp"
                   type="tel"
+                  autocomplete="tel"
                   formControlName="whatsapp"
                   placeholder="8888-7766"
                   class="af-input h-11 w-full rounded-xl px-3.5 font-mono text-sm"
                 />
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-[#6E5B5F]">
                   8 dígitos de Costa Rica o formato internacional (+506...).
                 </p>
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Notas para el profesional (opcional)</label>
+                <label for="reserva-notas" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Notas para el profesional (opcional)</label>
                 <textarea
+                  id="reserva-notas"
                   rows="2"
                   formControlName="notas"
                   placeholder="Ej. Primera visita, referencia o preferencia"
@@ -353,12 +358,12 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
               <button
                 type="submit"
                 [disabled]="form.invalid || submitting()"
-                class="h-12 w-full rounded-xl text-sm font-semibold text-white shadow-lg transition hover:brightness-110 disabled:opacity-50"
-                [style.backgroundColor]="neg.color_primario || '#06b6d4'"
+                class="h-12 w-full rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-95 active:scale-[0.98] disabled:opacity-50"
+                [style.backgroundColor]="neg.color_primario || '#E11D3A'"
               >
                 {{ submitting() ? 'Confirmando reserva...' : 'Confirmar cita' }}
               </button>
-              <p class="text-center text-xs text-slate-400">
+              <p class="text-center text-xs text-[#6E5B5F]">
                 No necesitás crear cuenta. Recibirás un enlace único para ver o cancelar tu cita.
               </p>
             </form>
@@ -517,7 +522,6 @@ export class ReservarPage implements OnInit {
 
     try {
       const desde = hoyEnZona(p.negocio.zona_horaria);
-      // Límite del RPC obtener_dias_disponibles: máx 62 días.
       const ventana = Math.min(Math.max(p.negocio.ventana_reserva_dias, 1), 60);
       const hasta = sumarDiasYyyyMmDd(desde, ventana);
 

@@ -14,115 +14,121 @@ type SlugStatus = 'idle' | 'checking' | 'available' | 'unavailable';
   standalone: true,
   imports: [ReactiveFormsModule, DsafLogoComponent],
   template: `
-    <div class="af-grid-bg min-h-screen px-4 py-10 text-slate-100">
+    <div class="min-h-screen bg-[var(--af-bg)] px-4 py-10 text-[var(--af-ink)]">
       <div class="mx-auto max-w-xl">
         <div class="mb-7 flex items-center justify-between">
-          <div class="flex items-center gap-3 font-display font-bold text-white">
-            <app-dsaf-logo size="md" />
-            <span class="hidden h-5 w-px bg-white/15 sm:inline-block" aria-hidden="true"></span>
-            <span class="hidden sm:inline">Agenda<span class="text-cyan-400">Flow</span></span>
+          <div class="flex items-center gap-3 font-bold text-[#1B1113]">
+            <app-dsaf-logo size="md" variant="light" />
+            <span class="hidden h-5 w-px bg-[var(--af-border-strong)] sm:inline-block" aria-hidden="true"></span>
+            <span class="hidden sm:inline">Agenda<span class="text-[#E11D3A]">Flow</span></span>
           </div>
           <button
             type="button"
             (click)="logout()"
-            class="af-btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium"
+            class="af-btn-secondary rounded-lg px-3 py-1.5 text-xs font-semibold"
           >
             Cerrar sesión
           </button>
         </div>
 
-        <div class="af-glass rounded-2xl p-6 shadow-2xl shadow-black/40 sm:p-8">
+        <div class="af-card rounded-2xl p-6 sm:p-8">
           <div class="mb-6">
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-[#B6DFD0] bg-[#EAF6F1] px-2.5 py-0.5 text-xs font-semibold text-[#0F6B4B]">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#0F6B4B]" aria-hidden="true"></span>
               14 días gratis
             </span>
-            <h1 class="mt-3 font-display text-2xl font-bold tracking-tight text-white">
+            <h1 class="font-editorial mt-3 text-3xl font-bold text-[#1B1113]">
               Configurá tu negocio
             </h1>
-            <p class="mt-1 text-sm text-slate-400">
+            <p class="mt-1 text-sm text-[#524245]">
               En un minuto tendrás tu enlace exclusivo para recibir citas en línea.
             </p>
           </div>
 
           <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5">
             <div class="space-y-1.5">
-              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+              <label for="onb-nombre" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
                 Nombre del negocio
               </label>
               <input
+                id="onb-nombre"
                 type="text"
                 formControlName="nombre"
                 placeholder="Ej. Barbería El Patrón"
                 class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
               />
               @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
-                <p class="text-xs font-medium text-rose-400">Ingresá entre 2 y 80 caracteres.</p>
+                <p class="text-xs font-medium text-[#8F0417]">Ingresá entre 2 y 80 caracteres.</p>
               }
             </div>
 
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+                <label for="onb-slug" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
                   Enlace público (slug)
                 </label>
                 @switch (slugStatus()) {
                   @case ('checking') {
-                    <span class="text-xs text-cyan-300">Verificando...</span>
+                    <span class="text-xs font-medium text-[#8F0417]">Verificando...</span>
                   }
                   @case ('available') {
-                    <span class="text-xs font-semibold text-emerald-300">✓ Disponible</span>
+                    <span class="text-xs font-semibold text-[#0F6B4B]">✓ Disponible</span>
                   }
                   @case ('unavailable') {
-                    <span class="text-xs font-semibold text-rose-400">{{ slugError() }}</span>
+                    <span class="text-xs font-semibold text-[#8F0417]">{{ slugError() }}</span>
                   }
                 }
               </div>
 
-              <div class="flex overflow-hidden rounded-xl border border-white/12 bg-[#06080F]/80 focus-within:border-cyan-400 focus-within:ring-2 focus-within:ring-cyan-400/20">
-                <span class="flex items-center border-r border-white/10 bg-white/[0.04] px-3 font-mono text-xs text-slate-400 sm:text-sm">
+              <div class="flex overflow-hidden rounded-xl border border-[var(--af-border-strong)] bg-white focus-within:border-[#E11D3A] focus-within:ring-2 focus-within:ring-[#E11D3A]/20">
+                <span class="flex items-center border-r border-[var(--af-border)] bg-[#F4EEED] px-3 font-mono text-xs text-[#524245] sm:text-sm">
                   /b/
                 </span>
                 <input
+                  id="onb-slug"
                   type="text"
                   formControlName="slug"
                   (input)="onSlugManualInput()"
                   placeholder="barberia-el-patron"
-                  class="h-11 w-full bg-transparent px-3 font-mono text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                  class="h-11 w-full bg-transparent px-3 font-mono text-sm text-[#1B1113] placeholder:text-[#6E5B5F] focus:outline-none"
                 />
               </div>
 
-              <p class="text-xs text-slate-500">
+              <p class="text-xs text-[#6E5B5F]">
                 Vista previa:
-                <span class="font-mono text-cyan-300/90">{{ origin }}/b/{{ form.controls.slug.value || 'tu-negocio' }}</span>
+                <span class="font-mono text-[#8F0417]">{{ origin }}/b/{{ form.controls.slug.value || 'tu-negocio' }}</span>
               </p>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+                <label for="onb-whatsapp" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
                   WhatsApp (opcional)
                 </label>
                 <input
+                  id="onb-whatsapp"
                   type="tel"
+                  autocomplete="tel"
                   formControlName="whatsapp"
                   placeholder="8888-1111"
                   class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
                 />
-                <p class="text-xs text-slate-500">8 dígitos locales o formato +506...</p>
+                <p class="text-xs text-[#6E5B5F]">8 dígitos locales o formato +506...</p>
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+                <label for="onb-prof" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
                   Tu nombre profesional
                 </label>
                 <input
+                  id="onb-prof"
                   type="text"
+                  autocomplete="name"
                   formControlName="nombreProfesional"
                   placeholder="Ej. Carlos Méndez"
                   class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
                 />
-                <p class="text-xs text-slate-500">Opcional: usa tu perfil si queda vacío.</p>
+                <p class="text-xs text-[#6E5B5F]">Opcional: usa tu perfil si queda vacío.</p>
               </div>
             </div>
 

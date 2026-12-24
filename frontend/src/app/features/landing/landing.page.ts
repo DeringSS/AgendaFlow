@@ -46,44 +46,35 @@ interface FaqItem {
   imports: [RouterLink, ChronoOrbital3dComponent, ScrollRevealDirective],
   template: `
     <div>
-      <!-- 1. Hero Split with Chrono-Orbital 3D -->
+      <!-- 1. Hero Split -->
       <section
         id="inicio"
-        class="relative mx-auto max-w-6xl scroll-mt-20 px-4 pb-12 pt-5 sm:px-6 sm:pt-6 lg:pb-16 lg:pt-7"
+        class="mx-auto max-w-6xl scroll-mt-20 overflow-x-clip px-4 pb-14 pt-10 sm:px-6 sm:pt-14 lg:pb-20 lg:pt-16"
       >
-        <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-6">
-          <div class="space-y-6 text-center lg:col-span-6 lg:text-left">
-            <div
-              appScrollReveal="down"
-              class="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/[0.08] px-3.5 py-1.5 text-xs font-medium text-cyan-200 backdrop-blur"
-            >
-              <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
-              Plataforma de reservas para Costa Rica · 14 días gratis
-            </div>
-
+        <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div class="space-y-6 text-left lg:col-span-6">
             <h1
               appScrollReveal="up"
-              [revealDelay]="80"
-              class="font-display text-4xl font-bold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-[3.5rem]"
+              class="font-editorial text-4xl font-bold leading-[1.06] text-[#1B1113] sm:text-5xl lg:text-[3.5rem]"
             >
               Llená tu agenda sin
-              <span class="af-text-gradient">contestar mensajes</span>
+              <span class="text-[#8F0417]">contestar mensajes</span>
               todo el día
             </h1>
 
             <p
               appScrollReveal="up"
-              [revealDelay]="160"
-              class="mx-auto max-w-xl text-base leading-relaxed text-slate-300/90 sm:text-lg lg:mx-0"
+              [revealDelay]="60"
+              class="max-w-xl text-base leading-relaxed text-[#524245] sm:text-lg"
             >
               Compartí tu enlace exclusivo en Instagram o WhatsApp. Tus clientes eligen servicio,
-              profesional y horario disponible en segundos — sin descargar apps ni esperar respuesta.
+              profesional y horario disponible en segundos, sin descargar apps ni esperar respuesta.
             </p>
 
             <div
               appScrollReveal="up"
-              [revealDelay]="240"
-              class="flex flex-col items-center gap-3 pt-1 sm:flex-row sm:justify-center lg:justify-start"
+              [revealDelay]="110"
+              class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center"
             >
               <a
                 routerLink="/registro"
@@ -93,84 +84,45 @@ interface FaqItem {
               </a>
               <a
                 routerLink="/b/barberia-el-patron"
-                class="af-btn-secondary inline-flex h-12 w-full items-center justify-center rounded-xl px-6 text-sm font-medium sm:w-auto sm:text-base"
+                class="af-btn-secondary inline-flex h-12 w-full items-center justify-center rounded-xl px-6 text-sm font-semibold sm:w-auto sm:text-base"
               >
                 Ver portal en vivo →
               </a>
             </div>
 
-            <!-- Realistic business metrics -->
-            <div
-              appScrollReveal="up"
-              [revealDelay]="320"
-              class="grid grid-cols-3 gap-4 border-t border-white/[0.08] pt-6 text-left"
-            >
+            <div class="grid grid-cols-3 gap-4 border-t border-[var(--af-border)] pt-6">
               <div>
-                <p class="font-mono text-xl font-semibold text-white sm:text-2xl">99.9%</p>
-                <p class="text-xs text-slate-400">disponibilidad 24/7</p>
+                <p class="font-mono text-xl font-semibold text-[#1B1113] sm:text-2xl">99.9%</p>
+                <p class="text-xs text-[#6E5B5F]">disponibilidad 24/7</p>
               </div>
               <div>
-                <p class="font-mono text-xl font-semibold text-cyan-300 sm:text-2xl">&lt; 30 s</p>
-                <p class="text-xs text-slate-400">para reservar una cita</p>
+                <p class="font-mono text-xl font-semibold text-[#8F0417] sm:text-2xl">&lt; 30 s</p>
+                <p class="text-xs text-[#6E5B5F]">para reservar una cita</p>
               </div>
               <div>
-                <p class="font-mono text-xl font-semibold text-indigo-300 sm:text-2xl">0</p>
-                <p class="text-xs text-slate-400">choques de horario</p>
+                <p class="font-mono text-xl font-semibold text-[#1B1113] sm:text-2xl">0</p>
+                <p class="text-xs text-[#6E5B5F]">choques de horario</p>
               </div>
             </div>
           </div>
 
-          <div appScrollReveal="scale" [revealDelay]="180" class="relative lg:col-span-6">
-            <app-chrono-orbital-3d class="block h-[300px] w-full sm:h-[370px] lg:h-[420px]" />
-
-            <!-- Floating glass HUD chip: top-right -->
-            <div
-              class="af-glass af-float-slow pointer-events-none absolute right-1 top-1 z-20 hidden items-center gap-2.5 rounded-2xl !bg-[#090F1E]/92 px-3.5 py-2.5 shadow-xl shadow-black/50 sm:flex"
-            >
-              <span class="relative flex h-2.5 w-2.5 shrink-0">
-                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
-                <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
-              </span>
-              <div class="leading-tight">
-                <p class="font-display text-xs font-semibold text-white">Nueva reserva confirmada</p>
-                <p class="font-mono text-[11px] text-cyan-300">Corte &amp; Barba · 2:30 PM</p>
-              </div>
-            </div>
-
-            <!-- Floating glass HUD chip: bottom-left -->
-            <div
-              class="af-glass af-float-slow-delayed pointer-events-none absolute bottom-1 left-1 z-20 hidden items-center gap-2.5 rounded-2xl !bg-[#090F1E]/92 px-3.5 py-2.5 shadow-xl shadow-black/50 sm:flex"
-            >
-              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-400/15 text-cyan-300 ring-1 ring-cyan-400/30">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-                </svg>
-              </span>
-              <div class="leading-tight">
-                <p class="font-display text-xs font-semibold text-white">Bloqueo instantáneo</p>
-                <p class="font-mono text-[11px] text-slate-400">SINPE Móvil y Tarjeta</p>
-              </div>
+          <div appScrollReveal="scale" [revealDelay]="90" class="lg:col-span-6">
+            <div class="overflow-hidden rounded-2xl border border-[var(--af-border)] bg-[#F4EEED] p-3 sm:p-4">
+              <app-chrono-orbital-3d class="block h-[290px] w-full sm:h-[360px] lg:h-[400px]" />
             </div>
           </div>
         </div>
       </section>
 
       <!-- 2. Industries Strip -->
-      <section class="border-y border-white/[0.06] bg-[#080B14]/75 py-8">
+      <section class="overflow-x-clip border-y border-[var(--af-border)] bg-white py-8">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
-          <p
-            appScrollReveal="fade"
-            class="mb-5 text-center font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-slate-400"
-          >
+          <p class="mb-5 text-center text-xs font-semibold uppercase tracking-[0.14em] text-[#6E5B5F]">
             Pensado para negocios que viven de su agenda
           </p>
           <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-            @for (industry of industries; track industry; let idx = $index) {
-              <span
-                appScrollReveal="up"
-                [revealDelay]="idx * 55"
-                class="rounded-full border border-white/10 bg-white/[0.03] px-4 py-1.5 font-display text-xs font-medium tracking-wide text-slate-200 transition hover:border-cyan-400/35 hover:bg-cyan-400/[0.08] hover:text-cyan-200 sm:text-sm"
-              >
+            @for (industry of industries; track industry) {
+              <span class="rounded-full border border-[var(--af-border)] bg-[#FAF7F6] px-4 py-1.5 text-xs font-medium text-[#524245] sm:text-sm">
                 {{ industry }}
               </span>
             }
@@ -179,38 +131,35 @@ interface FaqItem {
       </section>
 
       <!-- 3. Cómo funciona + Interactive Booking Preview -->
-      <section id="como-funciona" class="scroll-mt-20 py-20 sm:py-24">
+      <section id="como-funciona" class="scroll-mt-20 overflow-x-clip py-20 sm:py-24">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
           <div class="mb-14 max-w-2xl" appScrollReveal="up">
-            <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
-              Cómo funciona
-            </p>
-            <h2 class="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
+            <h2 class="font-editorial text-3xl font-bold text-[#1B1113] sm:text-4xl">
               Listo para recibir citas en menos de 10 minutos
             </h2>
-            <p class="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
+            <p class="mt-3 text-sm leading-relaxed text-[#524245] sm:text-base">
               Sin instalaciones complicadas ni capacitación larga. Creás tus servicios, definís tu
               horario y empezás a compartir tu enlace desde el primer día.
             </p>
           </div>
 
-          <div class="grid items-center gap-10 lg:grid-cols-12">
-            <!-- 3 staggered steps -->
+          <div class="grid items-start gap-10 lg:grid-cols-12">
+            <!-- 3 steps -->
             <div class="space-y-4 lg:col-span-6">
-              @for (step of steps; track step.num; let idx = $index) {
+              @for (step of steps; track step.title; let idx = $index) {
                 <div
-                  appScrollReveal="right"
-                  [revealDelay]="idx * 110"
-                  class="af-glass af-glass-hover flex gap-5 rounded-2xl p-6"
+                  appScrollReveal="up"
+                  [revealDelay]="idx * 60"
+                  class="af-card flex gap-5 rounded-2xl p-6"
                 >
-                  <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/10 font-mono text-base font-semibold text-cyan-300">
+                  <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FFA3AE] bg-[#FFE8EB] font-mono text-sm font-semibold text-[#8F0417]">
                     {{ step.num }}
                   </div>
                   <div class="space-y-1.5">
-                    <h3 class="font-display text-lg font-semibold text-white">
+                    <h3 class="text-base font-bold text-[#1B1113] sm:text-lg">
                       {{ step.title }}
                     </h3>
-                    <p class="text-sm leading-relaxed text-slate-400">
+                    <p class="text-sm leading-relaxed text-[#524245]">
                       {{ step.description }}
                     </p>
                   </div>
@@ -219,35 +168,32 @@ interface FaqItem {
             </div>
 
             <!-- Interactive mini booking preview -->
-            <div appScrollReveal="left" [revealDelay]="150" class="lg:col-span-6">
-              <div class="af-glass overflow-hidden rounded-3xl border border-cyan-400/20 shadow-[0_24px_70px_-24px_rgba(34,211,238,0.28)]">
-                <!-- Shimmer top bar -->
-                <div class="af-shimmer-line h-[2px] w-full bg-gradient-to-r from-cyan-400/40 via-sky-400/30 to-indigo-500/40"></div>
-
-                <!-- Browser chrome + tabs -->
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#060913]/90 px-5 py-3.5">
-                  <div class="flex items-center gap-1.5">
-                    <span class="h-2.5 w-2.5 rounded-full bg-rose-400/70"></span>
-                    <span class="h-2.5 w-2.5 rounded-full bg-amber-300/70"></span>
-                    <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/70"></span>
+            <div appScrollReveal="up" [revealDelay]="80" class="lg:col-span-6">
+              <div class="af-card overflow-hidden rounded-2xl border border-[var(--af-border-strong)]">
+                <!-- Header bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--af-border)] bg-[#F4EEED] px-5 py-3">
+                  <div class="flex items-center gap-1.5" aria-hidden="true">
+                    <span class="h-2.5 w-2.5 rounded-full bg-[#CEBDBC]"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-[#CEBDBC]"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-[#CEBDBC]"></span>
                   </div>
-                  <span class="rounded-md bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-cyan-300/90">
+                  <span class="rounded-md border border-[var(--af-border)] bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#8F0417]">
                     /b/{{ activePreview().slug }}
                   </span>
                 </div>
 
                 <div class="space-y-5 p-6">
                   <!-- Preset switcher -->
-                  <div class="grid grid-cols-3 gap-2 rounded-xl border border-white/[0.07] bg-[#06080F]/70 p-1">
+                  <div class="grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--af-border)] bg-[#F4EEED] p-1">
                     @for (preset of previewPresets; track preset.tab; let idx = $index) {
                       <button
                         type="button"
                         (click)="selectPreview(idx)"
-                        class="rounded-lg py-2 font-display text-xs font-semibold transition sm:text-sm"
+                        class="rounded-lg py-2 text-xs font-semibold transition-colors sm:text-sm"
                         [class]="
                           selectedPreviewIndex() === idx
-                            ? 'bg-cyan-400/15 text-cyan-200 ring-1 ring-cyan-400/35'
-                            : 'text-slate-400 hover:text-white'
+                            ? 'bg-[#E11D3A] text-white'
+                            : 'text-[#524245] hover:text-[#1B1113]'
                         "
                       >
                         {{ preset.tab }}
@@ -258,46 +204,46 @@ interface FaqItem {
                   <!-- Active business card -->
                   <div class="flex items-start justify-between gap-4">
                     <div>
-                      <p class="font-display text-lg font-bold text-white">
+                      <p class="text-lg font-bold text-[#1B1113]">
                         {{ activePreview().business }}
                       </p>
-                      <p class="text-xs text-slate-400">
+                      <p class="text-xs text-[#6E5B5F]">
                         {{ activePreview().location }} · Con {{ activePreview().specialist }}
                       </p>
                     </div>
-                    <span class="shrink-0 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
+                    <span class="shrink-0 rounded-full border border-[#B6DFD0] bg-[#EAF6F1] px-2.5 py-1 text-[11px] font-semibold text-[#0F6B4B]">
                       Abierto hoy
                     </span>
                   </div>
 
                   <!-- Selected service -->
-                  <div class="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3">
+                  <div class="flex items-center justify-between rounded-xl border border-[var(--af-border)] bg-[#FAF7F6] px-4 py-3">
                     <div>
-                      <p class="font-display text-sm font-semibold text-white">
+                      <p class="text-sm font-semibold text-[#1B1113]">
                         {{ activePreview().service }}
                       </p>
-                      <p class="font-mono text-xs text-slate-400">{{ activePreview().duration }}</p>
+                      <p class="font-mono text-xs text-[#6E5B5F]">{{ activePreview().duration }}</p>
                     </div>
-                    <p class="font-mono text-base font-semibold text-cyan-300">
+                    <p class="font-mono text-base font-semibold text-[#8F0417]">
                       {{ activePreview().price }}
                     </p>
                   </div>
 
                   <!-- Interactive time slots -->
                   <div>
-                    <p class="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                    <p class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#6E5B5F]">
                       Elegí una hora disponible
                     </p>
-                    <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                       @for (slot of activePreview().slots; track slot) {
                         <button
                           type="button"
                           (click)="selectedSlot.set(slot)"
-                          class="rounded-lg border px-2 py-2 font-mono text-xs font-medium transition"
+                          class="rounded-lg border px-2 py-2 font-mono text-xs font-semibold transition-colors active:scale-[0.97]"
                           [class]="
                             selectedSlot() === slot
-                              ? 'border-cyan-400 bg-cyan-400/20 text-cyan-200 shadow-[0_0_16px_-4px_rgba(34,211,238,0.5)]'
-                              : 'border-white/10 bg-white/[0.02] text-slate-300 hover:border-cyan-400/40 hover:text-white'
+                              ? 'border-[#E11D3A] bg-[#E11D3A] text-white'
+                              : 'border-[var(--af-border-strong)] bg-white text-[#1B1113] hover:border-[#8F0417] hover:bg-[#FFE8EB]'
                           "
                         >
                           {{ slot }}
@@ -307,15 +253,15 @@ interface FaqItem {
                   </div>
 
                   <!-- Confirmation bar -->
-                  <div class="flex flex-col gap-3 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.06] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p class="text-xs text-slate-200">
+                  <div class="flex flex-col gap-3 rounded-xl border border-[#FFA3AE] bg-[#FFE8EB] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-xs text-[#5B0A14]">
                       Hora seleccionada:
-                      <span class="font-mono font-semibold text-cyan-300">{{ selectedSlot() }}</span>
+                      <span class="font-mono font-semibold text-[#8F0417]">{{ selectedSlot() }}</span>
                       · Bloqueo automático
                     </p>
                     <a
                       routerLink="/registro"
-                      class="shrink-0 font-display text-xs font-semibold text-cyan-300 transition hover:text-white"
+                      class="shrink-0 text-xs font-bold text-[#8F0417] underline-offset-4 hover:underline"
                     >
                       Probarlo en mi negocio →
                     </a>
@@ -328,29 +274,26 @@ interface FaqItem {
       </section>
 
       <!-- 4. Beneficios reales -->
-      <section id="beneficios" class="scroll-mt-20 border-y border-white/[0.06] bg-[#080B14]/70 py-20 sm:py-24">
+      <section id="beneficios" class="scroll-mt-20 overflow-x-clip border-y border-[var(--af-border)] bg-white py-20 sm:py-24">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
-          <div class="mx-auto mb-14 max-w-2xl text-center" appScrollReveal="up">
-            <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
-              Beneficios reales
-            </p>
-            <h2 class="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
+          <div class="mb-14 max-w-2xl" appScrollReveal="up">
+            <h2 class="font-editorial text-3xl font-bold text-[#1B1113] sm:text-4xl">
               Todo lo que necesitás para operar con orden
             </h2>
-            <p class="mt-3 text-sm text-slate-400 sm:text-base">
-              Diseñado para ahorrarte horas cada semana y darle a tus clientes una experiencia moderna
+            <p class="mt-3 text-sm text-[#524245] sm:text-base">
+              Diseñado para ahorrarte horas cada semana y darle a tus clientes una experiencia clara
               desde el primer toque.
             </p>
           </div>
 
-          <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             @for (item of benefits; track item.title; let idx = $index) {
               <div
                 appScrollReveal="up"
-                [revealDelay]="(idx % 3) * 80"
-                class="af-glass af-glass-hover flex flex-col gap-4 rounded-2xl p-6"
+                [revealDelay]="(idx % 3) * 50"
+                class="flex flex-col gap-3 border-t border-[var(--af-border)] pt-6"
               >
-                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-300 ring-1 ring-cyan-400/25">
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] text-[#8F0417]">
                   @switch (item.icon) {
                     @case ('brand') {
                       <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
@@ -385,8 +328,8 @@ interface FaqItem {
                   }
                 </div>
                 <div class="space-y-1.5">
-                  <h3 class="font-display text-lg font-semibold text-white">{{ item.title }}</h3>
-                  <p class="text-sm leading-relaxed text-slate-400">{{ item.description }}</p>
+                  <h3 class="text-base font-bold text-[#1B1113] sm:text-lg">{{ item.title }}</h3>
+                  <p class="text-sm leading-relaxed text-[#524245]">{{ item.description }}</p>
                 </div>
               </div>
             }
@@ -394,14 +337,11 @@ interface FaqItem {
         </div>
       </section>
 
-      <!-- 5. Testimonios reales de Costa Rica -->
-      <section class="py-20 sm:py-24">
+      <!-- 5. Testimonios -->
+      <section class="overflow-x-clip py-20 sm:py-24">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
           <div class="mx-auto mb-14 max-w-2xl text-center" appScrollReveal="up">
-            <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
-              Casos reales en Costa Rica
-            </p>
-            <h2 class="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
+            <h2 class="font-editorial text-3xl font-bold text-[#1B1113] sm:text-4xl">
               Negocios que dejaron atrás los cuadernos y chats perdidos
             </h2>
           </div>
@@ -410,31 +350,31 @@ interface FaqItem {
             @for (item of testimonials; track item.author; let idx = $index) {
               <figure
                 appScrollReveal="up"
-                [revealDelay]="idx * 100"
-                class="af-glass af-glass-hover flex flex-col justify-between gap-6 rounded-2xl p-6"
+                [revealDelay]="idx * 60"
+                class="af-card flex flex-col justify-between gap-6 rounded-2xl p-6"
               >
                 <div class="space-y-4">
-                  <div class="flex gap-1 text-cyan-400" aria-label="5 de 5 estrellas">
+                  <div class="flex gap-1 text-[#E11D3A]" aria-label="5 de 5 estrellas">
                     @for (star of stars; track star) {
-                      <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20">
+                      <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20" aria-hidden="true">
                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                       </svg>
                     }
                   </div>
-                  <blockquote class="text-sm leading-relaxed text-slate-200">
+                  <blockquote class="text-sm leading-relaxed text-[#1B1113]">
                     “{{ item.quote }}”
                   </blockquote>
                 </div>
 
-                <figcaption class="flex items-center gap-3 border-t border-white/[0.07] pt-4">
-                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-cyan-400/30 bg-cyan-400/10 font-display text-xs font-bold text-cyan-200">
+                <figcaption class="flex items-center gap-3 border-t border-[var(--af-border)] pt-4">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#FFA3AE] bg-[#FFE8EB] text-xs font-bold text-[#8F0417]">
                     {{ item.initials }}
                   </span>
                   <div class="min-w-0 leading-tight">
-                    <p class="truncate font-display text-sm font-semibold text-white">
+                    <p class="truncate text-sm font-bold text-[#1B1113]">
                       {{ item.author }}
                     </p>
-                    <p class="truncate text-xs text-slate-400">
+                    <p class="truncate text-xs text-[#6E5B5F]">
                       {{ item.role }} · {{ item.business }} ({{ item.location }})
                     </p>
                   </div>
@@ -446,16 +386,13 @@ interface FaqItem {
       </section>
 
       <!-- 6. Planes y suscripciones -->
-      <section id="planes" class="scroll-mt-20 border-y border-white/[0.06] bg-[#080B14]/70 py-20 sm:py-24">
+      <section id="planes" class="scroll-mt-20 overflow-x-clip border-y border-[var(--af-border)] bg-white py-20 sm:py-24">
         <div class="mx-auto max-w-4xl px-4 sm:px-6">
           <div class="mb-12 text-center" appScrollReveal="up">
-            <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
-              Planes y precios
-            </p>
-            <h2 class="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
+            <h2 class="font-editorial text-3xl font-bold text-[#1B1113] sm:text-4xl">
               Precios claros en colones, sin letra pequeña
             </h2>
-            <p class="mt-3 text-sm text-slate-400 sm:text-base">
+            <p class="mt-3 text-sm text-[#524245] sm:text-base">
               Empezá con 14 días gratis sin tarjeta. Cuando decidás continuar, elegí el plan que
               mejor se adapte a tu ritmo.
             </p>
@@ -464,15 +401,15 @@ interface FaqItem {
           @if (loadingPlanes()) {
             <div class="grid gap-6 sm:grid-cols-2">
               @for (s of [1, 2]; track s) {
-                <div class="af-glass animate-pulse space-y-5 rounded-2xl p-7">
-                  <div class="h-5 w-32 rounded bg-white/10"></div>
-                  <div class="h-9 w-44 rounded bg-white/10"></div>
+                <div class="af-card animate-pulse space-y-5 rounded-2xl p-7">
+                  <div class="h-5 w-32 rounded bg-[#F4EEED]"></div>
+                  <div class="h-9 w-44 rounded bg-[#F4EEED]"></div>
                   <div class="space-y-2.5 pt-2">
-                    <div class="h-4 w-full rounded bg-white/[0.07]"></div>
-                    <div class="h-4 w-5/6 rounded bg-white/[0.07]"></div>
-                    <div class="h-4 w-4/6 rounded bg-white/[0.07]"></div>
+                    <div class="h-4 w-full rounded bg-[#F4EEED]"></div>
+                    <div class="h-4 w-5/6 rounded bg-[#F4EEED]"></div>
+                    <div class="h-4 w-4/6 rounded bg-[#F4EEED]"></div>
                   </div>
-                  <div class="h-11 w-full rounded-xl bg-white/10"></div>
+                  <div class="h-11 w-full rounded-xl bg-[#F4EEED]"></div>
                 </div>
               }
             </div>
@@ -481,41 +418,37 @@ interface FaqItem {
               @for (plan of planes(); track plan.id; let idx = $index) {
                 <div
                   appScrollReveal="up"
-                  [revealDelay]="idx * 120"
-                  class="af-glass af-glass-hover flex flex-col justify-between gap-6 rounded-2xl p-7"
-                  [class]="
-                    plan.codigo === 'anual'
-                      ? 'border-cyan-400/45 shadow-[0_0_46px_-16px_rgba(34,211,238,0.38)]'
-                      : ''
-                  "
+                  [revealDelay]="idx * 70"
+                  class="af-card flex flex-col justify-between gap-6 rounded-2xl p-7"
+                  [class]="plan.codigo === 'anual' ? 'border-[#E11D3A]' : ''"
                 >
                   <div>
                     <div class="flex items-center justify-between gap-2">
-                      <h3 class="font-display text-xl font-bold text-white">{{ plan.nombre }}</h3>
+                      <h3 class="text-xl font-bold text-[#1B1113]">{{ plan.nombre }}</h3>
                       @if (plan.codigo === 'anual') {
-                        <span class="rounded-full border border-cyan-400/40 bg-cyan-400/12 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cyan-200">
+                        <span class="rounded-full bg-[#5B0A14] px-2.5 py-0.5 text-[11px] font-semibold text-[#FFE8EB]">
                           Más elegido
                         </span>
                       }
                     </div>
-                    <p class="mt-5 font-mono text-3xl font-semibold text-white">
+                    <p class="mt-5 font-mono text-3xl font-semibold text-[#1B1113]">
                       {{ formatPrecio(plan.precio, plan.moneda) }}
-                      <span class="font-sans text-sm font-normal text-slate-400">
+                      <span class="font-sans text-sm font-normal text-[#6E5B5F]">
                         / {{ plan.duracion_dias >= 360 ? 'año' : 'mes' }}
                       </span>
                     </p>
-                    <ul class="mt-6 space-y-2.5 text-sm text-slate-300">
+                    <ul class="mt-6 space-y-2.5 text-sm text-[#524245]">
                       <li class="flex items-center gap-2.5">
-                        <span class="text-cyan-400">✓</span> Portal público aislado con tu marca y QR
+                        <span class="font-bold text-[#E11D3A]" aria-hidden="true">✓</span> Portal público aislado con tu marca y QR
                       </li>
                       <li class="flex items-center gap-2.5">
-                        <span class="text-cyan-400">✓</span> Hasta {{ plan.max_profesionales ?? 'múltiples' }} profesionales
+                        <span class="font-bold text-[#E11D3A]" aria-hidden="true">✓</span> Hasta {{ plan.max_profesionales ?? 'múltiples' }} profesionales
                       </li>
                       <li class="flex items-center gap-2.5">
-                        <span class="text-cyan-400">✓</span> Citas ilimitadas sin choques de horario
+                        <span class="font-bold text-[#E11D3A]" aria-hidden="true">✓</span> Citas ilimitadas sin choques de horario
                       </li>
                       <li class="flex items-center gap-2.5">
-                        <span class="text-cyan-400">✓</span> Directorio de clientes e historial completo
+                        <span class="font-bold text-[#E11D3A]" aria-hidden="true">✓</span> Directorio de clientes e historial completo
                       </li>
                     </ul>
                   </div>
@@ -530,47 +463,40 @@ interface FaqItem {
               }
             </div>
           } @else {
-            <div class="af-glass rounded-2xl border-dashed border-white/15 p-8 text-center text-sm text-slate-400">
+            <div class="rounded-2xl border border-dashed border-[var(--af-border-strong)] bg-[#FAF7F6] p-8 text-center text-sm text-[#524245]">
               Los planes no están disponibles en este momento. Intentá recargar en unos segundos o
               creá tu cuenta con 14 días de prueba gratis.
             </div>
           }
 
           <!-- Payment trust strip -->
-          <div
-            appScrollReveal="fade"
-            [revealDelay]="150"
-            class="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-xs text-slate-400"
-          >
-            <span class="flex items-center gap-1.5 text-slate-300">
-              <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+          <div class="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[#524245]">
+            <span class="flex items-center gap-1.5 font-medium">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#E11D3A]" aria-hidden="true"></span>
               Visa
             </span>
-            <span class="flex items-center gap-1.5 text-slate-300">
-              <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+            <span class="flex items-center gap-1.5 font-medium">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#E11D3A]" aria-hidden="true"></span>
               Mastercard
             </span>
-            <span class="flex items-center gap-1.5 text-slate-300">
-              <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+            <span class="flex items-center gap-1.5 font-medium">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#E11D3A]" aria-hidden="true"></span>
               SINPE Móvil
             </span>
-            <span class="flex items-center gap-1.5 text-slate-300">
-              <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+            <span class="flex items-center gap-1.5 font-medium">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#E11D3A]" aria-hidden="true"></span>
               Transferencia bancaria
             </span>
-            <span class="text-slate-500">vía ONVO Pay</span>
+            <span class="text-[#6E5B5F]">vía ONVO Pay</span>
           </div>
         </div>
       </section>
 
-      <!-- 7. Preguntas frecuentes (accordion) -->
-      <section id="faq" class="scroll-mt-20 py-20 sm:py-24">
+      <!-- 7. Preguntas frecuentes -->
+      <section id="faq" class="scroll-mt-20 overflow-x-clip py-20 sm:py-24">
         <div class="mx-auto max-w-3xl px-4 sm:px-6">
           <div class="mb-12 text-center" appScrollReveal="up">
-            <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
-              Preguntas frecuentes
-            </p>
-            <h2 class="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
+            <h2 class="font-editorial text-3xl font-bold text-[#1B1113] sm:text-4xl">
               Resolvé tus dudas antes de empezar
             </h2>
           </div>
@@ -578,20 +504,18 @@ interface FaqItem {
           <div class="space-y-3">
             @for (faq of faqs; track faq.question; let idx = $index) {
               <div
-                appScrollReveal="up"
-                [revealDelay]="idx * 65"
-                class="af-glass overflow-hidden rounded-2xl transition"
-                [class]="openFaqIndex() === idx ? 'border-cyan-400/35' : ''"
+                class="af-card overflow-hidden rounded-2xl transition-colors"
+                [class]="openFaqIndex() === idx ? 'border-[#E11D3A]' : ''"
               >
                 <button
                   type="button"
                   (click)="toggleFaq(idx)"
                   [attr.aria-expanded]="openFaqIndex() === idx"
-                  class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-display text-base font-semibold text-white transition hover:text-cyan-200"
+                  class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-base font-semibold text-[#1B1113] transition-colors hover:text-[#8F0417]"
                 >
                   <span>{{ faq.question }}</span>
                   <svg
-                    class="h-5 w-5 shrink-0 text-cyan-400 transition-transform duration-300"
+                    class="h-5 w-5 shrink-0 text-[#E11D3A] transition-transform duration-200"
                     [class.rotate-180]="openFaqIndex() === idx"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -603,7 +527,7 @@ interface FaqItem {
                 </button>
 
                 @if (openFaqIndex() === idx) {
-                  <div class="border-t border-white/[0.06] px-6 pb-5 pt-4 text-sm leading-relaxed text-slate-300">
+                  <div class="border-t border-[var(--af-border)] px-6 pb-5 pt-4 text-sm leading-relaxed text-[#524245]">
                     {{ faq.answer }}
                   </div>
                 }
@@ -613,38 +537,30 @@ interface FaqItem {
         </div>
       </section>
 
-      <!-- 8. Final CTA Banner -->
-      <section class="px-4 pb-24 sm:px-6">
+      <!-- 8. Final CTA Banner (solid #5B0A14 anchor) -->
+      <section class="overflow-x-clip px-4 pb-24 sm:px-6">
         <div
-          appScrollReveal="scale"
-          class="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-cyan-400/30 bg-gradient-to-br from-[#0B1528] via-[#0A1020] to-[#0D0F24] px-6 py-14 text-center shadow-[0_24px_80px_-24px_rgba(34,211,238,0.35)] sm:px-12 sm:py-16"
+          appScrollReveal="up"
+          class="mx-auto max-w-5xl rounded-3xl bg-[#5B0A14] px-6 py-14 text-center text-white sm:px-12 sm:py-16"
         >
-          <div
-            aria-hidden="true"
-            class="pointer-events-none absolute -top-24 left-1/2 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-cyan-400/18 blur-3xl"
-          ></div>
-
-          <div class="relative space-y-6">
-            <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
-              Empezá hoy sin compromiso
-            </p>
-            <h2 class="mx-auto max-w-2xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+          <div class="space-y-6">
+            <h2 class="font-editorial mx-auto max-w-2xl text-3xl font-bold leading-tight text-white sm:text-4xl">
               Dejá de perder citas por mensajes sin responder
             </h2>
-            <p class="mx-auto max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p class="mx-auto max-w-xl text-sm leading-relaxed text-[#FFE8EB]/90 sm:text-base">
               Creá tu cuenta gratis en un minuto, activá tu enlace público y recibí reservas en
               línea las 24 horas.
             </p>
             <div class="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
               <a
                 routerLink="/registro"
-                class="af-btn-primary inline-flex h-12 w-full items-center justify-center rounded-xl px-7 text-sm sm:w-auto sm:text-base"
+                class="af-btn-on-dark inline-flex h-12 w-full items-center justify-center rounded-xl px-7 text-sm sm:w-auto sm:text-base"
               >
                 Crear cuenta gratis
               </a>
               <a
                 routerLink="/b/barberia-el-patron"
-                class="af-btn-secondary inline-flex h-12 w-full items-center justify-center rounded-xl px-7 text-sm font-medium sm:w-auto sm:text-base"
+                class="af-btn-on-dark-ghost inline-flex h-12 w-full items-center justify-center rounded-xl px-7 text-sm sm:w-auto sm:text-base"
               >
                 Ver portal en vivo →
               </a>

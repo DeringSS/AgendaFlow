@@ -15,12 +15,14 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
     <div class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="font-display text-2xl font-bold text-white">Clientes</h1>
-          <p class="text-sm text-slate-400">
+          <h1 class="text-2xl font-bold text-[#1B1113]">Clientes</h1>
+          <p class="text-sm text-[#524245]">
             Directorio automático de clientes que reservan en tu negocio.
           </p>
         </div>
+        <label for="cli-search" class="sr-only">Buscar cliente</label>
         <input
+          id="cli-search"
           type="search"
           [value]="search()"
           (input)="onSearch($event)"
@@ -30,29 +32,29 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
       </div>
 
       @if (loading()) {
-        <div class="py-12 text-center text-sm text-slate-400">Cargando clientes...</div>
+        <div class="py-12 text-center text-sm text-[#6E5B5F]">Cargando clientes...</div>
       } @else if (filteredClientes().length === 0) {
-        <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center text-sm text-slate-400">
+        <div class="af-card rounded-2xl border-dashed border-[var(--af-border-strong)] px-6 py-12 text-center text-sm text-[#524245]">
           {{ search() ? 'Sin resultados para tu búsqueda.' : 'Aún no hay clientes registrados.' }}
         </div>
       } @else {
         <div class="space-y-2.5">
           @for (c of filteredClientes(); track c.id) {
-            <div class="af-glass af-glass-hover flex flex-col justify-between gap-3 rounded-2xl p-4 sm:flex-row sm:items-center">
+            <div class="af-card af-card-interactive flex flex-col justify-between gap-3 rounded-2xl p-4 sm:flex-row sm:items-center">
               <div class="min-w-0 space-y-0.5">
-                <p class="font-display font-semibold text-white">{{ c.nombre }}</p>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
-                  <span class="font-mono text-cyan-300/90">{{ c.whatsapp }}</span>
+                <p class="font-bold text-[#1B1113]">{{ c.nombre }}</p>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6E5B5F]">
+                  <span class="font-mono font-medium text-[#8F0417]">{{ c.whatsapp }}</span>
                   @if (c.email) {
                     <span>• {{ c.email }}</span>
                   }
-                  <span class="text-slate-500">
+                  <span>
                     • Desde {{ formatFechaCorta(c.created_at, auth.negocio()?.zona_horaria) }}
                   </span>
                 </div>
                 @if (c.notas) {
-                  <p class="flex items-center gap-1.5 pt-1 text-xs text-slate-400">
-                    <app-icon name="note" sizeClass="h-3.5 w-3.5 shrink-0 text-cyan-400/80" />
+                  <p class="flex items-center gap-1.5 pt-1 text-xs text-[#524245]">
+                    <app-icon name="note" sizeClass="h-3.5 w-3.5 shrink-0 text-[#8F0417]" />
                     <span>{{ c.notas }}</span>
                   </p>
                 }
@@ -63,7 +65,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                   [href]="waLink(c.whatsapp)"
                   target="_blank"
                   rel="noreferrer"
-                  class="inline-flex h-9 items-center rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 text-xs font-semibold text-emerald-300 hover:bg-emerald-400/20"
+                  class="inline-flex h-9 items-center rounded-lg border border-[#B6DFD0] bg-[#EAF6F1] px-3 text-xs font-semibold text-[#0F6B4B] transition-colors hover:bg-[#d7efe5]"
                 >
                   WhatsApp
                 </a>
@@ -71,7 +73,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                   type="button"
                   [disabled]="!auth.negocioOperativo()"
                   (click)="openEdit(c)"
-                  class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-medium disabled:opacity-50"
+                  class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-semibold disabled:opacity-50"
                 >
                   Editar
                 </button>
@@ -82,15 +84,20 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
       }
 
       @if (editing()) {
-        <div class="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div class="w-full max-w-md rounded-2xl border border-white/12 bg-[#0D1220] p-6 shadow-2xl">
-            <h2 class="font-display text-lg font-bold text-white">Editar cliente</h2>
-            <p class="font-mono text-xs text-cyan-300/90">{{ editing()!.whatsapp }}</p>
+        <div
+          role="dialog"
+          aria-modal="true"
+          class="fixed inset-0 z-40 flex items-center justify-center bg-[#1B1113]/50 p-4"
+        >
+          <div class="w-full max-w-md rounded-2xl border border-[var(--af-border)] bg-white p-6 shadow-xl">
+            <h2 class="text-lg font-bold text-[#1B1113]">Editar cliente</h2>
+            <p class="font-mono text-xs text-[#8F0417]">{{ editing()!.whatsapp }}</p>
 
             <form [formGroup]="form" (ngSubmit)="save()" class="mt-4 space-y-4">
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Nombre</label>
+                <label for="cli-nombre" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Nombre</label>
                 <input
+                  id="cli-nombre"
                   type="text"
                   formControlName="nombre"
                   class="af-input h-10 w-full rounded-xl px-3 text-sm"
@@ -98,8 +105,9 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Correo (opcional)</label>
+                <label for="cli-email" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Correo (opcional)</label>
                 <input
+                  id="cli-email"
                   type="email"
                   formControlName="email"
                   class="af-input h-10 w-full rounded-xl px-3 text-sm"
@@ -107,8 +115,9 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Notas internas</label>
+                <label for="cli-notas" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Notas internas</label>
                 <textarea
+                  id="cli-notas"
                   rows="3"
                   formControlName="notas"
                   placeholder="Ej. Prefiere fade bajo con tijera arriba"
@@ -120,7 +129,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                 <button
                   type="button"
                   (click)="editing.set(null)"
-                  class="af-btn-secondary h-10 rounded-xl px-4 text-sm font-medium"
+                  class="af-btn-secondary h-10 rounded-xl px-4 text-sm font-semibold"
                 >
                   Cancelar
                 </button>

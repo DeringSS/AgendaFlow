@@ -13,31 +13,31 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
   imports: [RouterLink, AfIconComponent],
   template: `
     @if (loading()) {
-      <div class="py-16 text-center text-sm font-medium text-slate-400">Cargando negocio...</div>
+      <div class="py-16 text-center text-sm font-medium text-[#6E5B5F]">Cargando negocio...</div>
     } @else if (!portal()) {
-      <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center">
-        <h1 class="font-display text-lg font-semibold text-white">Negocio no encontrado</h1>
-        <p class="mt-1 text-sm text-slate-400">
+      <div class="af-card rounded-2xl border-dashed border-[var(--af-border-strong)] px-6 py-12 text-center">
+        <h1 class="font-editorial text-2xl font-bold text-[#1B1113]">Negocio no encontrado</h1>
+        <p class="mt-1.5 text-sm text-[#524245]">
           Revisá que el enlace esté bien escrito o pedile al negocio su enlace actualizado.
         </p>
       </div>
     } @else {
       @let data = portal()!;
       <div class="space-y-6">
-        <div class="af-glass overflow-hidden rounded-2xl shadow-2xl shadow-black/40">
-          <div class="px-6 py-8 text-white" [style.backgroundColor]="data.negocio.color_primario || '#0d1220'">
+        <div class="af-card overflow-hidden rounded-2xl">
+          <div class="px-6 py-8 text-white" [style.backgroundColor]="data.negocio.color_primario || '#5B0A14'">
             <div class="flex items-start gap-4">
-              <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 font-display text-xl font-bold ring-1 ring-white/25 backdrop-blur">
+              <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-xl font-bold ring-1 ring-white/30">
                 {{ data.negocio.nombre.charAt(0).toUpperCase() }}
               </div>
               <div class="min-w-0 flex-1">
-                <h1 class="font-display text-2xl font-bold tracking-tight">{{ data.negocio.nombre }}</h1>
+                <h1 class="text-2xl font-bold tracking-tight">{{ data.negocio.nombre }}</h1>
                 @if (data.negocio.descripcion) {
-                  <p class="mt-1 text-sm text-white/85">{{ data.negocio.descripcion }}</p>
+                  <p class="mt-1 text-sm text-white/90">{{ data.negocio.descripcion }}</p>
                 }
               </div>
             </div>
-            <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/85">
+            <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/90">
               @if (data.negocio.direccion) {
                 <span class="inline-flex items-center gap-1.5">
                   <app-icon name="map-pin" sizeClass="h-3.5 w-3.5" />
@@ -55,7 +55,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
 
           @if (data.disponible) {
             <div class="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p class="text-sm text-slate-300">Elegí tu servicio y reservá en menos de 1 minuto.</p>
+              <p class="text-sm text-[#524245]">Elegí tu servicio y reservá en menos de 1 minuto.</p>
               <a
                 [routerLink]="['/b', data.negocio.slug, 'reservar']"
                 class="af-btn-primary inline-flex h-10 items-center justify-center rounded-xl px-5 text-sm"
@@ -67,36 +67,36 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
         </div>
 
         @if (!data.disponible) {
-          <div class="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-6 py-10 text-center backdrop-blur">
-            <h2 class="font-display text-base font-semibold text-amber-200">Reservas temporalmente no disponibles</h2>
-            <p class="mt-1 text-sm text-amber-100/80">
+          <div class="rounded-2xl border border-[#F2D39C] bg-[#FEF6E7] px-6 py-10 text-center">
+            <h2 class="text-base font-semibold text-[#78350F]">Reservas temporalmente no disponibles</h2>
+            <p class="mt-1 text-sm text-[#92400E]">
               Este negocio no está aceptando reservas en línea en este momento.
             </p>
           </div>
         } @else {
           <section class="space-y-3">
-            <h2 class="font-display text-lg font-bold text-white">Servicios</h2>
+            <h2 class="text-lg font-bold text-[#1B1113]">Servicios</h2>
             <div class="space-y-3">
               @for (s of data.servicios; track s.id) {
-                <div class="af-glass af-glass-hover flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
+                <div class="af-card af-card-interactive flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
                   <div>
-                    <h3 class="font-display font-semibold text-white">{{ s.nombre }}</h3>
+                    <h3 class="font-bold text-[#1B1113]">{{ s.nombre }}</h3>
                     @if (s.descripcion) {
-                      <p class="mt-0.5 text-sm text-slate-400">{{ s.descripcion }}</p>
+                      <p class="mt-0.5 text-sm text-[#524245]">{{ s.descripcion }}</p>
                     }
-                    <p class="mt-2 inline-flex items-center gap-1 font-mono text-xs text-slate-400">
-                      <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-cyan-400/80" />
+                    <p class="mt-2 inline-flex items-center gap-1 font-mono text-xs text-[#6E5B5F]">
+                      <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-[#8F0417]" />
                       {{ formatDuracion(s.duracion_min) }}
                     </p>
                   </div>
                   <div class="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-                    <span class="font-mono text-base font-semibold text-cyan-300">
+                    <span class="font-mono text-base font-semibold text-[#8F0417]">
                       {{ formatPrecio(s.precio, data.negocio.moneda) }}
                     </span>
                     <a
                       [routerLink]="['/b', data.negocio.slug, 'reservar']"
                       [queryParams]="{ servicio: s.id }"
-                      class="af-btn-secondary inline-flex h-9 items-center rounded-lg px-3.5 text-sm font-medium"
+                      class="af-btn-secondary inline-flex h-9 items-center rounded-lg px-3.5 text-sm font-semibold"
                     >
                       Reservar
                     </a>
@@ -108,17 +108,17 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
 
           @if (data.profesionales.length > 0) {
             <section class="space-y-3">
-              <h2 class="font-display text-lg font-bold text-white">Nuestro equipo</h2>
+              <h2 class="text-lg font-bold text-[#1B1113]">Nuestro equipo</h2>
               <div class="grid gap-3 sm:grid-cols-2">
                 @for (p of data.profesionales; track p.id) {
-                  <div class="af-glass flex items-start gap-3 rounded-2xl p-4">
-                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cyan-400/15 font-display text-sm font-bold text-cyan-300 ring-1 ring-cyan-400/35">
+                  <div class="af-card flex items-start gap-3 rounded-2xl p-4">
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#FFA3AE] bg-[#FFE8EB] text-sm font-bold text-[#8F0417]">
                       {{ p.nombre.charAt(0).toUpperCase() }}
                     </div>
                     <div>
-                      <p class="font-display font-semibold text-white">{{ p.nombre }}</p>
+                      <p class="font-bold text-[#1B1113]">{{ p.nombre }}</p>
                       @if (p.bio) {
-                        <p class="mt-0.5 text-xs text-slate-400">{{ p.bio }}</p>
+                        <p class="mt-0.5 text-xs text-[#524245]">{{ p.bio }}</p>
                       }
                     </div>
                   </div>

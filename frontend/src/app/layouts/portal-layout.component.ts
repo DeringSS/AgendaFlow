@@ -6,13 +6,13 @@ import { RouterOutlet } from '@angular/router';
   standalone: true,
   imports: [RouterOutlet],
   template: `
-    <div class="af-grid-bg min-h-screen text-slate-100">
+    <div class="min-h-screen bg-[var(--af-bg)] text-[var(--af-ink)]">
       <main class="mx-auto max-w-3xl px-4 py-6 sm:py-10">
         <router-outlet />
       </main>
-      <footer class="pb-10 text-center text-xs text-slate-500">
+      <footer class="pb-10 text-center text-xs text-[#6E5B5F]">
         Reservas impulsadas por
-        <span class="font-display font-semibold text-slate-300">Agenda<span class="text-cyan-400">Flow</span></span>
+        <span class="font-bold text-[#1B1113]">Agenda<span class="text-[#E11D3A]">Flow</span></span>
       </footer>
     </div>
   `,

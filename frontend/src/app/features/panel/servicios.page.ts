@@ -15,8 +15,8 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
     <div class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="font-display text-2xl font-bold text-white">Servicios</h1>
-          <p class="text-sm text-slate-400">
+          <h1 class="text-2xl font-bold text-[#1B1113]">Servicios</h1>
+          <p class="text-sm text-[#524245]">
             Definí duración exacta, descanso y precio. Tus clientes solo ven estos valores fijos.
           </p>
         </div>
@@ -31,11 +31,11 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
       </div>
 
       @if (loading()) {
-        <div class="py-12 text-center text-sm text-slate-400">Cargando servicios...</div>
+        <div class="py-12 text-center text-sm text-[#6E5B5F]">Cargando servicios...</div>
       } @else if (servicios().length === 0) {
-        <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center">
-          <h2 class="font-display text-base font-semibold text-white">Todavía no tenés servicios</h2>
-          <p class="mt-1 text-sm text-slate-400">
+        <div class="af-card rounded-2xl border-dashed border-[var(--af-border-strong)] px-6 py-12 text-center">
+          <h2 class="text-base font-bold text-[#1B1113]">Todavía no tenés servicios</h2>
+          <p class="mt-1 text-sm text-[#524245]">
             Agregá tu primer servicio (ej. Corte clásico, 30 min, ₡5.000) para habilitar tu agenda.
           </p>
           <button
@@ -50,33 +50,33 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
       } @else {
         <div class="space-y-3">
           @for (s of servicios(); track s.id) {
-            <div class="af-glass af-glass-hover flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
+            <div class="af-card af-card-interactive flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
               <div class="min-w-0 flex-1 space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="font-display font-semibold text-white">{{ s.nombre }}</h2>
+                  <h2 class="font-bold text-[#1B1113]">{{ s.nombre }}</h2>
                   <span
-                    class="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                    class="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
                     [class]="
                       s.activo
-                        ? 'bg-emerald-400/10 text-emerald-300 ring-1 ring-inset ring-emerald-400/30'
-                        : 'bg-white/[0.06] text-slate-400 ring-1 ring-inset ring-white/10'
+                        ? 'border-[#B6DFD0] bg-[#EAF6F1] text-[#0F6B4B]'
+                        : 'border-[var(--af-border)] bg-[#F4EEED] text-[#524245]'
                     "
                   >
                     {{ s.activo ? 'Activo' : 'Inactivo' }}
                   </span>
                 </div>
                 @if (s.descripcion) {
-                  <p class="text-sm text-slate-400">{{ s.descripcion }}</p>
+                  <p class="text-sm text-[#524245]">{{ s.descripcion }}</p>
                 }
-                <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-slate-400">
+                <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-[#6E5B5F]">
                   <span class="inline-flex items-center gap-1">
-                    <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-cyan-400/80" />
+                    <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-[#8F0417]" />
                     {{ formatDuracion(s.duracion_min) }}
                   </span>
                   @if (s.buffer_min > 0) {
                     <span>• +{{ s.buffer_min }} min descanso</span>
                   }
-                  <span class="font-semibold text-cyan-300">
+                  <span class="font-semibold text-[#8F0417]">
                     {{ formatPrecio(s.precio, auth.negocio()?.moneda) }}
                   </span>
                 </div>
@@ -87,7 +87,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                   type="button"
                   [disabled]="!auth.negocioOperativo()"
                   (click)="toggleActivo(s)"
-                  class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-medium disabled:opacity-50"
+                  class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-semibold disabled:opacity-50"
                 >
                   {{ s.activo ? 'Desactivar' : 'Activar' }}
                 </button>
@@ -95,7 +95,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                   type="button"
                   [disabled]="!auth.negocioOperativo()"
                   (click)="openEdit(s)"
-                  class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-medium disabled:opacity-50"
+                  class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-semibold disabled:opacity-50"
                 >
                   Editar
                 </button>
@@ -103,7 +103,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                   type="button"
                   [disabled]="!auth.negocioOperativo()"
                   (click)="remove(s)"
-                  class="h-9 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 text-xs font-medium text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
+                  class="af-btn-danger h-9 rounded-lg px-3 text-xs disabled:opacity-50"
                 >
                   Eliminar
                 </button>
@@ -115,17 +115,22 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
 
       <!-- Modal -->
       @if (modalOpen()) {
-        <div class="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div class="w-full max-w-md rounded-2xl border border-white/12 bg-[#0D1220] p-6 shadow-2xl">
-            <h2 class="font-display text-lg font-bold text-white">
+        <div
+          role="dialog"
+          aria-modal="true"
+          class="fixed inset-0 z-40 flex items-center justify-center bg-[#1B1113]/50 p-4"
+        >
+          <div class="w-full max-w-md rounded-2xl border border-[var(--af-border)] bg-white p-6 shadow-xl">
+            <h2 class="text-lg font-bold text-[#1B1113]">
               {{ editingId() ? 'Editar servicio' : 'Nuevo servicio' }}
             </h2>
-            <p class="mt-0.5 text-xs text-slate-400">La duración debe ser múltiplo de 5 minutos.</p>
+            <p class="mt-0.5 text-xs text-[#6E5B5F]">La duración debe ser múltiplo de 5 minutos.</p>
 
             <form [formGroup]="form" (ngSubmit)="save()" class="mt-4 space-y-4">
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Nombre</label>
+                <label for="srv-nombre" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Nombre</label>
                 <input
+                  id="srv-nombre"
                   type="text"
                   formControlName="nombre"
                   placeholder="Ej. Corte + Barba"
@@ -134,8 +139,9 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Descripción (opcional)</label>
+                <label for="srv-desc" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Descripción (opcional)</label>
                 <textarea
+                  id="srv-desc"
                   rows="2"
                   formControlName="descripcion"
                   placeholder="Detalle corto que verá el cliente"
@@ -145,8 +151,9 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
 
               <div class="grid grid-cols-2 gap-3">
                 <div class="space-y-1.5">
-                  <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Duración (min)</label>
+                  <label for="srv-duracion" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Duración (min)</label>
                   <input
+                    id="srv-duracion"
                     type="number"
                     min="5"
                     max="480"
@@ -156,8 +163,9 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                   />
                 </div>
                 <div class="space-y-1.5">
-                  <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Descanso (min)</label>
+                  <label for="srv-buffer" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Descanso (min)</label>
                   <input
+                    id="srv-buffer"
                     type="number"
                     min="0"
                     max="60"
@@ -169,10 +177,11 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+                <label for="srv-precio" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
                   Precio ({{ auth.negocio()?.moneda ?? 'CRC' }})
                 </label>
                 <input
+                  id="srv-precio"
                   type="number"
                   min="0"
                   step="100"
@@ -181,7 +190,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                 />
               </div>
 
-              <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-300">
+              <label class="flex cursor-pointer items-center gap-2 text-sm text-[#1B1113]">
                 <input type="checkbox" formControlName="activo" class="h-4 w-4 rounded" />
                 Servicio visible para reservas
               </label>
@@ -190,7 +199,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                 <button
                   type="button"
                   (click)="closeModal()"
-                  class="af-btn-secondary h-10 rounded-xl px-4 text-sm font-medium"
+                  class="af-btn-secondary h-10 rounded-xl px-4 text-sm font-semibold"
                 >
                   Cancelar
                 </button>

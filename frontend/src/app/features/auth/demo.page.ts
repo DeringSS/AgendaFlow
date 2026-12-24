@@ -10,12 +10,9 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
   imports: [RouterLink],
   template: `
     <div class="mx-auto max-w-5xl px-4 py-14 sm:px-6">
-      <div class="mb-12 text-center">
-        <div class="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-[#FFA3AE] bg-[#FFE8EB] px-3.5 py-1 text-xs font-semibold text-[#8F0417]">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#E11D3A]" aria-hidden="true"></span>
-          Acceso Demo en 1 clic
-        </div>
-        <h1 class="font-editorial text-3xl font-bold text-[#1B1113] sm:text-4xl">
+      <div class="mb-10 max-w-2xl">
+        <p class="mb-2 text-sm font-medium text-[#8F0417]">Acceso demo en 1 clic</p>
+        <h1 class="ts-title text-3xl text-[#1B1113] sm:text-4xl">
           Probá AgendaFlow sin registrarte
         </h1>
         <p class="mt-2.5 text-sm text-[#524245] sm:text-base">
@@ -26,7 +23,7 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
 
       <div class="grid gap-5 md:grid-cols-3">
         <!-- Barbero / Admin -->
-        <div class="af-card af-card-interactive flex flex-col justify-between gap-6 rounded-2xl p-6">
+        <div class="af-card af-card-interactive flex flex-col justify-between gap-6 rounded-lg p-6">
           <div>
             <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[#FFA3AE] bg-[#FFE8EB] text-[#8F0417]">
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
@@ -42,14 +39,14 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
             type="button"
             [disabled]="loadingRole() !== null"
             (click)="enterDemo('barbero')"
-            class="af-btn-primary h-11 w-full rounded-xl text-sm"
+            class="ts-button w-full"
           >
             {{ loadingRole() === 'barbero' ? 'Entrando...' : 'Entrar como Barbero Demo' }}
           </button>
         </div>
 
         <!-- Cliente Final -->
-        <div class="af-card af-card-interactive flex flex-col justify-between gap-6 rounded-2xl p-6">
+        <div class="af-card af-card-interactive flex flex-col justify-between gap-6 rounded-lg p-6">
           <div>
             <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[#8F0417]/25 bg-[#5B0A14] text-[#FFE8EB]">
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
@@ -63,14 +60,14 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
           </div>
           <a
             routerLink="/b/barberia-el-patron"
-            class="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#5B0A14] text-sm font-semibold text-white transition-colors hover:bg-[#8F0417] active:scale-[0.97]"
+            class="inline-flex h-11 w-full items-center justify-center rounded-md bg-[#5B0A14] text-sm font-semibold text-white transition-colors hover:bg-[#8F0417] active:scale-[0.97]"
           >
             Abrir portal de reservas
           </a>
         </div>
 
         <!-- Super-Admin -->
-        <div class="af-card af-card-interactive flex flex-col justify-between gap-6 rounded-2xl p-6">
+        <div class="af-card af-card-interactive flex flex-col justify-between gap-6 rounded-lg p-6">
           <div>
             <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--af-border-strong)] bg-[#F4EEED] text-[#5B0A14]">
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
@@ -86,7 +83,7 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
             type="button"
             [disabled]="loadingRole() !== null"
             (click)="enterDemo('superadmin')"
-            class="af-btn-secondary h-11 w-full rounded-xl text-sm font-semibold disabled:opacity-50"
+            class="af-btn-secondary h-11 w-full rounded-md text-sm font-semibold disabled:opacity-50"
           >
             {{ loadingRole() === 'superadmin' ? 'Entrando...' : 'Entrar como Super-Admin' }}
           </button>

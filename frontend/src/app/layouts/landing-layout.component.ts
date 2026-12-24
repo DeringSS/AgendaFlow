@@ -33,15 +33,15 @@ import { LandingFooterComponent } from '../shared/components/landing-footer.comp
               <app-dsaf-logo size="md" variant="light" />
             </span>
             <span class="hidden h-5 w-px bg-[var(--af-border-strong)] sm:inline-block" aria-hidden="true"></span>
-            <span class="hidden whitespace-nowrap sm:inline">Agenda<span class="text-[#E11D3A]">Flow</span></span>
+            <span class="hidden whitespace-nowrap sm:inline">Agenda<span class="text-[#8F0417]">Flow</span></span>
           </a>
 
-          <nav aria-label="Navegación principal" class="hidden items-center gap-7 md:flex">
+          <nav aria-label="Navegación principal" class="hidden items-center gap-7 lg:flex">
             @for (item of navLinks; track item.fragment) {
               <a
                 [routerLink]="['/']"
                 [fragment]="item.fragment"
-                class="whitespace-nowrap py-1 text-sm font-medium text-[#524245] transition-colors hover:text-[#8F0417] hover:underline hover:underline-offset-4"
+                class="whitespace-nowrap py-1 text-[15px] font-medium text-[#524245] transition-colors hover:text-[#8F0417]"
               >
                 {{ item.label }}
               </a>
@@ -51,13 +51,13 @@ import { LandingFooterComponent } from '../shared/components/landing-footer.comp
           <nav aria-label="Acceso de cuenta" class="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <a
               routerLink="/login"
-              class="af-btn-secondary hidden h-9 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium sm:inline-flex"
+              class="af-btn-secondary hidden h-9 items-center whitespace-nowrap rounded-md px-3.5 text-sm font-medium sm:inline-flex"
             >
               Iniciar sesión
             </a>
             <a
               routerLink="/registro"
-              class="af-btn-primary inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3.5 text-sm sm:px-4"
+              class="af-btn-primary inline-flex h-9 items-center whitespace-nowrap rounded-md px-3.5 text-sm sm:px-4"
             >
               Registrarse
             </a>
@@ -67,7 +67,7 @@ import { LandingFooterComponent } from '../shared/components/landing-footer.comp
               [attr.aria-expanded]="mobileMenuOpen()"
               aria-controls="mobile-landing-menu"
               aria-label="Abrir menú de navegación"
-              class="af-btn-secondary inline-flex h-9 w-9 items-center justify-center rounded-lg md:hidden"
+              class="af-btn-secondary inline-flex h-9 w-9 items-center justify-center rounded-md lg:hidden"
             >
               @if (mobileMenuOpen()) {
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -85,7 +85,7 @@ import { LandingFooterComponent } from '../shared/components/landing-footer.comp
         @if (mobileMenuOpen()) {
           <div
             id="mobile-landing-menu"
-            class="border-t border-[var(--af-border)] bg-white px-4 py-4 md:hidden"
+            class="border-t border-[var(--af-border)] bg-white px-4 py-4 lg:hidden"
           >
             <nav aria-label="Menú móvil" class="flex flex-col gap-1">
               @for (item of navLinks; track item.fragment) {
@@ -102,14 +102,14 @@ import { LandingFooterComponent } from '../shared/components/landing-footer.comp
                 <a
                   routerLink="/login"
                   (click)="closeMenu()"
-                  class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-lg text-sm font-medium"
+                  class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-md text-sm font-medium"
                 >
                   Iniciar sesión
                 </a>
                 <a
                   routerLink="/registro"
                   (click)="closeMenu()"
-                  class="af-btn-primary inline-flex h-10 items-center justify-center rounded-lg text-sm"
+                  class="af-btn-primary inline-flex h-10 items-center justify-center rounded-md text-sm"
                 >
                   Registrarse gratis
                 </a>

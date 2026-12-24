@@ -14,14 +14,14 @@ import { DsafLogoComponent } from '../../shared/components/dsaf-logo.component';
     <div class="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col justify-center px-4 py-12">
       <div class="mb-7 text-center">
         <app-dsaf-logo size="lg" variant="light" class="mx-auto mb-4 inline-flex" />
-        <h1 class="font-editorial text-3xl font-bold text-[#1B1113]">Creá tu cuenta</h1>
+        <h1 class="ts-title text-3xl text-[#1B1113]">Creá tu cuenta</h1>
         <p class="mt-1.5 text-sm text-[#524245]">14 días de prueba gratis, sin tarjeta</p>
       </div>
 
-      <div class="af-card space-y-5 rounded-2xl p-6 sm:p-7">
+      <div class="af-card space-y-5 rounded-lg p-6 sm:p-7">
         <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
           <div class="space-y-1.5">
-            <label for="registro-nombre" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
+            <label for="registro-nombre" class="block text-sm font-medium text-[#1B1113]">
               Tu nombre completo
             </label>
             <input
@@ -30,12 +30,12 @@ import { DsafLogoComponent } from '../../shared/components/dsaf-logo.component';
               autocomplete="name"
               formControlName="nombreCompleto"
               placeholder="Ej. Carlos Méndez"
-              class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
+              class="af-input h-11 w-full rounded-md px-3.5 text-sm"
             />
           </div>
 
           <div class="space-y-1.5">
-            <label for="registro-email" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
+            <label for="registro-email" class="block text-sm font-medium text-[#1B1113]">
               Correo electrónico
             </label>
             <input
@@ -44,12 +44,12 @@ import { DsafLogoComponent } from '../../shared/components/dsaf-logo.component';
               autocomplete="email"
               formControlName="email"
               placeholder="vos@tunegocio.com"
-              class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
+              class="af-input h-11 w-full rounded-md px-3.5 text-sm"
             />
           </div>
 
           <div class="space-y-1.5">
-            <label for="registro-password" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
+            <label for="registro-password" class="block text-sm font-medium text-[#1B1113]">
               Contraseña
             </label>
             <input
@@ -58,14 +58,14 @@ import { DsafLogoComponent } from '../../shared/components/dsaf-logo.component';
               autocomplete="new-password"
               formControlName="password"
               placeholder="Mínimo 8 caracteres"
-              class="af-input h-11 w-full rounded-xl px-3.5 text-sm"
+              class="af-input h-11 w-full rounded-md px-3.5 text-sm"
             />
           </div>
 
           <button
             type="submit"
             [disabled]="form.invalid || submitting()"
-            class="af-btn-primary h-11 w-full rounded-xl text-sm"
+            class="ts-button w-full"
           >
             {{ submitting() ? 'Creando cuenta...' : 'Crear cuenta y continuar' }}
           </button>

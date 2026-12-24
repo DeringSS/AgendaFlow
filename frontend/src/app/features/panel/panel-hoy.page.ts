@@ -19,13 +19,13 @@ import {
     <div class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="font-display text-2xl font-bold text-white">Agenda de hoy</h1>
-          <p class="font-mono text-xs text-slate-400">{{ hoy() }} · {{ auth.negocio()?.nombre }}</p>
+          <h1 class="text-2xl font-bold text-[#1B1113]">Agenda de hoy</h1>
+          <p class="font-mono text-xs text-[#6E5B5F]">{{ hoy() }} · {{ auth.negocio()?.nombre }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <a
             routerLink="/panel/agenda"
-            class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium"
+            class="af-btn-secondary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-semibold"
           >
             Ver agenda completa
           </a>
@@ -41,24 +41,24 @@ import {
       </div>
 
       @if (loading()) {
-        <div class="py-12 text-center text-sm text-slate-400">Cargando agenda...</div>
+        <div class="py-12 text-center text-sm text-[#6E5B5F]">Cargando agenda...</div>
       } @else {
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="af-glass rounded-2xl p-4">
-            <p class="text-xs font-medium text-slate-400">Citas hoy</p>
-            <p class="mt-1 font-mono text-2xl font-semibold text-white">{{ resumen()?.total ?? 0 }}</p>
+          <div class="af-card rounded-2xl p-4">
+            <p class="text-xs font-medium text-[#6E5B5F]">Citas hoy</p>
+            <p class="mt-1 font-mono text-2xl font-semibold text-[#1B1113]">{{ resumen()?.total ?? 0 }}</p>
           </div>
-          <div class="af-glass rounded-2xl p-4">
-            <p class="text-xs font-medium text-slate-400">Confirmadas</p>
-            <p class="mt-1 font-mono text-2xl font-semibold text-cyan-300">{{ resumen()?.confirmadas ?? 0 }}</p>
+          <div class="af-card rounded-2xl p-4">
+            <p class="text-xs font-medium text-[#6E5B5F]">Confirmadas</p>
+            <p class="mt-1 font-mono text-2xl font-semibold text-[#8F0417]">{{ resumen()?.confirmadas ?? 0 }}</p>
           </div>
-          <div class="af-glass rounded-2xl p-4">
-            <p class="text-xs font-medium text-slate-400">Completadas</p>
-            <p class="mt-1 font-mono text-2xl font-semibold text-emerald-300">{{ resumen()?.completadas ?? 0 }}</p>
+          <div class="af-card rounded-2xl p-4">
+            <p class="text-xs font-medium text-[#6E5B5F]">Completadas</p>
+            <p class="mt-1 font-mono text-2xl font-semibold text-[#0F6B4B]">{{ resumen()?.completadas ?? 0 }}</p>
           </div>
-          <div class="af-glass rounded-2xl p-4">
-            <p class="text-xs font-medium text-slate-400">Ingreso estimado</p>
-            <p class="mt-1 font-mono text-xl font-semibold text-white">
+          <div class="af-card rounded-2xl p-4">
+            <p class="text-xs font-medium text-[#6E5B5F]">Ingreso estimado</p>
+            <p class="mt-1 font-mono text-xl font-semibold text-[#1B1113]">
               {{ formatPrecio(resumen()?.ingreso_estimado ?? 0, auth.negocio()?.moneda) }}
             </p>
           </div>
@@ -66,49 +66,49 @@ import {
 
         <section class="space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="font-display text-lg font-semibold text-white">Próximas citas</h2>
-            <a routerLink="/panel/agenda" class="text-xs font-semibold text-cyan-300 hover:text-cyan-200 hover:underline">
+            <h2 class="text-lg font-bold text-[#1B1113]">Próximas citas</h2>
+            <a routerLink="/panel/agenda" class="text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline">
               Ver día / semana →
             </a>
           </div>
 
           @if (citas().length === 0) {
-            <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center">
-              <p class="font-display font-semibold text-white">Sin citas próximas</p>
-              <p class="mt-1 text-sm text-slate-400">
+            <div class="af-card rounded-2xl border-dashed border-[var(--af-border-strong)] px-6 py-12 text-center">
+              <p class="font-bold text-[#1B1113]">Sin citas próximas</p>
+              <p class="mt-1 text-sm text-[#524245]">
                 Compartí el enlace de tu portal público para recibir reservas.
               </p>
             </div>
           } @else {
             <div class="space-y-2.5">
               @for (cita of citas(); track cita.id) {
-                <div class="af-glass af-glass-hover flex flex-col justify-between gap-3 rounded-2xl p-4 lg:flex-row lg:items-center">
+                <div class="af-card af-card-interactive flex flex-col justify-between gap-3 rounded-2xl p-4 lg:flex-row lg:items-center">
                   <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-mono text-sm font-semibold text-cyan-300">
+                      <span class="font-mono text-sm font-semibold text-[#8F0417]">
                         {{ formatHoraLocal(cita.inicio_ts, auth.negocio()?.zona_horaria) }}
                       </span>
-                      <span class="text-slate-600">·</span>
-                      <span class="text-sm font-semibold text-white">
+                      <span class="text-[#CEBDBC]">·</span>
+                      <span class="text-sm font-bold text-[#1B1113]">
                         {{ cita.clientes?.nombre ?? 'Cliente' }}
                       </span>
                       <span
-                        class="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                        class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                         [class]="estadoBadgeClass(cita.estado)"
                       >
                         {{ estadoLabel(cita.estado) }}
                       </span>
                     </div>
-                    <p class="text-sm text-slate-400">
+                    <p class="text-sm text-[#524245]">
                       {{ cita.servicio_nombre_snapshot }} · con {{ cita.profesionales?.nombre ?? 'Profesional' }} ·
-                      <strong class="font-mono text-slate-100">{{ formatPrecio(cita.precio_congelado, auth.negocio()?.moneda) }}</strong>
+                      <strong class="font-mono text-[#1B1113]">{{ formatPrecio(cita.precio_congelado, auth.negocio()?.moneda) }}</strong>
                     </p>
                     @if (cita.clientes?.whatsapp) {
                       <a
                         [href]="waLink(cita.clientes!.whatsapp)"
                         target="_blank"
                         rel="noreferrer"
-                        class="inline-block font-mono text-xs font-medium text-emerald-300 hover:text-emerald-200 hover:underline"
+                        class="inline-block font-mono text-xs font-semibold text-[#0F6B4B] underline-offset-4 hover:underline"
                       >
                         WhatsApp: {{ cita.clientes!.whatsapp }}
                       </a>
@@ -122,7 +122,7 @@ import {
                           type="button"
                           [disabled]="updatingId() === cita.id"
                           (click)="cambiarEstado(cita, 'confirmada')"
-                          class="h-8 rounded-lg border border-cyan-400/35 bg-cyan-400/15 px-3 text-xs font-semibold text-cyan-200 hover:bg-cyan-400/25 disabled:opacity-50"
+                          class="h-8 rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-3 text-xs font-semibold text-[#8F0417] transition-colors hover:bg-[#fad4da] disabled:opacity-50"
                         >
                           Confirmar
                         </button>
@@ -132,7 +132,7 @@ import {
                           type="button"
                           [disabled]="updatingId() === cita.id"
                           (click)="cambiarEstado(cita, 'completada')"
-                          class="h-8 rounded-lg border border-emerald-400/35 bg-emerald-400/15 px-3 text-xs font-semibold text-emerald-200 hover:bg-emerald-400/25 disabled:opacity-50"
+                          class="h-8 rounded-lg border border-[#B6DFD0] bg-[#EAF6F1] px-3 text-xs font-semibold text-[#0F6B4B] transition-colors hover:bg-[#d7efe5] disabled:opacity-50"
                         >
                           Completar
                         </button>
@@ -140,7 +140,7 @@ import {
                           type="button"
                           [disabled]="updatingId() === cita.id"
                           (click)="cambiarEstado(cita, 'no_asistio')"
-                          class="h-8 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+                          class="h-8 rounded-lg border border-[#F2D39C] bg-[#FEF6E7] px-3 text-xs font-semibold text-[#92400E] transition-colors hover:bg-[#fdeccb] disabled:opacity-50"
                         >
                           No asistió
                         </button>
@@ -149,7 +149,7 @@ import {
                         type="button"
                         [disabled]="updatingId() === cita.id"
                         (click)="cambiarEstado(cita, 'cancelada_negocio')"
-                        class="h-8 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
+                        class="af-btn-danger h-8 rounded-lg px-3 text-xs disabled:opacity-50"
                       >
                         Cancelar
                       </button>
@@ -241,15 +241,15 @@ export class PanelHoyPage implements OnInit {
   estadoBadgeClass(estado: string): string {
     switch (estado) {
       case 'confirmada':
-        return 'bg-cyan-400/10 text-cyan-300 ring-1 ring-inset ring-cyan-400/30';
+        return 'bg-[#FFE8EB] text-[#8F0417] border border-[#FFA3AE]';
       case 'pendiente':
-        return 'bg-amber-400/10 text-amber-300 ring-1 ring-inset ring-amber-400/30';
+        return 'bg-[#FEF6E7] text-[#92400E] border border-[#F2D39C]';
       case 'completada':
-        return 'bg-emerald-400/10 text-emerald-300 ring-1 ring-inset ring-emerald-400/30';
+        return 'bg-[#EAF6F1] text-[#0F6B4B] border border-[#B6DFD0]';
       case 'no_asistio':
-        return 'bg-rose-400/10 text-rose-300 ring-1 ring-inset ring-rose-400/30';
+        return 'bg-[#F4EEED] text-[#5B0A14] border border-[#CEBDBC]';
       default:
-        return 'bg-white/[0.06] text-slate-300 ring-1 ring-inset ring-white/10';
+        return 'bg-[#F4EEED] text-[#524245] border border-[var(--af-border)]';
     }
   }
 }

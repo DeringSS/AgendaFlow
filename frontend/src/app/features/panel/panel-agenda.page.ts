@@ -44,27 +44,27 @@ function localYyyyMmDd(iso: string, zona: string): string {
     <div class="space-y-5">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="font-display text-2xl font-bold text-white">Agenda</h1>
-          <p class="text-sm text-slate-400">Vista por día o semana con actualización automática.</p>
+          <h1 class="text-2xl font-bold text-[#1B1113]">Agenda</h1>
+          <p class="text-sm text-[#524245]">Vista por día o semana con actualización automática.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
             (click)="toggleAutoRefresh()"
-            class="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors"
             [class]="
               autoRefresh()
-                ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300'
-                : 'border-white/12 bg-white/[0.04] text-slate-400'
+                ? 'border-[#B6DFD0] bg-[#EAF6F1] text-[#0F6B4B]'
+                : 'border-[var(--af-border-strong)] bg-white text-[#524245]'
             "
           >
-            <span class="h-2 w-2 rounded-full" [class]="autoRefresh() ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-600'"></span>
+            <span class="h-2 w-2 rounded-full" [class]="autoRefresh() ? 'bg-[#0F6B4B]' : 'bg-[#CEBDBC]'"></span>
             {{ autoRefresh() ? 'En vivo (30s)' : 'Auto pausado' }}
           </button>
           <button
             type="button"
             (click)="loadCitas()"
-            class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-medium"
+            class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-semibold"
           >
             Actualizar
           </button>
@@ -80,23 +80,23 @@ function localYyyyMmDd(iso: string, zona: string): string {
       </div>
 
       <!-- Filtros y navegación -->
-      <div class="af-glass space-y-3 rounded-2xl p-4">
+      <div class="af-card space-y-3 rounded-2xl p-4">
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-lg border border-white/10 bg-[#06080F]/70 p-0.5">
+            <div class="inline-flex rounded-lg border border-[var(--af-border)] bg-[#F4EEED] p-0.5">
               <button
                 type="button"
                 (click)="setMode('dia')"
-                class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
-                [class]="mode() === 'dia' ? 'bg-cyan-400/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-slate-400 hover:text-white'"
+                class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+                [class]="mode() === 'dia' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
               >
                 Día
               </button>
               <button
                 type="button"
                 (click)="setMode('semana')"
-                class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
-                [class]="mode() === 'semana' ? 'bg-cyan-400/15 text-cyan-200 ring-1 ring-cyan-400/30' : 'text-slate-400 hover:text-white'"
+                class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+                [class]="mode() === 'semana' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
               >
                 Semana
               </button>
@@ -106,6 +106,7 @@ function localYyyyMmDd(iso: string, zona: string): string {
               <button
                 type="button"
                 (click)="moverFecha(-1)"
+                aria-label="Fecha anterior"
                 class="af-btn-secondary h-9 w-9 rounded-lg text-sm"
               >
                 ←
@@ -113,20 +114,23 @@ function localYyyyMmDd(iso: string, zona: string): string {
               <button
                 type="button"
                 (click)="irHoy()"
-                class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-medium"
+                class="af-btn-secondary h-9 rounded-lg px-3 text-xs font-semibold"
               >
                 Hoy
               </button>
               <button
                 type="button"
                 (click)="moverFecha(1)"
+                aria-label="Fecha siguiente"
                 class="af-btn-secondary h-9 w-9 rounded-lg text-sm"
               >
                 →
               </button>
             </div>
 
+            <label for="agenda-fecha" class="sr-only">Fecha</label>
             <input
+              id="agenda-fecha"
               type="date"
               [ngModel]="fechaBase()"
               (ngModelChange)="onDateChange($event)"
@@ -134,7 +138,9 @@ function localYyyyMmDd(iso: string, zona: string): string {
             />
           </div>
 
+          <label for="agenda-prof" class="sr-only">Filtrar por profesional</label>
           <select
+            id="agenda-prof"
             [ngModel]="profesionalFilter()"
             (ngModelChange)="profesionalFilter.set($event)"
             class="af-input h-9 rounded-lg px-3 text-xs font-medium"
@@ -146,16 +152,16 @@ function localYyyyMmDd(iso: string, zona: string): string {
           </select>
         </div>
 
-        <div class="flex flex-wrap gap-1.5 border-t border-white/[0.07] pt-3">
+        <div class="flex flex-wrap gap-1.5 border-t border-[var(--af-border)] pt-3">
           @for (f of statusFilters; track f.id) {
             <button
               type="button"
               (click)="statusFilter.set(f.id)"
-              class="rounded-full px-3 py-1 text-xs font-medium transition"
+              class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors"
               [class]="
                 statusFilter() === f.id
-                  ? 'bg-cyan-400 text-slate-950 font-semibold'
-                  : 'bg-white/[0.05] text-slate-400 hover:bg-white/[0.1] hover:text-white'
+                  ? 'border-[#E11D3A] bg-[#E11D3A] text-white'
+                  : 'border-[var(--af-border)] bg-[#FAF7F6] text-[#524245] hover:border-[#8F0417] hover:text-[#1B1113]'
               "
             >
               {{ f.label }}
@@ -166,59 +172,59 @@ function localYyyyMmDd(iso: string, zona: string): string {
 
       <!-- Listado agrupado por fecha -->
       @if (loading()) {
-        <div class="py-12 text-center text-sm text-slate-400">Cargando citas...</div>
+        <div class="py-12 text-center text-sm text-[#6E5B5F]">Cargando citas...</div>
       } @else if (grupos().length === 0) {
-        <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center">
-          <p class="font-display font-semibold text-white">No hay citas para mostrar</p>
-          <p class="mt-1 text-sm text-slate-400">Probá cambiando el rango de fechas o los filtros.</p>
+        <div class="af-card rounded-2xl border-dashed border-[var(--af-border-strong)] px-6 py-12 text-center">
+          <p class="font-bold text-[#1B1113]">No hay citas para mostrar</p>
+          <p class="mt-1 text-sm text-[#524245]">Probá cambiando el rango de fechas o los filtros.</p>
         </div>
       } @else {
         <div class="space-y-5">
           @for (g of grupos(); track g.fecha) {
             <section class="space-y-2.5">
               <div class="flex items-center justify-between">
-                <h2 class="font-display text-sm font-bold capitalize text-slate-200">{{ g.titulo }}</h2>
-                <span class="font-mono text-xs text-slate-400">
+                <h2 class="text-sm font-bold capitalize text-[#1B1113]">{{ g.titulo }}</h2>
+                <span class="font-mono text-xs text-[#6E5B5F]">
                   {{ g.citas.length }} {{ g.citas.length === 1 ? 'cita' : 'citas' }}
                 </span>
               </div>
 
               <div class="space-y-2.5">
                 @for (cita of g.citas; track cita.id) {
-                  <div class="af-glass af-glass-hover flex flex-col justify-between gap-3 rounded-2xl p-4 lg:flex-row lg:items-center">
+                  <div class="af-card af-card-interactive flex flex-col justify-between gap-3 rounded-2xl p-4 lg:flex-row lg:items-center">
                     <div class="space-y-1">
                       <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-mono text-sm font-semibold text-cyan-300">
+                        <span class="font-mono text-sm font-semibold text-[#8F0417]">
                           {{ formatHoraLocal(cita.inicio_ts, zona()) }} –
                           {{ formatHoraLocal(cita.fin_ts, zona()) }}
                         </span>
                         <span
-                          class="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                          class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                           [class]="estadoBadgeClass(cita.estado)"
                         >
                           {{ estadoLabel(cita.estado) }}
                         </span>
                         @if (cita.origen === 'panel') {
-                          <span class="rounded-full bg-white/[0.08] px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                          <span class="rounded-full border border-[var(--af-border)] bg-[#F4EEED] px-2 py-0.5 text-[11px] font-semibold text-[#524245]">
                             Manual
                           </span>
                         }
                       </div>
 
-                      <p class="text-sm text-slate-300">
-                        <strong class="text-white">{{ cita.clientes?.nombre ?? 'Cliente' }}</strong> ·
+                      <p class="text-sm text-[#524245]">
+                        <strong class="text-[#1B1113]">{{ cita.clientes?.nombre ?? 'Cliente' }}</strong> ·
                         {{ cita.servicio_nombre_snapshot }} ·
                         {{ cita.profesionales?.nombre ?? 'Profesional' }} ·
-                        <span class="font-mono font-semibold text-white">{{ formatPrecio(cita.precio_congelado, auth.negocio()?.moneda) }}</span>
+                        <span class="font-mono font-semibold text-[#1B1113]">{{ formatPrecio(cita.precio_congelado, auth.negocio()?.moneda) }}</span>
                       </p>
 
-                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6E5B5F]">
                         @if (cita.clientes?.whatsapp) {
                           <a
                             [href]="waLink(cita.clientes!.whatsapp)"
                             target="_blank"
                             rel="noreferrer"
-                            class="font-mono font-medium text-emerald-300 hover:text-emerald-200 hover:underline"
+                            class="font-mono font-semibold text-[#0F6B4B] underline-offset-4 hover:underline"
                           >
                             WhatsApp: {{ cita.clientes!.whatsapp }}
                           </a>
@@ -239,7 +245,7 @@ function localYyyyMmDd(iso: string, zona: string): string {
                             type="button"
                             [disabled]="updatingId() === cita.id"
                             (click)="cambiarEstado(cita, 'confirmada')"
-                            class="h-8 rounded-lg border border-cyan-400/35 bg-cyan-400/15 px-3 text-xs font-semibold text-cyan-200 hover:bg-cyan-400/25 disabled:opacity-50"
+                            class="h-8 rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-3 text-xs font-semibold text-[#8F0417] transition-colors hover:bg-[#fad4da] disabled:opacity-50"
                           >
                             Confirmar
                           </button>
@@ -249,7 +255,7 @@ function localYyyyMmDd(iso: string, zona: string): string {
                             type="button"
                             [disabled]="updatingId() === cita.id"
                             (click)="cambiarEstado(cita, 'completada')"
-                            class="h-8 rounded-lg border border-emerald-400/35 bg-emerald-400/15 px-3 text-xs font-semibold text-emerald-200 hover:bg-emerald-400/25 disabled:opacity-50"
+                            class="h-8 rounded-lg border border-[#B6DFD0] bg-[#EAF6F1] px-3 text-xs font-semibold text-[#0F6B4B] transition-colors hover:bg-[#d7efe5] disabled:opacity-50"
                           >
                             Completar
                           </button>
@@ -257,7 +263,7 @@ function localYyyyMmDd(iso: string, zona: string): string {
                             type="button"
                             [disabled]="updatingId() === cita.id"
                             (click)="cambiarEstado(cita, 'no_asistio')"
-                            class="h-8 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+                            class="h-8 rounded-lg border border-[#F2D39C] bg-[#FEF6E7] px-3 text-xs font-semibold text-[#92400E] transition-colors hover:bg-[#fdeccb] disabled:opacity-50"
                           >
                             No asistió
                           </button>
@@ -266,7 +272,7 @@ function localYyyyMmDd(iso: string, zona: string): string {
                           type="button"
                           [disabled]="updatingId() === cita.id"
                           (click)="cambiarEstado(cita, 'cancelada_negocio')"
-                          class="h-8 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
+                          class="af-btn-danger h-8 rounded-lg px-3 text-xs disabled:opacity-50"
                         >
                           Cancelar
                         </button>
@@ -417,7 +423,6 @@ export class PanelAgendaPage implements OnInit, OnDestroy {
     if (!neg) return;
     if (!silent) this.loading.set(true);
 
-    // Margen de ±1 día UTC para no cortar citas nocturnas en UTC-6.
     const desde = `${sumarDiasYyyyMmDd(this.fechaBase(), -1)}T00:00:00Z`;
     const hastaDays = this.mode() === 'dia' ? 2 : 8;
     const hasta = `${sumarDiasYyyyMmDd(this.fechaBase(), hastaDays)}T23:59:59Z`;
@@ -464,15 +469,15 @@ export class PanelAgendaPage implements OnInit, OnDestroy {
   estadoBadgeClass(estado: string): string {
     switch (estado) {
       case 'confirmada':
-        return 'bg-cyan-400/10 text-cyan-300 ring-1 ring-inset ring-cyan-400/30';
+        return 'bg-[#FFE8EB] text-[#8F0417] border border-[#FFA3AE]';
       case 'pendiente':
-        return 'bg-amber-400/10 text-amber-300 ring-1 ring-inset ring-amber-400/30';
+        return 'bg-[#FEF6E7] text-[#92400E] border border-[#F2D39C]';
       case 'completada':
-        return 'bg-emerald-400/10 text-emerald-300 ring-1 ring-inset ring-emerald-400/30';
+        return 'bg-[#EAF6F1] text-[#0F6B4B] border border-[#B6DFD0]';
       case 'no_asistio':
-        return 'bg-rose-400/10 text-rose-300 ring-1 ring-inset ring-rose-400/30';
+        return 'bg-[#F4EEED] text-[#5B0A14] border border-[#CEBDBC]';
       default:
-        return 'bg-white/[0.06] text-slate-300 ring-1 ring-inset ring-white/10';
+        return 'bg-[#F4EEED] text-[#524245] border border-[var(--af-border)]';
     }
   }
 }

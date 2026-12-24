@@ -19,30 +19,29 @@ import {
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="mx-auto max-w-2xl space-y-6">
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <a routerLink="/panel/agenda" class="text-xs font-medium text-cyan-300 hover:text-cyan-200 hover:underline">
-            ← Volver a la agenda
-          </a>
-          <h1 class="mt-1 font-display text-2xl font-bold text-white">Nueva cita manual</h1>
-          <p class="text-sm text-slate-400">
-            Agendá un cliente que llamó o llegó directo al local.
-          </p>
-        </div>
+      <div>
+        <a routerLink="/panel/agenda" class="text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline">
+          ← Volver a la agenda
+        </a>
+        <h1 class="mt-1 text-2xl font-bold text-[#1B1113]">Nueva cita manual</h1>
+        <p class="text-sm text-[#524245]">
+          Agendá un cliente que llamó o llegó directo al local.
+        </p>
       </div>
 
       @if (loading()) {
-        <div class="py-12 text-center text-sm text-slate-400">Cargando catálogo...</div>
+        <div class="py-12 text-center text-sm text-[#6E5B5F]">Cargando catálogo...</div>
       } @else {
         <form
           [formGroup]="form"
           (ngSubmit)="submit()"
-          class="af-glass space-y-5 rounded-2xl p-6"
+          class="af-card space-y-5 rounded-2xl p-6"
         >
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="space-y-1.5">
-              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Servicio</label>
+              <label for="nc-servicio" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Servicio</label>
               <select
+                id="nc-servicio"
                 formControlName="servicioId"
                 class="af-input h-10 w-full rounded-xl px-3 text-sm"
               >
@@ -56,8 +55,9 @@ import {
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Profesional</label>
+              <label for="nc-prof" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Profesional</label>
               <select
+                id="nc-prof"
                 formControlName="profesionalId"
                 class="af-input h-10 w-full rounded-xl px-3 text-sm"
               >
@@ -69,8 +69,9 @@ import {
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Fecha</label>
+              <label for="nc-fecha" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Fecha</label>
               <input
+                id="nc-fecha"
                 type="date"
                 formControlName="fecha"
                 class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
@@ -78,8 +79,9 @@ import {
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Hora</label>
+              <label for="nc-hora" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Hora</label>
               <input
+                id="nc-hora"
                 type="time"
                 formControlName="hora"
                 class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
@@ -87,13 +89,14 @@ import {
             </div>
           </div>
 
-          <div class="space-y-4 border-t border-white/[0.08] pt-4">
+          <div class="space-y-4 border-t border-[var(--af-border)] pt-4">
             @if (clientes().length > 0) {
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium text-slate-400">
+                <label for="nc-cli-auto" class="block text-xs font-semibold text-[#524245]">
                   Autocompletar cliente existente (opcional)
                 </label>
                 <select
+                  id="nc-cli-auto"
                   (change)="onSelectCliente($event)"
                   class="af-input h-10 w-full rounded-xl px-3 text-sm"
                 >
@@ -107,8 +110,9 @@ import {
 
             <div class="grid gap-4 sm:grid-cols-2">
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Nombre del cliente</label>
+                <label for="nc-cli-nombre" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Nombre del cliente</label>
                 <input
+                  id="nc-cli-nombre"
                   type="text"
                   formControlName="clienteNombre"
                   placeholder="Ej. Diego Vargas"
@@ -117,8 +121,9 @@ import {
               </div>
 
               <div class="space-y-1.5">
-                <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">WhatsApp</label>
+                <label for="nc-cli-wa" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">WhatsApp</label>
                 <input
+                  id="nc-cli-wa"
                   type="tel"
                   formControlName="clienteWhatsapp"
                   placeholder="8888-7766"
@@ -128,8 +133,9 @@ import {
             </div>
 
             <div class="space-y-1.5">
-              <label class="block text-xs font-medium uppercase tracking-wider text-slate-400">Notas internas (opcional)</label>
+              <label for="nc-notas" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Notas internas (opcional)</label>
               <textarea
+                id="nc-notas"
                 rows="2"
                 formControlName="notasInternas"
                 placeholder="Solo visible en tu panel"
@@ -141,7 +147,7 @@ import {
           <div class="flex justify-end gap-2 pt-2">
             <a
               routerLink="/panel/agenda"
-              class="af-btn-secondary inline-flex h-10 items-center rounded-xl px-4 text-sm font-medium"
+              class="af-btn-secondary inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold"
             >
               Cancelar
             </a>

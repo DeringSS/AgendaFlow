@@ -18,57 +18,57 @@ type EstadoFilter = 'todos' | 'activa' | 'trial' | 'vencida' | 'suspendida';
   template: `
     <div class="space-y-6">
       <div>
-        <h1 class="font-display text-2xl font-bold text-white">Panel Super-Admin</h1>
-        <p class="text-sm text-slate-400">
+        <h1 class="text-2xl font-bold text-[#1B1113]">Panel Super-Admin</h1>
+        <p class="text-sm text-[#524245]">
           Supervisión global de negocios, cuentas, suscripciones y auditoría.
         </p>
       </div>
 
       @if (loading()) {
-        <div class="py-12 text-center text-sm text-slate-400">Cargando métricas...</div>
+        <div class="py-12 text-center text-sm text-[#6E5B5F]">Cargando métricas...</div>
       } @else {
         <!-- KPIs -->
         @if (metricas(); as m) {
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <div class="af-glass rounded-2xl p-4">
-              <p class="text-xs font-medium text-slate-400">Negocios</p>
-              <p class="mt-1 font-mono text-2xl font-semibold text-white">{{ m.negocios_total }}</p>
+            <div class="af-card rounded-2xl p-4">
+              <p class="text-xs font-medium text-[#6E5B5F]">Negocios</p>
+              <p class="mt-1 font-mono text-2xl font-semibold text-[#1B1113]">{{ m.negocios_total }}</p>
             </div>
-            <div class="af-glass rounded-2xl p-4">
-              <p class="text-xs font-medium text-slate-400">Activos</p>
-              <p class="mt-1 font-mono text-2xl font-semibold text-emerald-300">{{ m.negocios_activos }}</p>
+            <div class="af-card rounded-2xl p-4">
+              <p class="text-xs font-medium text-[#6E5B5F]">Activos</p>
+              <p class="mt-1 font-mono text-2xl font-semibold text-[#0F6B4B]">{{ m.negocios_activos }}</p>
             </div>
-            <div class="af-glass rounded-2xl p-4">
-              <p class="text-xs font-medium text-slate-400">En trial</p>
-              <p class="mt-1 font-mono text-2xl font-semibold text-cyan-300">{{ m.negocios_trial }}</p>
+            <div class="af-card rounded-2xl p-4">
+              <p class="text-xs font-medium text-[#6E5B5F]">En trial</p>
+              <p class="mt-1 font-mono text-2xl font-semibold text-[#8F0417]">{{ m.negocios_trial }}</p>
             </div>
-            <div class="af-glass rounded-2xl p-4">
-              <p class="text-xs font-medium text-slate-400">Vencidos</p>
-              <p class="mt-1 font-mono text-2xl font-semibold text-rose-300">{{ m.negocios_vencidos }}</p>
+            <div class="af-card rounded-2xl p-4">
+              <p class="text-xs font-medium text-[#6E5B5F]">Vencidos</p>
+              <p class="mt-1 font-mono text-2xl font-semibold text-[#E11D3A]">{{ m.negocios_vencidos }}</p>
             </div>
-            <div class="af-glass rounded-2xl p-4">
-              <p class="text-xs font-medium text-slate-400">Citas (mes / total)</p>
-              <p class="mt-1 font-mono text-xl font-semibold text-white">{{ m.citas_mes }} / {{ m.citas_total }}</p>
+            <div class="af-card rounded-2xl p-4">
+              <p class="text-xs font-medium text-[#6E5B5F]">Citas (mes / total)</p>
+              <p class="mt-1 font-mono text-xl font-semibold text-[#1B1113]">{{ m.citas_mes }} / {{ m.citas_total }}</p>
             </div>
-            <div class="af-glass rounded-2xl p-4">
-              <p class="text-xs font-medium text-slate-400">Ingresos del mes</p>
-              <p class="mt-1 font-mono text-lg font-semibold text-cyan-300">{{ formatPrecio(m.ingresos_mes, 'CRC') }}</p>
+            <div class="af-card rounded-2xl p-4">
+              <p class="text-xs font-medium text-[#6E5B5F]">Ingresos del mes</p>
+              <p class="mt-1 font-mono text-lg font-semibold text-[#8F0417]">{{ formatPrecio(m.ingresos_mes, 'CRC') }}</p>
             </div>
           </div>
         }
 
         <!-- Filtros -->
-        <div class="af-glass flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="af-card flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex flex-wrap gap-1.5">
             @for (f of filters; track f.id) {
               <button
                 type="button"
                 (click)="estadoFilter.set(f.id)"
-                class="rounded-full px-3 py-1 text-xs font-medium transition"
+                class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors"
                 [class]="
                   estadoFilter() === f.id
-                    ? 'bg-cyan-400 font-semibold text-slate-950'
-                    : 'bg-white/[0.05] text-slate-400 hover:bg-white/[0.1] hover:text-white'
+                    ? 'border-[#E11D3A] bg-[#E11D3A] text-white'
+                    : 'border-[var(--af-border)] bg-[#FAF7F6] text-[#524245] hover:border-[#8F0417] hover:text-[#1B1113]'
                 "
               >
                 {{ f.label }}
@@ -76,7 +76,9 @@ type EstadoFilter = 'todos' | 'activa' | 'trial' | 'vencida' | 'suspendida';
             }
           </div>
 
+          <label for="sa-search" class="sr-only">Buscar negocio</label>
           <input
+            id="sa-search"
             type="search"
             [value]="search()"
             (input)="onSearch($event)"
@@ -87,34 +89,34 @@ type EstadoFilter = 'todos' | 'activa' | 'trial' | 'vencida' | 'suspendida';
 
         <!-- Negocios -->
         @if (negociosFiltrados().length === 0) {
-          <div class="af-glass rounded-2xl border-dashed border-white/15 px-6 py-12 text-center text-sm text-slate-400">
+          <div class="af-card rounded-2xl border-dashed border-[var(--af-border-strong)] px-6 py-12 text-center text-sm text-[#524245]">
             No se encontraron negocios con esos filtros.
           </div>
         } @else {
           <div class="space-y-2.5">
             @for (n of negociosFiltrados(); track n.negocio_id) {
-              <div class="af-glass af-glass-hover flex flex-col justify-between gap-3 rounded-2xl p-5 sm:flex-row sm:items-center">
+              <div class="af-card af-card-interactive flex flex-col justify-between gap-3 rounded-2xl p-5 sm:flex-row sm:items-center">
                 <div class="min-w-0 space-y-1">
                   <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="font-display font-bold text-white">{{ n.nombre }}</h2>
+                    <h2 class="font-bold text-[#1B1113]">{{ n.nombre }}</h2>
                     <span
-                      class="rounded-full px-2.5 py-0.5 text-[11px] font-medium uppercase"
+                      class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase"
                       [class]="estadoBadgeClass(n.estado)"
                     >
                       {{ n.estado ?? 'sin plan' }}
                     </span>
                     @if (!n.activo) {
-                      <span class="rounded-full bg-rose-500/20 px-2 py-0.5 text-[11px] font-semibold text-rose-300 ring-1 ring-inset ring-rose-400/30">
+                      <span class="rounded-full border border-[#FFA3AE] bg-[#5B0A14] px-2 py-0.5 text-[11px] font-semibold text-[#FFE8EB]">
                         Desactivado
                       </span>
                     }
                   </div>
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6E5B5F]">
                     <a
                       [href]="'/b/' + n.slug"
                       target="_blank"
                       rel="noreferrer"
-                      class="font-mono text-cyan-300 hover:text-cyan-200 hover:underline"
+                      class="font-mono font-medium text-[#8F0417] underline-offset-4 hover:underline"
                     >
                       /b/{{ n.slug }} ↗
                     </a>
@@ -200,14 +202,14 @@ export class SuperAdminDashboardPage implements OnInit {
   estadoBadgeClass(estado: string | null): string {
     switch (estado) {
       case 'activa':
-        return 'bg-emerald-400/10 text-emerald-300 ring-1 ring-inset ring-emerald-400/30';
+        return 'bg-[#EAF6F1] text-[#0F6B4B] border border-[#B6DFD0]';
       case 'trial':
-        return 'bg-cyan-400/10 text-cyan-300 ring-1 ring-inset ring-cyan-400/30';
+        return 'bg-[#FFE8EB] text-[#8F0417] border border-[#FFA3AE]';
       case 'vencida':
       case 'suspendida':
-        return 'bg-rose-400/10 text-rose-300 ring-1 ring-inset ring-rose-400/30';
+        return 'bg-[#5B0A14] text-[#FFE8EB]';
       default:
-        return 'bg-white/[0.06] text-slate-300 ring-1 ring-inset ring-white/10';
+        return 'bg-[#F4EEED] text-[#524245] border border-[var(--af-border)]';
     }
   }
 }

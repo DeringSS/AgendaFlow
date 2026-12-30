@@ -1,9 +1,21 @@
 import { Body, Controller, Get, NotFoundException, Param, Post } from '@nestjs/common';
 import { ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
-import { IsInt, IsISO8601, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import {
+  IsEmail,
+  IsInt,
+  IsISO8601,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
 import { Public } from '../../common/decorators/public.decorator';
 import { SupabaseService } from '../../config/supabase.service';
 import { throwIfSupabaseError } from '../../common/filters/supabase-exception.filter';
+import { BillingService } from '../billing/billing.service';
 
 class CancelarCitaDto {
   @ApiPropertyOptional({ example: 'No podré asistir por un imprevisto' })
@@ -38,11 +50,53 @@ class CrearResenaDto {
   comentario?: string;
 }
 
+class CrearSinpeCitaDto {
+  @ApiProperty({ example: '88887766' })
+  @IsString()
+  @MinLength(8)
+  @MaxLength(20)
+  phoneNumber!: string;
+
+  @ApiProperty({ example: 1 })
+  @IsInt()
+  @Min(1)
+  @Max(4)
+  identificationType!: number;
+
+  @ApiProperty({ example: '112340567' })
+  @IsString()
+  @MinLength(6)
+  @MaxLength(30)
+  identification!: string;
+
+  @ApiProperty({ example: 'Andrés Solís' })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  holderName!: string;
+
+  @ApiProperty({ example: 'andres@correo.cr' })
+  @IsEmail()
+  @MaxLength(160)
+  email!: string;
+}
+
+class ConfirmarPagoCitaDto {
+  @ApiProperty()
+  @IsString()
+  @MinLength(4)
+  @MaxLength(120)
+  paymentIntentId!: string;
+}
+
 @ApiTags('Citas por Token')
 @Public()
 @Controller('citas/token')
 export class CitasPublicasController {
-  constructor(private readonly supabase: SupabaseService) {}
+  constructor(
+    private readonly supabase: SupabaseService,
+    private readonly billing: BillingService,
+  ) {}
 
   @Get(':token')
   @ApiOperation({ summary: 'Consultar detalle de una cita usando su token único' })
@@ -103,5 +157,29 @@ export class CitasPublicasController {
 
     throwIfSupabaseError(error);
     return data;
+  }
+
+  @Get(':token/pago/status')
+  @ApiOperation({ summary: 'Consultar si el pago de seña en línea (ONVO Pay) está habilitado' })
+  getDepositStatus() {
+    return this.billing.getDepositPaymentStatus();
+  }
+
+  @Post(':token/pago/intent')
+  @ApiOperation({ summary: 'Crear PaymentIntent de tarjeta ONVO para pagar la seña de una cita' })
+  createDepositCardIntent(@Param('token') token: string) {
+    return this.billing.createCitaDepositCardIntent(token);
+  }
+
+  @Post(':token/pago/sinpe')
+  @ApiOperation({ summary: 'Iniciar pago SINPE Móvil ONVO para la seña de una cita' })
+  createDepositSinpe(@Param('token') token: string, @Body() dto: CrearSinpeCitaDto) {
+    return this.billing.createCitaDepositSinpe(token, dto);
+  }
+
+  @Post(':token/pago/confirmar')
+  @ApiOperation({ summary: 'Verificar server-to-server el pago de la seña y confirmar la cita' })
+  confirmDeposit(@Param('token') token: string, @Body() dto: ConfirmarPagoCitaDto) {
+    return this.billing.confirmCitaDepositIntent(token, dto.paymentIntentId);
   }
 }

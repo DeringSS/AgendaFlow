@@ -86,6 +86,18 @@ const DOMAIN_ERRORS: Record<string, { status: number; message: string }> = {
     status: HttpStatus.CONFLICT,
     message: 'Ya enviaste una reseña para esta cita.',
   },
+  PAGO_NO_REQUERIDO: {
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Esta cita no requiere pago de adelanto.',
+  },
+  PAGO_EXPIRADO: {
+    status: HttpStatus.GONE,
+    message: 'El plazo para pagar el adelanto de esta cita expiró.',
+  },
+  ADELANTO_YA_PAGADO: {
+    status: HttpStatus.CONFLICT,
+    message: 'El adelanto de esta cita ya fue pagado.',
+  },
   SLUG_NO_DISPONIBLE: {
     status: HttpStatus.CONFLICT,
     message: 'Ese enlace ya está en uso. Probá con otro.',

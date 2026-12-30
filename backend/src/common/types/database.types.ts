@@ -107,12 +107,15 @@ export type Database = {
       }
       citas: {
         Row: {
+          adelanto_pagado: number
+          adelanto_requerido: number
           buffer_congelado: number
           cancelada_en: string | null
           cliente_id: string
           created_at: string
           duracion_congelada: number
           estado: Database["public"]["Enums"]["estado_cita"]
+          expira_pago_en: string | null
           fin_ts: string
           id: string
           inicio_ts: string
@@ -133,12 +136,15 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          adelanto_pagado?: number
+          adelanto_requerido?: number
           buffer_congelado?: number
           cancelada_en?: string | null
           cliente_id: string
           created_at?: string
           duracion_congelada: number
           estado?: Database["public"]["Enums"]["estado_cita"]
+          expira_pago_en?: string | null
           fin_ts: string
           id?: string
           inicio_ts: string
@@ -158,12 +164,15 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          adelanto_pagado?: number
+          adelanto_requerido?: number
           buffer_congelado?: number
           cancelada_en?: string | null
           cliente_id?: string
           created_at?: string
           duracion_congelada?: number
           estado?: Database["public"]["Enums"]["estado_cita"]
+          expira_pago_en?: string | null
           fin_ts?: string
           id?: string
           inicio_ts?: string
@@ -653,6 +662,7 @@ export type Database = {
           logo_url: string | null
           moneda: string
           nombre: string
+          ocultar_branding: boolean
           portada_url: string | null
           slug: string
           telefono: string | null
@@ -678,6 +688,7 @@ export type Database = {
           logo_url?: string | null
           moneda?: string
           nombre: string
+          ocultar_branding?: boolean
           portada_url?: string | null
           slug: string
           telefono?: string | null
@@ -702,6 +713,7 @@ export type Database = {
           logo_url?: string | null
           moneda?: string
           nombre?: string
+          ocultar_branding?: boolean
           portada_url?: string | null
           slug?: string
           telefono?: string | null
@@ -711,6 +723,64 @@ export type Database = {
           zona_horaria?: string
         }
         Relationships: []
+      }
+      pagos_cita: {
+        Row: {
+          cita_id: string
+          created_at: string
+          estado: string
+          id: string
+          metodo: string
+          moneda: string
+          monto: number
+          negocio_id: string
+          pagado_en: string | null
+          provider: string
+          provider_payment_intent_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cita_id: string
+          created_at?: string
+          estado?: string
+          id?: string
+          metodo?: string
+          moneda?: string
+          monto: number
+          negocio_id: string
+          pagado_en?: string | null
+          provider?: string
+          provider_payment_intent_id?: string | null
+        }
+        Update: {
+          cita_id?: string
+          created_at?: string
+          estado?: string
+          id?: string
+          metodo?: string
+          moneda?: string
+          monto?: number
+          negocio_id?: string
+          pagado_en?: string | null
+          provider?: string
+          provider_payment_intent_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pagos_cita_cita_id_fkey"
+            columns: ["cita_id"]
+            isOneToOne: false
+            referencedRelation: "citas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagos_cita_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pagos_suscripcion: {
         Row: {
@@ -938,6 +1008,8 @@ export type Database = {
       servicios: {
         Row: {
           activo: boolean
+          adelanto_tipo: string
+          adelanto_valor: number
           buffer_min: number
           created_at: string
           descripcion: string | null
@@ -947,11 +1019,14 @@ export type Database = {
           nombre: string
           orden: number
           precio: number
+          requiere_adelanto: boolean
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           activo?: boolean
+          adelanto_tipo?: string
+          adelanto_valor?: number
           buffer_min?: number
           created_at?: string
           descripcion?: string | null
@@ -961,10 +1036,13 @@ export type Database = {
           nombre: string
           orden?: number
           precio: number
+          requiere_adelanto?: boolean
           updated_at?: string
         }
         Update: {
           activo?: boolean
+          adelanto_tipo?: string
+          adelanto_valor?: number
           buffer_min?: number
           created_at?: string
           descripcion?: string | null
@@ -974,6 +1052,7 @@ export type Database = {
           nombre?: string
           orden?: number
           precio?: number
+          requiere_adelanto?: boolean
           updated_at?: string
         }
         Relationships: [
@@ -1139,6 +1218,17 @@ export type Database = {
         Args: { p_motivo?: string; p_token: string }
         Returns: Json
       }
+      confirmar_pago_cita_webhook: {
+        Args: {
+          p_cita_id: string
+          p_metodo: string
+          p_moneda: string
+          p_monto: number
+          p_negocio_id: string
+          p_payment_intent_id: string
+        }
+        Returns: Json
+      }
       crear_cita_manual: {
         Args: {
           p_cliente_nombre: string
@@ -1179,6 +1269,15 @@ export type Database = {
         }
         Returns: Json
       }
+      crear_sucursal: {
+        Args: {
+          p_nombre: string
+          p_nombre_profesional?: string
+          p_slug: string
+          p_whatsapp?: string
+        }
+        Returns: string
+      }
       guardar_horario_semanal: {
         Args: { p_intervalos: Json; p_profesional_id: string }
         Returns: undefined
@@ -1202,6 +1301,10 @@ export type Database = {
       }
       listar_recordatorios_panel: {
         Args: { p_negocio_id: string }
+        Returns: Json
+      }
+      obtener_cita_pago_interno: {
+        Args: { p_token: string }
         Returns: Json
       }
       obtener_cita_por_token: { Args: { p_token: string }; Returns: Json }
@@ -1322,6 +1425,7 @@ export type Database = {
     Enums: {
       estado_cita:
         | "pendiente"
+        | "pendiente_pago"
         | "confirmada"
         | "completada"
         | "cancelada_cliente"
@@ -1464,6 +1568,7 @@ export const Constants = {
     Enums: {
       estado_cita: [
         "pendiente",
+        "pendiente_pago",
         "confirmada",
         "completada",
         "cancelada_cliente",

@@ -12,6 +12,7 @@ import type {
   BillingProvider,
   CreateCheckoutParams,
   CreatePortalParams,
+  VerifiedCitaDepositEvent,
   VerifiedPaymentEvent,
   VerifiedWebhookResult,
 } from './billing-provider.interface';
@@ -811,6 +812,41 @@ export class OnvoBillingProvider implements BillingProvider, OnModuleInit {
       };
 
       // Evita doble acreditación cuando el PaymentIntent proviene de una Checkout Session
+      if (meta['flow'] === 'cita_deposit') {
+        const citaId = meta['cita_id'] ?? '';
+        const negocioId = meta['negocio_id'] ?? '';
+        if (!citaId || !negocioId) {
+          return { kind: 'ignored', provider: 'onvo', eventId, eventType };
+        }
+        const minorAmount =
+          typeof pi.amount === 'number'
+            ? pi.amount
+            : typeof obj['amount'] === 'number'
+              ? obj['amount']
+              : 0;
+        const monto = Number((minorAmount / 100).toFixed(2));
+        const moneda = String(pi.currency ?? meta['expected_currency'] ?? 'CRC')
+          .trim()
+          .toUpperCase();
+        const metodo =
+          meta['metodo'] ||
+          (pi.paymentMethod?.type === 'mobile_number' ? 'sinpe' : 'tarjeta');
+        const resolvedId = pi.id ?? objId;
+
+        return {
+          kind: 'cita_deposit',
+          provider: 'onvo',
+          eventId: `onvo_cita_pi:${resolvedId}`,
+          eventType: `payment_intent.succeeded:cita_deposit:${metodo}`,
+          citaId,
+          negocioId,
+          monto,
+          moneda,
+          metodo,
+          paymentIntentId: resolvedId,
+        };
+      }
+
       if (meta['flow'] !== 'direct_intent') {
         return { kind: 'ignored', provider: 'onvo', eventId, eventType };
       }
@@ -961,5 +997,177 @@ export class OnvoBillingProvider implements BillingProvider, OnModuleInit {
     } catch {
       return { brand: null, last4: null };
     }
+  }
+
+  // ---- Adelantos/señas de citas (Fase 4) ----
+  async createDepositPaymentIntent(
+    params: {
+      citaId: string;
+      negocioId: string;
+      negocioNombre: string;
+      servicioNombre: string;
+      monto: number;
+      moneda: string;
+      tokenAcceso: string;
+    },
+    metodo: 'tarjeta' | 'sinpe',
+  ): Promise<{ paymentIntentId: string; status: string; amount: number; currency: string }> {
+    this.requireSecretKey();
+    const currency = params.moneda.trim().toUpperCase();
+    const unitAmount = Math.round(params.monto * 100);
+    const timeBucket = Math.floor(Date.now() / 60_000);
+    const idempotencyKey = createHash('sha256')
+      .update(`cita:${params.citaId}:${metodo}:${timeBucket}`)
+      .digest('hex');
+
+    const intent = await this.onvoRequest<OnvoPaymentIntentResponse>('/v1/payment-intents', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify({
+        amount: unitAmount,
+        currency,
+        description: `Seña ${params.servicioNombre} · ${params.negocioNombre}`,
+        metadata: {
+          flow: 'cita_deposit',
+          cita_id: params.citaId,
+          negocio_id: params.negocioId,
+          token_acceso: params.tokenAcceso,
+          metodo,
+          expected_amount: String(params.monto),
+          expected_currency: currency,
+        },
+      }),
+    });
+
+    if (typeof intent.id !== 'string' || !intent.id) {
+      throw new BadRequestException({
+        code: 'INTENT_SIN_ID',
+        message: 'No se pudo iniciar el pago de la seña en ONVO Pay.',
+      });
+    }
+
+    return {
+      paymentIntentId: intent.id,
+      status: intent.status ?? 'requires_payment_method',
+      amount: params.monto,
+      currency,
+    };
+  }
+
+  async initiateDepositSinpe(
+    params: {
+      citaId: string;
+      negocioId: string;
+      negocioNombre: string;
+      servicioNombre: string;
+      monto: number;
+      moneda: string;
+      tokenAcceso: string;
+    },
+    input: {
+      phoneNumber: string;
+      identificationType: number;
+      identification: string;
+      holderName: string;
+      email: string;
+    },
+  ): Promise<{
+    paymentIntentId: string;
+    status: string;
+    amount: number;
+    currency: string;
+    destinationPhone: string;
+    mode: 'test' | 'live' | 'unconfigured';
+  }> {
+    const phone = this.normalizeCrPhone(input.phoneNumber);
+    const intent = await this.createDepositPaymentIntent(params, 'sinpe');
+
+    const pm = await this.onvoRequest<OnvoPaymentMethodResponse>('/v1/payment-methods', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: 'mobile_number',
+        mobileNumber: {
+          number: phone,
+          identification: input.identification.trim(),
+          identificationType: input.identificationType,
+        },
+        billing: {
+          name: input.holderName.trim(),
+          email: input.email.trim(),
+        },
+      }),
+    });
+
+    if (typeof pm.id !== 'string' || !pm.id) {
+      throw new BadRequestException({
+        code: 'ONVO_API_ERROR',
+        message: 'No se pudo registrar el método SINPE Móvil en ONVO Pay.',
+      });
+    }
+
+    const confirmed = await this.onvoRequest<OnvoPaymentIntentResponse>(
+      `/v1/payment-intents/${encodeURIComponent(intent.paymentIntentId)}/confirm`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ paymentMethodId: pm.id }),
+      },
+    );
+
+    return {
+      paymentIntentId: intent.paymentIntentId,
+      status: confirmed.status ?? 'processing',
+      amount: params.monto,
+      currency: intent.currency,
+      destinationPhone: this.sinpeDestination,
+      mode: this.getMode(),
+    };
+  }
+
+  async fetchAndVerifyDepositIntent(
+    paymentIntentId: string,
+    expectedCitaId: string,
+  ): Promise<{ status: string; deposit: VerifiedCitaDepositEvent | null }> {
+    const pi = await this.onvoRequest<OnvoPaymentIntentResponse>(
+      `/v1/payment-intents/${encodeURIComponent(paymentIntentId)}`,
+    );
+
+    const meta = pi.metadata ?? {};
+    if (meta['flow'] !== 'cita_deposit' || meta['cita_id'] !== expectedCitaId) {
+      throw new ForbiddenException({
+        code: 'NO_AUTORIZADO',
+        message: 'La orden de pago no corresponde a esta cita.',
+      });
+    }
+
+    const status = String(pi.status ?? 'unknown');
+    if (status !== 'succeeded') {
+      return { status, deposit: null };
+    }
+
+    const minorAmount = typeof pi.amount === 'number' ? pi.amount : 0;
+    const monto = Number((minorAmount / 100).toFixed(2));
+    const moneda = String(pi.currency ?? meta['expected_currency'] ?? 'CRC')
+      .trim()
+      .toUpperCase();
+    const metodo =
+      meta['metodo'] ||
+      (pi.paymentMethod?.type === 'mobile_number' ? 'sinpe' : 'tarjeta');
+    const resolvedId = pi.id ?? paymentIntentId;
+
+    return {
+      status: 'succeeded',
+      deposit: {
+        kind: 'cita_deposit',
+        provider: 'onvo',
+        eventId: `onvo_cita_pi:${resolvedId}`,
+        eventType: `payment_intent.succeeded:cita_deposit:${metodo}`,
+        citaId: expectedCitaId,
+        negocioId: meta['negocio_id'] ?? '',
+        monto,
+        moneda,
+        metodo,
+        paymentIntentId: resolvedId,
+      },
+    };
   }
 }

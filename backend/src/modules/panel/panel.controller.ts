@@ -74,7 +74,7 @@ export class PanelController {
       .getUserClient(token)
       .from('citas')
       .select(
-        'id, inicio_ts, fin_ts, ocupado_hasta, estado, origen, servicio_nombre_snapshot, duracion_congelada, precio_congelado, notas_cliente, notas_internas, clientes(id, nombre, whatsapp), profesionales(id, nombre)',
+        'id, inicio_ts, fin_ts, ocupado_hasta, estado, origen, servicio_nombre_snapshot, duracion_congelada, precio_congelado, adelanto_requerido, adelanto_pagado, expira_pago_en, notas_cliente, notas_internas, clientes(id, nombre, whatsapp), profesionales(id, nombre)',
       )
       .eq('negocio_id', negocioId)
       .order('inicio_ts', { ascending: true });
@@ -149,6 +149,9 @@ export class PanelController {
         precio: dto.precio,
         orden: dto.orden ?? 0,
         activo: dto.activo ?? true,
+        requiere_adelanto: dto.requiereAdelanto ?? false,
+        adelanto_tipo: dto.adelantoTipo ?? 'fijo',
+        adelanto_valor: dto.adelantoValor ?? 0,
       })
       .select()
       .single();
@@ -174,6 +177,9 @@ export class PanelController {
         ...(dto.precio !== undefined ? { precio: dto.precio } : {}),
         ...(dto.orden !== undefined ? { orden: dto.orden } : {}),
         ...(dto.activo !== undefined ? { activo: dto.activo } : {}),
+        ...(dto.requiereAdelanto !== undefined ? { requiere_adelanto: dto.requiereAdelanto } : {}),
+        ...(dto.adelantoTipo !== undefined ? { adelanto_tipo: dto.adelantoTipo } : {}),
+        ...(dto.adelantoValor !== undefined ? { adelanto_valor: dto.adelantoValor } : {}),
       })
       .eq('id', id)
       .select()
@@ -533,5 +539,19 @@ export class PanelController {
       .rpc('listar_recordatorios_panel', { p_negocio_id: negocioId });
     throwIfSupabaseError(error);
     return data;
+  }
+
+  @Get('pagos-citas')
+  @ApiOperation({ summary: 'Listar adelantos/señas registrados de citas del negocio' })
+  async listarPagosCitas(@Query('negocioId') negocioId: string, @AccessToken() token: string) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .from('pagos_cita')
+      .select('id, cita_id, monto, moneda, provider, metodo, provider_payment_intent_id, estado, pagado_en, created_at, citas(servicio_nombre_snapshot, inicio_ts, clientes(nombre))')
+      .eq('negocio_id', negocioId)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    throwIfSupabaseError(error);
+    return data ?? [];
   }
 }

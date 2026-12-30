@@ -64,22 +64,46 @@ export class AuthService {
     return this.login(creds);
   }
 
-  async getMe(user: User, accessToken: string) {
+  async getMe(user: User, accessToken: string, requestedNegocioId?: string) {
     const client = this.supabase.getUserClient(accessToken);
 
-    const [superAdminRes, miembroRes] = await Promise.all([
+    const [superAdminRes, miembrosRes] = await Promise.all([
       client.from('super_admins').select('user_id').eq('user_id', user.id).maybeSingle(),
       client
         .from('miembros_negocio')
-        .select('*')
+        .select('id, negocio_id, rol, activo, created_at, negocios(id, nombre, slug, activo)')
         .eq('user_id', user.id)
         .eq('activo', true)
-        .limit(1)
-        .maybeSingle(),
+        .order('created_at', { ascending: true }),
     ]);
 
     const isSuperAdmin = Boolean(superAdminRes.data);
-    const miembro = miembroRes.data ?? null;
+    const miembros = miembrosRes.data ?? [];
+    const negocios = miembros
+      .filter((m) => Boolean(m.negocios))
+      .map((m) => {
+        const neg = m.negocios as unknown as {
+          id: string;
+          nombre: string;
+          slug: string;
+          activo: boolean;
+        };
+        return {
+          id: neg.id,
+          nombre: neg.nombre,
+          slug: neg.slug,
+          rol: m.rol,
+          activo: neg.activo,
+        };
+      });
+
+    const selected =
+      (requestedNegocioId ? miembros.find((m) => m.negocio_id === requestedNegocioId) : null) ??
+      miembros[0] ??
+      null;
+    const miembro = selected
+      ? { id: selected.id, negocio_id: selected.negocio_id, rol: selected.rol }
+      : null;
 
     if (!miembro) {
       return {
@@ -87,6 +111,7 @@ export class AuthService {
         isSuperAdmin,
         miembro: null,
         miProfesionalId: null,
+        negocios: [],
         negocio: null,
         suscripcion: null,
         plan: null,
@@ -149,6 +174,7 @@ export class AuthService {
       isSuperAdmin,
       miembro,
       miProfesionalId: miProfRes.data?.id ?? null,
+      negocios,
       negocio,
       suscripcion,
       plan,

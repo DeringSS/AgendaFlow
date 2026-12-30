@@ -110,6 +110,22 @@ export class ServicioDto {
   @IsOptional()
   @IsBoolean()
   activo?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  requiereAdelanto?: boolean;
+
+  @ApiPropertyOptional({ enum: ['fijo', 'porcentaje'] })
+  @IsOptional()
+  @IsIn(['fijo', 'porcentaje'])
+  adelantoTipo?: 'fijo' | 'porcentaje';
+
+  @ApiPropertyOptional({ example: 25 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  adelantoValor?: number;
 }
 
 export class ActualizarServicioDto {
@@ -155,6 +171,22 @@ export class ActualizarServicioDto {
   @IsOptional()
   @IsBoolean()
   activo?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  requiereAdelanto?: boolean;
+
+  @ApiPropertyOptional({ enum: ['fijo', 'porcentaje'] })
+  @IsOptional()
+  @IsIn(['fijo', 'porcentaje'])
+  adelantoTipo?: 'fijo' | 'porcentaje';
+
+  @ApiPropertyOptional({ example: 25 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  adelantoValor?: number;
 }
 
 export class ProfesionalDto {
@@ -357,6 +389,11 @@ export class ActualizarNegocioDto {
   @IsOptional()
   @IsBoolean()
   confirmacion_automatica?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  ocultar_branding?: boolean;
 }
 
 export class CrearInvitacionDto {

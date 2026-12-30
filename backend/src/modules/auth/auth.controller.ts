@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { User } from '@supabase/supabase-js';
 import { Public } from '../../common/decorators/public.decorator';
@@ -35,7 +35,11 @@ export class AuthController {
   @Get('me')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Obtener perfil, rol, negocio y estado de suscripción actual' })
-  me(@CurrentUser() user: User, @AccessToken() token: string) {
-    return this.authService.getMe(user, token);
+  me(
+    @CurrentUser() user: User,
+    @AccessToken() token: string,
+    @Query('negocioId') negocioId?: string,
+  ) {
+    return this.authService.getMe(user, token, negocioId);
   }
 }

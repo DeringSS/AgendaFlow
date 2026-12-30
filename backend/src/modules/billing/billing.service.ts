@@ -16,6 +16,7 @@ import type {
   BillingProvider,
   BillingProviderName,
   CreateCheckoutParams,
+  VerifiedCitaDepositEvent,
   VerifiedPaymentEvent,
 } from './providers/billing-provider.interface';
 import { StripeBillingProvider } from './providers/stripe-billing.provider';
@@ -411,6 +412,11 @@ export class BillingService {
       return { received: true, status: 'processed', result: data };
     }
 
+    if (parsed.kind === 'cita_deposit') {
+      const data = await this.persistVerifiedCitaDeposit(parsed);
+      return { received: true, status: 'processed', result: data };
+    }
+
     const { data, error } = await serviceClient.rpc('billing_procesar_estado_webhook', {
       p_provider: parsed.provider,
       p_event_id: parsed.eventId,
@@ -436,6 +442,134 @@ export class BillingService {
       ),
     );
     return { received: true, status: 'processed', result: data };
+  }
+
+  // ---- Adelantos/señas de citas públicas (Fase 4) ----
+  getDepositPaymentStatus() {
+    return {
+      onvoConfigured: this.onvoProvider.isConfigured() && this.supabase.hasServiceClient(),
+      onvoPublishableKeyReady: this.onvoProvider.hasPublishableKey(),
+      mode: this.onvoProvider.getMode(),
+    };
+  }
+
+  private async loadPayableCitaByToken(token: string) {
+    const serviceClient = this.supabase.getServiceClient();
+    const { data, error } = await serviceClient.rpc('obtener_cita_pago_interno', {
+      p_token: token,
+    });
+    throwIfSupabaseError(error);
+    if (!data || typeof data !== 'object') {
+      throw new NotFoundException({
+        code: 'CITA_NO_ENCONTRADA',
+        message: 'No encontramos la cita solicitada.',
+      });
+    }
+    const row = data as Record<string, unknown>;
+    const adelanto = Number(row['adelanto_requerido'] ?? 0);
+    const pagado = Number(row['adelanto_pagado'] ?? 0);
+    const estado = String(row['estado'] ?? '');
+    const expira = row['expira_pago_en'] ? String(row['expira_pago_en']) : null;
+
+    if (adelanto <= 0) {
+      throw new BadRequestException({
+        code: 'PAGO_NO_REQUERIDO',
+        message: 'Esta cita no requiere pago de adelanto.',
+      });
+    }
+    if (pagado >= adelanto || estado !== 'pendiente_pago') {
+      throw new BadRequestException({
+        code: 'ADELANTO_YA_PAGADO',
+        message: 'El adelanto de esta cita ya fue pagado o la cita no está pendiente de pago.',
+      });
+    }
+    if (expira && new Date(expira).getTime() <= Date.now()) {
+      throw new BadRequestException({
+        code: 'PAGO_EXPIRADO',
+        message: 'El plazo para pagar el adelanto de esta cita expiró.',
+      });
+    }
+
+    return {
+      citaId: String(row['cita_id']),
+      negocioId: String(row['negocio_id']),
+      negocioNombre: String(row['negocio_nombre']),
+      servicioNombre: String(row['servicio']),
+      monto: adelanto,
+      moneda: String(row['moneda'] ?? 'CRC'),
+      tokenAcceso: String(row['token_acceso']),
+    };
+  }
+
+  private async persistVerifiedCitaDeposit(deposit: VerifiedCitaDepositEvent) {
+    const serviceClient = this.supabase.getServiceClient();
+    const { data, error } = await serviceClient.rpc('confirmar_pago_cita_webhook', {
+      p_cita_id: deposit.citaId,
+      p_negocio_id: deposit.negocioId,
+      p_monto: deposit.monto,
+      p_moneda: deposit.moneda,
+      p_metodo: deposit.metodo,
+      p_payment_intent_id: deposit.paymentIntentId,
+    });
+    throwIfSupabaseError(error);
+    return data;
+  }
+
+  async createCitaDepositCardIntent(token: string) {
+    const publicKey = this.onvoProvider.getPublishableKey();
+    if (!publicKey) {
+      throw new ServiceUnavailableException({
+        code: 'ONVO_PUBLIC_KEY_FALTANTE',
+        message: 'El pago con tarjeta en línea no está habilitado todavía.',
+      });
+    }
+    const cita = await this.loadPayableCitaByToken(token);
+    const intent = await this.onvoProvider.createDepositPaymentIntent(cita, 'tarjeta');
+    return {
+      paymentIntentId: intent.paymentIntentId,
+      publicKey,
+      amount: intent.amount,
+      currency: intent.currency,
+      mode: this.onvoProvider.getMode(),
+    };
+  }
+
+  async createCitaDepositSinpe(
+    token: string,
+    input: {
+      phoneNumber: string;
+      identificationType: number;
+      identification: string;
+      holderName: string;
+      email: string;
+    },
+  ) {
+    const cita = await this.loadPayableCitaByToken(token);
+    return this.onvoProvider.initiateDepositSinpe(cita, input);
+  }
+
+  async confirmCitaDepositIntent(token: string, paymentIntentId: string) {
+    const serviceClient = this.supabase.getServiceClient();
+    const { data: citaRaw, error } = await serviceClient.rpc('obtener_cita_pago_interno', {
+      p_token: token,
+    });
+    throwIfSupabaseError(error);
+    if (!citaRaw || typeof citaRaw !== 'object') {
+      throw new NotFoundException({
+        code: 'CITA_NO_ENCONTRADA',
+        message: 'No encontramos la cita solicitada.',
+      });
+    }
+    const citaId = String((citaRaw as Record<string, unknown>)['cita_id']);
+    const { status, deposit } = await this.onvoProvider.fetchAndVerifyDepositIntent(
+      paymentIntentId,
+      citaId,
+    );
+    if (!deposit) {
+      return { confirmed: false, status };
+    }
+    const result = await this.persistVerifiedCitaDeposit(deposit);
+    return { confirmed: true, status: 'succeeded', result };
   }
 
   async listAuditLog(accessToken: string, negocioId?: string) {

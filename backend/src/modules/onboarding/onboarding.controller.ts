@@ -63,4 +63,20 @@ export class OnboardingController {
     throwIfSupabaseError(error);
     return { negocioId: data };
   }
+
+  @Post('sucursal')
+  @ApiOperation({ summary: 'Crear una nueva sucursal para un owner existente' })
+  async crearSucursal(@Body() dto: RegistrarNegocioDto, @AccessToken() token: string) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .rpc('crear_sucursal', {
+        p_nombre: dto.nombre,
+        p_slug: dto.slug,
+        p_whatsapp: dto.whatsapp ?? undefined,
+        p_nombre_profesional: dto.nombreProfesional ?? undefined,
+      });
+
+    throwIfSupabaseError(error);
+    return { negocioId: data };
+  }
 }

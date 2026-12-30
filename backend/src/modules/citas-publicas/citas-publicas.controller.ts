@@ -1,6 +1,6 @@
 import { Body, Controller, Get, NotFoundException, Param, Post } from '@nestjs/common';
 import { ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
-import { IsISO8601, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsInt, IsISO8601, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 import { Public } from '../../common/decorators/public.decorator';
 import { SupabaseService } from '../../config/supabase.service';
 import { throwIfSupabaseError } from '../../common/filters/supabase-exception.filter';
@@ -22,6 +22,20 @@ class ReprogramarCitaDto {
   @IsOptional()
   @IsUUID()
   profesionalId?: string;
+}
+
+class CrearResenaDto {
+  @ApiProperty({ minimum: 1, maximum: 5, example: 5 })
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  calificacion!: number;
+
+  @ApiPropertyOptional({ example: 'Excelente atención y puntualidad' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(400)
+  comentario?: string;
 }
 
 @ApiTags('Citas por Token')
@@ -70,6 +84,21 @@ export class CitasPublicasController {
         p_token: token,
         p_nuevo_inicio: dto.inicio,
         p_nuevo_profesional_id: dto.profesionalId ?? undefined,
+      });
+
+    throwIfSupabaseError(error);
+    return data;
+  }
+
+  @Post(':token/resena')
+  @ApiOperation({ summary: 'Enviar una reseña verificada para una cita completada' })
+  async createReview(@Param('token') token: string, @Body() dto: CrearResenaDto) {
+    const { data, error } = await this.supabase
+      .getAnonClient()
+      .rpc('crear_resena_por_token', {
+        p_token: token,
+        p_calificacion: dto.calificacion,
+        p_comentario: dto.comentario ?? undefined,
       });
 
     throwIfSupabaseError(error);

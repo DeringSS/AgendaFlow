@@ -337,6 +337,269 @@ export type Database = {
           },
         ]
       }
+      invitaciones_miembro: {
+        Row: {
+          aceptada_en: string | null
+          aceptada_por: string | null
+          creada_por: string | null
+          created_at: string
+          email: string
+          estado: string
+          expira_en: string
+          id: string
+          negocio_id: string
+          profesional_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          aceptada_en?: string | null
+          aceptada_por?: string | null
+          creada_por?: string | null
+          created_at?: string
+          email: string
+          estado?: string
+          expira_en?: string
+          id?: string
+          negocio_id: string
+          profesional_id: string
+          token?: string
+        }
+        Update: {
+          aceptada_en?: string | null
+          aceptada_por?: string | null
+          creada_por?: string | null
+          created_at?: string
+          email?: string
+          estado?: string
+          expira_en?: string
+          id?: string
+          negocio_id?: string
+          profesional_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitaciones_miembro_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invitaciones_miembro_profesional_id_fkey"
+            columns: ["profesional_id"]
+            isOneToOne: false
+            referencedRelation: "profesionales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lista_espera: {
+        Row: {
+          created_at: string
+          email: string | null
+          estado: string
+          fecha_deseada: string
+          id: string
+          negocio_id: string
+          nombre: string
+          notas: string | null
+          notificado_en: string | null
+          profesional_id: string | null
+          servicio_id: string
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          estado?: string
+          fecha_deseada: string
+          id?: string
+          negocio_id: string
+          nombre: string
+          notas?: string | null
+          notificado_en?: string | null
+          profesional_id?: string | null
+          servicio_id: string
+          whatsapp: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          estado?: string
+          fecha_deseada?: string
+          id?: string
+          negocio_id?: string
+          nombre?: string
+          notas?: string | null
+          notificado_en?: string | null
+          profesional_id?: string | null
+          servicio_id?: string
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lista_espera_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lista_espera_profesional_id_fkey"
+            columns: ["profesional_id"]
+            isOneToOne: false
+            referencedRelation: "profesionales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lista_espera_servicio_id_fkey"
+            columns: ["servicio_id"]
+            isOneToOne: false
+            referencedRelation: "servicios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notificaciones_cita: {
+        Row: {
+          canal: string
+          cita_id: string | null
+          created_at: string
+          destinatario: string
+          enviado_en: string | null
+          error_detalle: string | null
+          estado: string
+          id: string
+          lista_espera_id: string | null
+          mensaje: string | null
+          negocio_id: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          canal: string
+          cita_id?: string | null
+          created_at?: string
+          destinatario: string
+          enviado_en?: string | null
+          error_detalle?: string | null
+          estado?: string
+          id?: string
+          lista_espera_id?: string | null
+          mensaje?: string | null
+          negocio_id: string
+          tipo: string
+        }
+        Update: {
+          canal?: string
+          cita_id?: string | null
+          created_at?: string
+          destinatario?: string
+          enviado_en?: string | null
+          error_detalle?: string | null
+          estado?: string
+          id?: string
+          lista_espera_id?: string | null
+          mensaje?: string | null
+          negocio_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificaciones_cita_cita_id_fkey"
+            columns: ["cita_id"]
+            isOneToOne: false
+            referencedRelation: "citas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notificaciones_cita_lista_espera_id_fkey"
+            columns: ["lista_espera_id"]
+            isOneToOne: false
+            referencedRelation: "lista_espera"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notificaciones_cita_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resenas: {
+        Row: {
+          calificacion: number
+          cita_id: string
+          cliente_nombre: string
+          comentario: string | null
+          created_at: string
+          id: string
+          negocio_id: string
+          profesional_id: string | null
+          servicio_id: string | null
+          visible: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          calificacion: number
+          cita_id: string
+          cliente_nombre: string
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          negocio_id: string
+          profesional_id?: string | null
+          servicio_id?: string | null
+          visible?: boolean
+        }
+        Update: {
+          calificacion?: number
+          cita_id?: string
+          cliente_nombre?: string
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          negocio_id?: string
+          profesional_id?: string | null
+          servicio_id?: string | null
+          visible?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resenas_cita_id_fkey"
+            columns: ["cita_id"]
+            isOneToOne: true
+            referencedRelation: "citas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resenas_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resenas_profesional_id_fkey"
+            columns: ["profesional_id"]
+            isOneToOne: false
+            referencedRelation: "profesionales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resenas_servicio_id_fkey"
+            columns: ["servicio_id"]
+            isOneToOne: false
+            referencedRelation: "servicios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       miembros_negocio: {
         Row: {
           activo: boolean
@@ -814,6 +1077,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aceptar_invitacion_profesional: {
+        Args: { p_token: string }
+        Returns: Json
+      }
       billing_procesar_estado_webhook: {
         Args: {
           p_cancel_at_period_end?: boolean
@@ -896,6 +1163,22 @@ export type Database = {
         }
         Returns: Json
       }
+      crear_invitacion_profesional: {
+        Args: {
+          p_email: string
+          p_negocio_id: string
+          p_profesional_id: string
+        }
+        Returns: Json
+      }
+      crear_resena_por_token: {
+        Args: {
+          p_calificacion: number
+          p_comentario?: string
+          p_token: string
+        }
+        Returns: Json
+      }
       guardar_horario_semanal: {
         Args: { p_intervalos: Json; p_profesional_id: string }
         Returns: undefined
@@ -916,6 +1199,10 @@ export type Database = {
           ultimo_servicio: string | null
           whatsapp: string
         }[]
+      }
+      listar_recordatorios_panel: {
+        Args: { p_negocio_id: string }
+        Returns: Json
       }
       obtener_cita_por_token: { Args: { p_token: string }; Returns: Json }
       obtener_dias_disponibles: {
@@ -941,7 +1228,28 @@ export type Database = {
           inicio: string
         }[]
       }
+      obtener_invitacion_por_token: {
+        Args: { p_token: string }
+        Returns: Json
+      }
       obtener_portal: { Args: { p_slug: string }; Returns: Json }
+      obtener_recordatorios_pendientes: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      unirse_lista_espera: {
+        Args: {
+          p_email?: string
+          p_fecha: string
+          p_nombre: string
+          p_notas?: string
+          p_profesional_id?: string
+          p_servicio_id: string
+          p_slug: string
+          p_whatsapp: string
+        }
+        Returns: Json
+      }
       rango_horas_multirange: {
         Args: Record<PropertyKey, never>
         Returns: unknown

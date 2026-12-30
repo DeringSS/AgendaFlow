@@ -86,6 +86,7 @@ export class AuthService {
         user: { id: user.id, email: user.email, userMetadata: user.user_metadata },
         isSuperAdmin,
         miembro: null,
+        miProfesionalId: null,
         negocio: null,
         suscripcion: null,
         plan: null,
@@ -96,7 +97,7 @@ export class AuthService {
       };
     }
 
-    const [negocioRes, suscripcionRes, profCountRes] = await Promise.all([
+    const [negocioRes, suscripcionRes, profCountRes, miProfRes] = await Promise.all([
       client.from('negocios').select('*').eq('id', miembro.negocio_id).maybeSingle(),
       client.from('suscripciones').select('*').eq('negocio_id', miembro.negocio_id).maybeSingle(),
       client
@@ -104,6 +105,13 @@ export class AuthService {
         .select('id', { count: 'exact', head: true })
         .eq('negocio_id', miembro.negocio_id)
         .eq('activo', true),
+      client
+        .from('profesionales')
+        .select('id')
+        .eq('negocio_id', miembro.negocio_id)
+        .eq('user_id', user.id)
+        .eq('activo', true)
+        .maybeSingle(),
     ]);
 
     const negocio = negocioRes.data ?? null;
@@ -140,6 +148,7 @@ export class AuthService {
       user: { id: user.id, email: user.email, userMetadata: user.user_metadata },
       isSuperAdmin,
       miembro,
+      miProfesionalId: miProfRes.data?.id ?? null,
       negocio,
       suscripcion,
       plan,

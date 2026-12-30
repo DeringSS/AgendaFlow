@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import {
+  IsDateString,
+  IsEmail,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class DiasDisponiblesQueryDto {
   @ApiProperty()
@@ -62,6 +70,45 @@ export class CrearCitaPublicaDto {
   profesionalId?: string;
 
   @ApiPropertyOptional({ example: 'Degradado bajo' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  notas?: string;
+}
+
+export class UnirseListaEsperaDto {
+  @ApiProperty()
+  @IsUUID()
+  servicioId: string;
+
+  @ApiProperty({ example: '2026-12-31' })
+  @IsDateString()
+  fecha: string;
+
+  @ApiProperty({ example: 'Sofía Vargas' })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  nombre: string;
+
+  @ApiProperty({ example: '88887766' })
+  @IsString()
+  @MinLength(8)
+  @MaxLength(20)
+  whatsapp: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  profesionalId?: string;
+
+  @ApiPropertyOptional({ example: 'sofia@correo.com' })
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(160)
+  email?: string;
+
+  @ApiPropertyOptional({ example: 'Prefiero en la mañana' })
   @IsOptional()
   @IsString()
   @MaxLength(300)

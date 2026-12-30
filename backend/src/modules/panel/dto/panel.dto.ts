@@ -4,6 +4,7 @@ import {
   IsArray,
   IsBoolean,
   IsDateString,
+  IsEmail,
   IsIn,
   IsInt,
   IsNumber,
@@ -356,4 +357,31 @@ export class ActualizarNegocioDto {
   @IsOptional()
   @IsBoolean()
   confirmacion_automatica?: boolean;
+}
+
+export class CrearInvitacionDto {
+  @ApiProperty()
+  @IsUUID()
+  negocioId: string;
+
+  @ApiProperty()
+  @IsUUID()
+  profesionalId: string;
+
+  @ApiProperty({ example: 'barbero@tu-negocio.com' })
+  @IsEmail()
+  @MaxLength(160)
+  email: string;
+}
+
+export class ActualizarEstadoListaEsperaDto {
+  @ApiProperty({ enum: ['esperando', 'notificado', 'reservado', 'expirado'] })
+  @IsIn(['esperando', 'notificado', 'reservado', 'expirado'])
+  estado: 'esperando' | 'notificado' | 'reservado' | 'expirado';
+}
+
+export class ActualizarResenaDto {
+  @ApiProperty()
+  @IsBoolean()
+  visible: boolean;
 }

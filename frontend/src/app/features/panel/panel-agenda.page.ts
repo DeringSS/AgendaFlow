@@ -138,18 +138,20 @@ function localYyyyMmDd(iso: string, zona: string): string {
             />
           </div>
 
-          <label for="agenda-prof" class="sr-only">Filtrar por profesional</label>
-          <select
-            id="agenda-prof"
-            [ngModel]="profesionalFilter()"
-            (ngModelChange)="profesionalFilter.set($event)"
-            class="af-input h-9 rounded-lg px-3 text-xs font-medium"
-          >
-            <option value="">Todos los profesionales</option>
-            @for (p of profesionales(); track p.id) {
-              <option [value]="p.id">{{ p.nombre }}</option>
-            }
-          </select>
+          @if (auth.esAdmin()) {
+            <label for="agenda-prof" class="sr-only">Filtrar por profesional</label>
+            <select
+              id="agenda-prof"
+              [ngModel]="profesionalFilter()"
+              (ngModelChange)="profesionalFilter.set($event)"
+              class="af-input h-9 rounded-lg px-3 text-xs font-medium"
+            >
+              <option value="">Todos los profesionales</option>
+              @for (p of profesionales(); track p.id) {
+                <option [value]="p.id">{{ p.nombre }}</option>
+              }
+            </select>
+          }
         </div>
 
         <div class="flex flex-wrap gap-1.5 border-t border-[var(--af-border)] pt-3">

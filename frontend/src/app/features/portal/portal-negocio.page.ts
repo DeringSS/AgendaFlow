@@ -31,7 +31,15 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                 {{ data.negocio.nombre.charAt(0).toUpperCase() }}
               </div>
               <div class="min-w-0 flex-1">
-                <h1 class="text-2xl font-bold tracking-tight">{{ data.negocio.nombre }}</h1>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h1 class="text-2xl font-bold tracking-tight">{{ data.negocio.nombre }}</h1>
+                  @if (data.resenas_resumen && data.resenas_resumen.total > 0) {
+                    <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-white ring-1 ring-white/30">
+                      ★ {{ data.resenas_resumen.promedio }}
+                      <span class="opacity-85">({{ data.resenas_resumen.total }})</span>
+                    </span>
+                  }
+                </div>
                 @if (data.negocio.descripcion) {
                   <p class="mt-1 text-sm text-white/90">{{ data.negocio.descripcion }}</p>
                 }
@@ -121,6 +129,43 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                         <p class="mt-0.5 text-xs text-[#524245]">{{ p.bio }}</p>
                       }
                     </div>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
+          @if (data.resenas && data.resenas.length > 0) {
+            <section class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-bold text-[#1B1113]">Reseñas verificadas</h2>
+                @if (data.resenas_resumen && data.resenas_resumen.total > 0) {
+                  <span class="font-mono text-xs font-semibold text-[#8F0417]">
+                    ★ {{ data.resenas_resumen.promedio }} · {{ data.resenas_resumen.total }}
+                    {{ data.resenas_resumen.total === 1 ? 'opinión' : 'opiniones' }}
+                  </span>
+                }
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                @for (r of data.resenas; track r.id) {
+                  <div class="af-card space-y-2 rounded-2xl p-4">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <p class="text-sm font-bold text-[#1B1113]">{{ r.cliente_nombre }}</p>
+                        <p class="text-[11px] text-[#6E5B5F]">
+                          {{ r.servicio_nombre ?? 'Cita completada' }}
+                          @if (r.profesional_nombre) {
+                            <span> · {{ r.profesional_nombre }}</span>
+                          }
+                        </p>
+                      </div>
+                      <span class="font-mono text-xs font-bold text-[#8F0417]">
+                        {{ '★'.repeat(r.calificacion) }}{{ '☆'.repeat(5 - r.calificacion) }}
+                      </span>
+                    </div>
+                    @if (r.comentario) {
+                      <p class="text-xs text-[#524245]">“{{ r.comentario }}”</p>
+                    }
                   </div>
                 }
               </div>

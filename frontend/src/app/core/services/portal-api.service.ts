@@ -2,7 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../config/environment';
-import type { CitaCreadaPublica, CitaToken, PortalPayload } from '../models/api.models';
+import type {
+  CitaCreadaPublica,
+  CitaToken,
+  InvitacionPublica,
+  PortalPayload,
+} from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
 export class PortalApiService {
@@ -94,6 +99,48 @@ export class PortalApiService {
         `${this.apiUrl}/citas/token/${encodeURIComponent(token)}/reprogramar`,
         { inicio, profesionalId: profesionalId || undefined },
       ),
+    );
+  }
+
+  crearResenaPorToken(
+    token: string,
+    calificacion: number,
+    comentario?: string,
+  ): Promise<CitaToken> {
+    return firstValueFrom(
+      this.http.post<CitaToken>(
+        `${this.apiUrl}/citas/token/${encodeURIComponent(token)}/resena`,
+        { calificacion, comentario: comentario?.trim() || undefined },
+      ),
+    );
+  }
+
+  unirseListaEspera(
+    slug: string,
+    payload: {
+      servicioId: string;
+      fecha: string;
+      nombre: string;
+      whatsapp: string;
+      profesionalId?: string;
+      email?: string;
+      notas?: string;
+    },
+  ): Promise<{ id: string; fecha_deseada: string; estado: string; servicio: string; negocio_nombre: string }> {
+    return firstValueFrom(
+      this.http.post<{
+        id: string;
+        fecha_deseada: string;
+        estado: string;
+        servicio: string;
+        negocio_nombre: string;
+      }>(`${this.apiUrl}/portal/${encodeURIComponent(slug)}/lista-espera`, payload),
+    );
+  }
+
+  obtenerInvitacionPorToken(token: string): Promise<InvitacionPublica> {
+    return firstValueFrom(
+      this.http.get<InvitacionPublica>(`${this.apiUrl}/invitaciones/${encodeURIComponent(token)}`),
     );
   }
 }

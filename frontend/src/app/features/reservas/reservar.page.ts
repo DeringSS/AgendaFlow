@@ -249,7 +249,7 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
                   <p class="py-6 text-center text-sm text-[#6E5B5F]">Calculando horarios...</p>
                 } @else if (horasDisponibles().length === 0) {
                   <p class="py-6 text-center text-sm text-[#524245]">
-                    Ya no quedan espacios libres ese día. Elegí otra fecha.
+                    Ya no quedan espacios libres ese día. Elegí otra fecha o anotate en la lista de espera.
                   </p>
                 } @else {
                   <div class="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
@@ -271,6 +271,109 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
                 }
               </div>
             }
+
+            <!-- Lista de espera -->
+            <div class="af-card rounded-2xl p-4">
+              @if (waitlistSent()) {
+                <div class="rounded-xl border border-[#B6DFD0] bg-[#EAF6F1] p-4 text-sm text-[#0F6B4B]">
+                  <p class="font-bold">¡Te anotamos en la lista de espera!</p>
+                  <p class="mt-0.5 text-xs">
+                    Si alguien cancela o se libera un espacio ese día, te avisaremos por WhatsApp.
+                  </p>
+                </div>
+              } @else if (!showWaitlist() && diasDisponibles().length > 0 && (!selectedFecha() || horasDisponibles().length > 0)) {
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-xs text-[#524245]">¿No encontrás una hora que te sirva?</p>
+                  <button
+                    type="button"
+                    (click)="abrirWaitlist()"
+                    class="text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline"
+                  >
+                    Anotate en la lista de espera →
+                  </button>
+                </div>
+              } @else {
+                <form [formGroup]="waitlistForm" (ngSubmit)="enviarWaitlist()" class="space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-bold text-[#1B1113]">Avisame si se libera un espacio</h3>
+                      <p class="text-xs text-[#524245]">
+                        Dejanos tus datos y te escribimos primero si se desocupa un lugar.
+                      </p>
+                    </div>
+                    @if (diasDisponibles().length > 0 && horasDisponibles().length > 0) {
+                      <button
+                        type="button"
+                        (click)="showWaitlist.set(false)"
+                        class="text-xs font-semibold text-[#6E5B5F] hover:text-[#1B1113]"
+                      >
+                        Cerrar
+                      </button>
+                    }
+                  </div>
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <div class="space-y-1">
+                      <label for="wl-fecha" class="block text-[11px] font-semibold uppercase tracking-wider text-[#524245]">Fecha deseada</label>
+                      <input
+                        id="wl-fecha"
+                        type="date"
+                        formControlName="fecha"
+                        class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
+                      />
+                    </div>
+                    <div class="space-y-1">
+                      <label for="wl-nombre" class="block text-[11px] font-semibold uppercase tracking-wider text-[#524245]">Tu nombre</label>
+                      <input
+                        id="wl-nombre"
+                        type="text"
+                        formControlName="nombre"
+                        placeholder="Ej. Sofía Vargas"
+                        class="af-input h-10 w-full rounded-xl px-3 text-sm"
+                      />
+                    </div>
+                    <div class="space-y-1">
+                      <label for="wl-wa" class="block text-[11px] font-semibold uppercase tracking-wider text-[#524245]">WhatsApp</label>
+                      <input
+                        id="wl-wa"
+                        type="tel"
+                        formControlName="whatsapp"
+                        placeholder="8888-7766"
+                        class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
+                      />
+                    </div>
+                    <div class="space-y-1">
+                      <label for="wl-email" class="block text-[11px] font-semibold uppercase tracking-wider text-[#524245]">Correo (opcional)</label>
+                      <input
+                        id="wl-email"
+                        type="email"
+                        formControlName="email"
+                        placeholder="vos@correo.com"
+                        class="af-input h-10 w-full rounded-xl px-3 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <div class="space-y-1">
+                    <label for="wl-notas" class="block text-[11px] font-semibold uppercase tracking-wider text-[#524245]">Preferencia horaria (opcional)</label>
+                    <input
+                      id="wl-notas"
+                      type="text"
+                      formControlName="notas"
+                      placeholder="Ej. Prefiero en la mañana"
+                      class="af-input h-10 w-full rounded-xl px-3 text-sm"
+                    />
+                  </div>
+                  <div class="flex justify-end">
+                    <button
+                      type="submit"
+                      [disabled]="waitlistForm.invalid || waitlistSubmitting()"
+                      class="af-btn-primary h-10 rounded-xl px-4 text-xs font-semibold disabled:opacity-50"
+                    >
+                      {{ waitlistSubmitting() ? 'Guardando...' : 'Unirme a la lista de espera' }}
+                    </button>
+                  </div>
+                </form>
+              }
+            </div>
           </section>
         }
 
@@ -405,6 +508,9 @@ export class ReservarPage implements OnInit {
   readonly selectedHora = signal<string | null>(null);
 
   readonly submitting = signal(false);
+  readonly showWaitlist = signal(false);
+  readonly waitlistSubmitting = signal(false);
+  readonly waitlistSent = signal(false);
 
   readonly formatPrecio = formatPrecio;
   readonly formatDuracion = formatDuracion;
@@ -428,6 +534,14 @@ export class ReservarPage implements OnInit {
   readonly form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
     whatsapp: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(20)]],
+    notas: ['', [Validators.maxLength(300)]],
+  });
+
+  readonly waitlistForm = this.fb.nonNullable.group({
+    fecha: ['', [Validators.required]],
+    nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
+    whatsapp: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(20)]],
+    email: ['', [Validators.email, Validators.maxLength(160)]],
     notas: ['', [Validators.maxLength(300)]],
   });
 
@@ -543,9 +657,15 @@ export class ReservarPage implements OnInit {
 
       const fechas = rows.map((r) => r.fecha);
       this.diasDisponibles.set(fechas);
+      this.waitlistSent.set(false);
+      this.waitlistForm.patchValue({
+        fecha: fechas[0] ?? desde,
+      });
 
       if (fechas.length > 0) {
         await this.selectFecha(fechas[0]);
+      } else {
+        this.showWaitlist.set(true);
       }
     } catch (err) {
       this.toast.error(getApiErrorMessage(err));
@@ -622,6 +742,49 @@ export class ReservarPage implements OnInit {
       }
     } finally {
       this.submitting.set(false);
+    }
+  }
+
+  abrirWaitlist(): void {
+    const p = this.portal();
+    this.waitlistSent.set(false);
+    this.waitlistForm.patchValue({
+      fecha:
+        this.selectedFecha() ||
+        this.diasDisponibles()[0] ||
+        hoyEnZona(p?.negocio.zona_horaria ?? 'America/Costa_Rica'),
+    });
+    this.showWaitlist.set(true);
+  }
+
+  async enviarWaitlist(): Promise<void> {
+    const srv = this.selectedServicio();
+    if (!srv || this.waitlistForm.invalid) return;
+    const raw = this.waitlistForm.getRawValue();
+    const whatsapp = normalizarWhatsappCR(raw.whatsapp);
+    if (!whatsapp) {
+      this.toast.error('Ingresá un número de WhatsApp válido.');
+      return;
+    }
+
+    this.waitlistSubmitting.set(true);
+    try {
+      await this.api.unirseListaEspera(this.slug(), {
+        servicioId: srv.id,
+        fecha: raw.fecha,
+        nombre: raw.nombre.trim(),
+        whatsapp,
+        profesionalId: this.selectedProfesional()?.id,
+        email: raw.email.trim() || undefined,
+        notas: raw.notas.trim() || undefined,
+      });
+      this.waitlistSent.set(true);
+      this.showWaitlist.set(false);
+      this.toast.success('¡Te anotamos en la lista de espera!');
+    } catch (err) {
+      this.toast.error(getApiErrorMessage(err));
+    } finally {
+      this.waitlistSubmitting.set(false);
     }
   }
 }

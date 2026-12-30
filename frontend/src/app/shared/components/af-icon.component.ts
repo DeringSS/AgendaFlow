@@ -18,7 +18,10 @@ export type AfIconName =
   | 'chat'
   | 'sparkles'
   | 'check'
-  | 'chart';
+  | 'chart'
+  | 'star'
+  | 'bell'
+  | 'mail';
 
 @Component({
   selector: 'app-icon',
@@ -115,6 +118,17 @@ export type AfIconName =
         @case ('chart') {
           <path d="M4 20h16" />
           <path d="M7 16v-5M12 16V6M17 16v-8" />
+        }
+        @case ('star') {
+          <path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6-4.4-4.3 6.1-.9L12 3.2z" />
+        }
+        @case ('bell') {
+          <path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 01-3.46 0" />
+        }
+        @case ('mail') {
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="M3 7l9 6 9-6" />
         }
       }
     </svg>

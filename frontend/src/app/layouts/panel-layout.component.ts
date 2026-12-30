@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
 import { ToastService } from '../core/services/toast.service';
@@ -10,6 +10,7 @@ interface PanelNavItem {
   label: string;
   icon: AfIconName;
   exact: boolean;
+  adminOnly?: boolean;
 }
 
 @Component({
@@ -32,7 +33,12 @@ interface PanelNavItem {
         </div>
 
         <nav aria-label="Navegación del panel" class="flex-1 space-y-1 p-3">
-          @for (item of desktopNav; track item.to) {
+          @if (auth.esProfesional()) {
+            <p class="mb-2 rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-2.5 py-1.5 text-[11px] font-semibold text-[#8F0417]">
+              Vista de profesional
+            </p>
+          }
+          @for (item of desktopNav(); track item.to) {
             <a
               [routerLink]="item.to"
               routerLinkActive="bg-[#FFE8EB] text-[#8F0417] border-[#FFA3AE] font-semibold"
@@ -84,12 +90,18 @@ interface PanelNavItem {
             {{ auth.negocio()?.nombre ?? 'AgendaFlow' }}
           </p>
           <div class="flex items-center gap-1.5">
-            <a
-              routerLink="/panel/suscripcion"
-              class="rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-2.5 py-1 text-xs font-semibold text-[#8F0417]"
-            >
-              Plan
-            </a>
+            @if (auth.esAdmin()) {
+              <a
+                routerLink="/panel/suscripcion"
+                class="rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-2.5 py-1 text-xs font-semibold text-[#8F0417]"
+              >
+                Plan
+              </a>
+            } @else {
+              <span class="rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-2 py-1 text-[10px] font-semibold text-[#8F0417]">
+                Profesional
+              </span>
+            }
             <button
               type="button"
               (click)="copyLink()"
@@ -118,14 +130,16 @@ interface PanelNavItem {
                   El panel está en modo solo lectura y las reservas públicas están pausadas. Tus datos siguen seguros.
                 </p>
               </div>
-              <a
-                routerLink="/panel/suscripcion"
-                class="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#92400E] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#78350F]"
-              >
-                Ver plan
-              </a>
+              @if (auth.esAdmin()) {
+                <a
+                  routerLink="/panel/suscripcion"
+                  class="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#92400E] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#78350F]"
+                >
+                  Ver plan
+                </a>
+              }
             </div>
-          } @else if (auth.enPeriodoGracia()) {
+          } @else if (auth.enPeriodoGracia() && auth.esAdmin()) {
             <div class="flex flex-col gap-3 rounded-xl border border-[#FFA3AE] bg-[#FFE8EB] p-4 text-[#5B0A14] sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p class="text-sm font-bold text-[#5B0A14]">
@@ -143,7 +157,7 @@ interface PanelNavItem {
                 Renovar ahora
               </a>
             </div>
-          } @else if (auth.porVencer()) {
+          } @else if (auth.porVencer() && auth.esAdmin()) {
             <div class="flex flex-col gap-3 rounded-xl border border-[#F2D39C] bg-[#FEF6E7] p-3.5 text-[#92400E] sm:flex-row sm:items-center sm:justify-between">
               <p class="text-xs font-medium">
                 Tu plan vence en <strong class="font-mono text-[#78350F]">{{ auth.diasRestantes() }}</strong>
@@ -164,9 +178,10 @@ interface PanelNavItem {
       <!-- Bottom Nav Mobile -->
       <nav
         aria-label="Navegación móvil del panel"
-        class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-[var(--af-border)] bg-white md:hidden"
+        class="fixed inset-x-0 bottom-0 z-20 grid border-t border-[var(--af-border)] bg-white md:hidden"
+        [class]="mobileNav().length === 4 ? 'grid-cols-4' : 'grid-cols-5'"
       >
-        @for (item of mobileNav; track item.to) {
+        @for (item of mobileNav(); track item.to) {
           <a
             [routerLink]="item.to"
             routerLinkActive="text-[#E11D3A] font-semibold"
@@ -186,25 +201,39 @@ export class PanelLayoutComponent {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
 
-  readonly desktopNav: PanelNavItem[] = [
+  private readonly allDesktopNav: PanelNavItem[] = [
     { to: '/panel', label: 'Hoy', icon: 'home', exact: true },
     { to: '/panel/agenda', label: 'Agenda', icon: 'calendar', exact: false },
-    { to: '/panel/servicios', label: 'Servicios', icon: 'scissors', exact: false },
-    { to: '/panel/profesionales', label: 'Profesionales', icon: 'user', exact: false },
+    { to: '/panel/servicios', label: 'Servicios', icon: 'scissors', exact: false, adminOnly: true },
+    { to: '/panel/profesionales', label: 'Profesionales', icon: 'user', exact: false, adminOnly: true },
     { to: '/panel/horarios', label: 'Horarios', icon: 'clock', exact: false },
     { to: '/panel/clientes', label: 'Clientes', icon: 'users', exact: false },
-    { to: '/panel/reportes', label: 'Reportes', icon: 'chart', exact: false },
-    { to: '/panel/negocio', label: 'Mi negocio', icon: 'settings', exact: false },
-    { to: '/panel/suscripcion', label: 'Suscripción', icon: 'card', exact: false },
+    { to: '/panel/automatizaciones', label: 'Automatizaciones', icon: 'bell', exact: false, adminOnly: true },
+    { to: '/panel/reportes', label: 'Reportes', icon: 'chart', exact: false, adminOnly: true },
+    { to: '/panel/negocio', label: 'Mi negocio', icon: 'settings', exact: false, adminOnly: true },
+    { to: '/panel/suscripcion', label: 'Suscripción', icon: 'card', exact: false, adminOnly: true },
   ];
 
-  readonly mobileNav: PanelNavItem[] = [
+  private readonly allMobileNav: PanelNavItem[] = [
     { to: '/panel', label: 'Hoy', icon: 'home', exact: true },
     { to: '/panel/agenda', label: 'Agenda', icon: 'calendar', exact: false },
-    { to: '/panel/servicios', label: 'Servicios', icon: 'scissors', exact: false },
+    { to: '/panel/servicios', label: 'Servicios', icon: 'scissors', exact: false, adminOnly: true },
     { to: '/panel/horarios', label: 'Horarios', icon: 'clock', exact: false },
-    { to: '/panel/negocio', label: 'Negocio', icon: 'settings', exact: false },
+    { to: '/panel/clientes', label: 'Clientes', icon: 'users', exact: false },
+    { to: '/panel/negocio', label: 'Negocio', icon: 'settings', exact: false, adminOnly: true },
   ];
+
+  readonly desktopNav = computed(() =>
+    this.auth.esAdmin()
+      ? this.allDesktopNav
+      : this.allDesktopNav.filter((item) => !item.adminOnly),
+  );
+
+  readonly mobileNav = computed(() =>
+    this.auth.esAdmin()
+      ? this.allMobileNav.filter((item) => item.to !== '/panel/clientes')
+      : this.allMobileNav.filter((item) => !item.adminOnly),
+  );
 
   async copyLink(): Promise<void> {
     const slug = this.auth.negocio()?.slug;

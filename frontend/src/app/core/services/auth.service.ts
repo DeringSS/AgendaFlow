@@ -23,6 +23,8 @@ export class AuthService {
   readonly token = signal<string | null>(this.readToken());
   readonly user = signal<AuthUser | null>(null);
   readonly isSuperAdmin = signal(false);
+  readonly miembro = signal<AuthMeResponse['miembro']>(null);
+  readonly miProfesionalId = signal<string | null>(null);
   readonly negocio = signal<Negocio | null>(null);
   readonly suscripcion = signal<Suscripcion | null>(null);
   readonly plan = signal<Plan | null>(null);
@@ -34,6 +36,9 @@ export class AuthService {
   readonly initialized = signal(false);
 
   readonly isAuthenticated = computed(() => Boolean(this.token() && this.user()));
+  readonly rol = computed(() => this.miembro()?.rol ?? null);
+  readonly esAdmin = computed(() => this.rol() === 'owner' || this.rol() === 'admin');
+  readonly esProfesional = computed(() => this.rol() === 'profesional');
   readonly diasRestantes = computed(() => {
     const fin = this.suscripcion()?.fecha_fin;
     if (!fin) return 0;
@@ -84,6 +89,8 @@ export class AuthService {
       const me = await firstValueFrom(this.http.get<AuthMeResponse>(`${this.baseUrl}/me`));
       this.user.set(me.user);
       this.isSuperAdmin.set(me.isSuperAdmin);
+      this.miembro.set(me.miembro ?? null);
+      this.miProfesionalId.set(me.miProfesionalId ?? null);
       this.negocio.set(me.negocio);
       this.suscripcion.set(me.suscripcion);
       this.plan.set(me.plan ?? null);
@@ -141,6 +148,8 @@ export class AuthService {
     this.saveToken(null);
     this.user.set(null);
     this.isSuperAdmin.set(false);
+    this.miembro.set(null);
+    this.miProfesionalId.set(null);
     this.negocio.set(null);
     this.suscripcion.set(null);
     this.plan.set(null);

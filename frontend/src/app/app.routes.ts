@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, negocioGuard, superAdminGuard } from './core/guards/auth.guards';
+import { adminOnlyGuard, authGuard, negocioGuard, superAdminGuard } from './core/guards/auth.guards';
 import { LandingLayoutComponent } from './layouts/landing-layout.component';
 import { PortalLayoutComponent } from './layouts/portal-layout.component';
 import { PanelLayoutComponent } from './layouts/panel-layout.component';
@@ -25,6 +25,11 @@ export const routes: Routes = [
       {
         path: 'demo',
         loadComponent: () => import('./features/auth/demo.page').then((m) => m.DemoPage),
+      },
+      {
+        path: 'invitacion/:token',
+        loadComponent: () =>
+          import('./features/auth/invitacion.page').then((m) => m.InvitacionPage),
       },
     ],
   },
@@ -87,11 +92,13 @@ export const routes: Routes = [
       },
       {
         path: 'servicios',
+        canActivate: [adminOnlyGuard],
         loadComponent: () =>
           import('./features/panel/servicios.page').then((m) => m.ServiciosPage),
       },
       {
         path: 'profesionales',
+        canActivate: [adminOnlyGuard],
         loadComponent: () =>
           import('./features/panel/profesionales.page').then((m) => m.ProfesionalesPage),
       },
@@ -106,16 +113,25 @@ export const routes: Routes = [
           import('./features/panel/clientes.page').then((m) => m.ClientesPage),
       },
       {
+        path: 'automatizaciones',
+        canActivate: [adminOnlyGuard],
+        loadComponent: () =>
+          import('./features/panel/automatizaciones.page').then((m) => m.AutomatizacionesPage),
+      },
+      {
         path: 'reportes',
+        canActivate: [adminOnlyGuard],
         loadComponent: () =>
           import('./features/panel/reportes.page').then((m) => m.ReportesPage),
       },
       {
         path: 'negocio',
+        canActivate: [adminOnlyGuard],
         loadComponent: () => import('./features/panel/negocio.page').then((m) => m.NegocioPage),
       },
       {
         path: 'suscripcion',
+        canActivate: [adminOnlyGuard],
         loadComponent: () =>
           import('./features/panel/suscripcion.page').then((m) => m.SuscripcionPage),
       },

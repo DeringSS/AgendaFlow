@@ -76,6 +76,7 @@ export interface AuthMeResponse {
   user: AuthUser;
   isSuperAdmin: boolean;
   miembro: { id: string; negocio_id: string; rol: 'owner' | 'admin' | 'profesional' } | null;
+  miProfesionalId?: string | null;
   negocio: Negocio | null;
   suscripcion: Suscripcion | null;
   plan?: Plan | null;
@@ -118,6 +119,11 @@ export interface PortalPayload {
     bio: string | null;
     servicio_ids: string[];
   }>;
+  resenas_resumen?: {
+    promedio: number;
+    total: number;
+  };
+  resenas?: ResenaPublica[];
 }
 
 export interface ResumenPanel {
@@ -174,6 +180,7 @@ export interface Servicio {
 export interface Profesional {
   id: string;
   negocio_id: string;
+  user_id?: string | null;
   nombre: string;
   foto_url: string | null;
   bio: string | null;
@@ -293,6 +300,12 @@ export interface CitaToken {
   reprogramaciones_count?: number;
   puede_cancelar: boolean;
   puede_reprogramar?: boolean;
+  puede_resenar?: boolean;
+  resena?: {
+    calificacion: number;
+    comentario: string | null;
+    created_at: string;
+  } | null;
   negocio: {
     slug: string;
     nombre: string;
@@ -385,4 +398,106 @@ export interface BillingAuditEntry {
   ip_address: string | null;
   metadata: Record<string, unknown>;
   created_at: string;
+}
+
+export interface InvitacionMiembro {
+  id: string;
+  negocio_id: string;
+  profesional_id: string;
+  email: string;
+  token: string;
+  estado: 'pendiente' | 'aceptada' | 'revocada' | 'expirada';
+  expira_en: string;
+  created_at: string;
+  profesionales?: { id: string; nombre: string } | null;
+}
+
+export interface InvitacionCreada {
+  id: string;
+  token: string;
+  email: string;
+  estado: string;
+  expira_en: string;
+  profesional_id: string;
+  profesional_nombre: string;
+}
+
+export interface InvitacionPublica {
+  estado: 'pendiente' | 'aceptada' | 'revocada' | 'expirada';
+  expira_en: string;
+  email_enmascarado: string;
+  negocio_nombre: string;
+  negocio_slug: string;
+  profesional_nombre: string;
+}
+
+export type EstadoListaEspera = 'esperando' | 'notificado' | 'reservado' | 'expirado';
+
+export interface ListaEsperaItem {
+  id: string;
+  negocio_id: string;
+  servicio_id: string;
+  profesional_id: string | null;
+  fecha_deseada: string;
+  nombre: string;
+  whatsapp: string;
+  email: string | null;
+  notas: string | null;
+  estado: EstadoListaEspera;
+  notificado_en: string | null;
+  created_at: string;
+  servicios?: { id: string; nombre: string } | null;
+  profesionales?: { id: string; nombre: string } | null;
+}
+
+export interface ResenaPublica {
+  id: string;
+  cliente_nombre: string;
+  calificacion: number;
+  comentario: string | null;
+  profesional_nombre: string | null;
+  servicio_nombre: string | null;
+  created_at: string;
+}
+
+export interface ResenaPanel {
+  id: string;
+  negocio_id: string;
+  cita_id: string;
+  cliente_nombre: string;
+  calificacion: number;
+  comentario: string | null;
+  visible: boolean;
+  created_at: string;
+  profesionales?: { id: string; nombre: string } | null;
+  servicios?: { id: string; nombre: string } | null;
+}
+
+export interface RecordatoriosPanelResponse {
+  proximas_citas: Array<{
+    cita_id: string;
+    inicio_ts: string;
+    estado: string;
+    servicio: string;
+    profesional: string;
+    cliente_nombre: string;
+    cliente_whatsapp: string;
+    cliente_email: string | null;
+    token_acceso: string;
+    recordatorio_24h_enviado: boolean;
+    recordatorio_2h_enviado: boolean;
+  }>;
+  notificaciones_recientes: Array<{
+    id: string;
+    cita_id: string | null;
+    lista_espera_id: string | null;
+    tipo: 'recordatorio_24h' | 'recordatorio_2h' | 'waitlist_disponible';
+    canal: 'email' | 'whatsapp';
+    destinatario: string;
+    mensaje: string | null;
+    estado: 'pendiente' | 'enviada' | 'fallida';
+    error_detalle: string | null;
+    enviado_en: string | null;
+    created_at: string;
+  }>;
 }

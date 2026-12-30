@@ -314,6 +314,71 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
           </div>
         }
 
+        <!-- Reseña verificada (citas completadas) -->
+        @if (c.resena) {
+          <div class="af-card space-y-2 rounded-2xl border-[#B6DFD0] bg-[#EAF6F1] p-5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-bold text-[#0F6B4B]">Tu reseña verificada</p>
+              <span class="font-mono text-sm font-bold text-[#8F0417]" [attr.aria-label]="c.resena.calificacion + ' de 5 estrellas'">
+                {{ '★'.repeat(c.resena.calificacion) }}{{ '☆'.repeat(5 - c.resena.calificacion) }}
+              </span>
+            </div>
+            @if (c.resena.comentario) {
+              <p class="text-sm text-[#1B1113]">“{{ c.resena.comentario }}”</p>
+            }
+            <p class="text-xs text-[#0F6B4B]">¡Gracias por compartir tu experiencia!</p>
+          </div>
+        } @else if (c.puede_resenar) {
+          <div class="af-card space-y-4 rounded-2xl p-5">
+            <div>
+              <h2 class="text-base font-bold text-[#1B1113]">¿Cómo te fue en tu cita?</h2>
+              <p class="text-xs text-[#524245]">
+                Tu opinión se publica como reseña verificada en {{ c.negocio.nombre }}.
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
+              @for (n of [1, 2, 3, 4, 5]; track n) {
+                <button
+                  type="button"
+                  role="radio"
+                  [attr.aria-checked]="rating() === n"
+                  [attr.aria-label]="n + (n === 1 ? ' estrella' : ' estrellas')"
+                  (click)="rating.set(n)"
+                  class="flex h-10 w-10 items-center justify-center rounded-xl border text-xl transition-colors"
+                  [class]="
+                    rating() >= n
+                      ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#E11D3A]'
+                      : 'border-[var(--af-border-strong)] bg-[#FAF7F6] text-[#CEBDBC] hover:border-[#8F0417]'
+                  "
+                >
+                  ★
+                </button>
+              }
+            </div>
+            <div class="space-y-1">
+              <label for="resena-comentario" class="sr-only">Comentario opcional</label>
+              <textarea
+                id="resena-comentario"
+                rows="3"
+                maxlength="400"
+                [(ngModel)]="comentarioResena"
+                placeholder="Contanos brevemente qué te pareció la atención (opcional)"
+                class="af-input w-full rounded-xl p-3 text-sm"
+              ></textarea>
+            </div>
+            <div class="flex justify-end">
+              <button
+                type="button"
+                [disabled]="rating() < 1 || enviandoResena()"
+                (click)="enviarResena()"
+                class="af-btn-primary h-10 rounded-xl px-5 text-xs font-semibold disabled:opacity-50"
+              >
+                {{ enviandoResena() ? 'Publicando...' : 'Publicar reseña verificada' }}
+              </button>
+            </div>
+          </div>
+        }
+
         <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
           @if (!esActiva() && c.servicio_id) {
             <a
@@ -356,7 +421,10 @@ export class CitaTokenPage implements OnInit {
   readonly nuevaHora = signal('');
   readonly token = signal('');
   readonly cita = signal<CitaToken | null>(null);
+  readonly rating = signal(0);
+  readonly enviandoResena = signal(false);
   motivo = '';
+  comentarioResena = '';
 
   readonly formatPrecio = formatPrecio;
   readonly formatDuracion = formatDuracion;
@@ -526,6 +594,25 @@ export class CitaTokenPage implements OnInit {
       this.toast.error(getApiErrorMessage(err));
     } finally {
       this.canceling.set(false);
+    }
+  }
+
+  async enviarResena(): Promise<void> {
+    const score = this.rating();
+    if (score < 1 || score > 5) return;
+    this.enviandoResena.set(true);
+    try {
+      const updated = await this.api.crearResenaPorToken(
+        this.token(),
+        score,
+        this.comentarioResena,
+      );
+      this.cita.set(updated);
+      this.toast.success('¡Gracias! Tu reseña verificada fue publicada.');
+    } catch (err) {
+      this.toast.error(getApiErrorMessage(err));
+    } finally {
+      this.enviandoResena.set(false);
     }
   }
 }

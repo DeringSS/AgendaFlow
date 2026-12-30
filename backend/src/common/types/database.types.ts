@@ -124,6 +124,8 @@ export type Database = {
           origen: Database["public"]["Enums"]["origen_cita"]
           precio_congelado: number
           profesional_id: string
+          reprogramada_en: string | null
+          reprogramaciones_count: number
           servicio_id: string
           servicio_nombre_snapshot: string
           token_acceso: string
@@ -148,6 +150,8 @@ export type Database = {
           origen: Database["public"]["Enums"]["origen_cita"]
           precio_congelado: number
           profesional_id: string
+          reprogramada_en?: string | null
+          reprogramaciones_count?: number
           servicio_id: string
           servicio_nombre_snapshot: string
           token_acceso?: string
@@ -171,6 +175,8 @@ export type Database = {
           origen?: Database["public"]["Enums"]["origen_cita"]
           precio_congelado?: number
           profesional_id?: string
+          reprogramada_en?: string | null
+          reprogramaciones_count?: number
           servicio_id?: string
           servicio_nombre_snapshot?: string
           token_acceso?: string
@@ -894,6 +900,23 @@ export type Database = {
         Args: { p_intervalos: Json; p_profesional_id: string }
         Returns: undefined
       }
+      listar_clientes_panel: {
+        Args: { p_negocio_id: string }
+        Returns: {
+          citas_completadas: number
+          created_at: string
+          dias_sin_visita: number | null
+          email: string | null
+          id: string
+          negocio_id: string
+          nombre: string
+          notas: string | null
+          total_citas: number
+          ultima_cita_ts: string | null
+          ultimo_servicio: string | null
+          whatsapp: string
+        }[]
+      }
       obtener_cita_por_token: { Args: { p_token: string }; Returns: Json }
       obtener_dias_disponibles: {
         Args: {
@@ -931,6 +954,18 @@ export type Database = {
           p_whatsapp?: string
         }
         Returns: string
+      }
+      reporte_panel: {
+        Args: { p_desde: string; p_hasta: string; p_negocio_id: string }
+        Returns: Json
+      }
+      reprogramar_cita_por_token: {
+        Args: {
+          p_nuevo_inicio: string
+          p_nuevo_profesional_id?: string
+          p_token: string
+        }
+        Returns: Json
       }
       resumen_panel: {
         Args: { p_fecha: string; p_negocio_id: string }

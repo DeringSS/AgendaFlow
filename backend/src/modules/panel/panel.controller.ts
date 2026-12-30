@@ -39,6 +39,26 @@ export class PanelController {
     return data;
   }
 
+  @Get('reportes')
+  @ApiOperation({ summary: 'Reportes agregados por rango de fechas para el panel' })
+  async reportes(
+    @Query('negocioId') negocioId: string,
+    @Query('desde') desde: string,
+    @Query('hasta') hasta: string,
+    @AccessToken() token: string,
+  ) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .rpc('reporte_panel', {
+        p_negocio_id: negocioId,
+        p_desde: desde,
+        p_hasta: hasta,
+      });
+
+    throwIfSupabaseError(error);
+    return data;
+  }
+
   @Get('citas')
   @ApiOperation({ summary: 'Listar citas del negocio (filtrable por rango de fechas)' })
   async listarCitas(
@@ -334,14 +354,11 @@ export class PanelController {
 
   // ---- Clientes & Negocio ----
   @Get('clientes')
-  @ApiOperation({ summary: 'Listar clientes del negocio' })
+  @ApiOperation({ summary: 'Listar clientes del negocio con estadísticas de visitas' })
   async listarClientes(@Query('negocioId') negocioId: string, @AccessToken() token: string) {
     const { data, error } = await this.supabase
       .getUserClient(token)
-      .from('clientes')
-      .select('*')
-      .eq('negocio_id', negocioId)
-      .order('nombre', { ascending: true });
+      .rpc('listar_clientes_panel', { p_negocio_id: negocioId });
     throwIfSupabaseError(error);
     return data ?? [];
   }

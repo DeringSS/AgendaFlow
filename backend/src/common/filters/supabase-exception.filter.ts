@@ -46,9 +46,21 @@ const DOMAIN_ERRORS: Record<string, { status: number; message: string }> = {
     status: HttpStatus.CONFLICT,
     message: 'Esta cita ya no puede cancelarse.',
   },
+  CITA_NO_REPROGRAMABLE: {
+    status: HttpStatus.CONFLICT,
+    message: 'Esta cita ya no puede reprogramarse.',
+  },
   FUERA_DE_PLAZO_CANCELACION: {
     status: HttpStatus.BAD_REQUEST,
     message: 'El plazo límite para cancelar esta cita ya pasó.',
+  },
+  FUERA_DE_PLAZO_REPROGRAMACION: {
+    status: HttpStatus.BAD_REQUEST,
+    message: 'El plazo límite para reprogramar esta cita ya pasó.',
+  },
+  LIMITE_REPROGRAMACIONES_ALCANZADO: {
+    status: HttpStatus.CONFLICT,
+    message: 'Esta cita ya alcanzó el máximo de 3 reprogramaciones en línea.',
   },
   SLUG_NO_DISPONIBLE: {
     status: HttpStatus.CONFLICT,

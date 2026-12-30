@@ -1,6 +1,6 @@
 import { Body, Controller, Get, NotFoundException, Param, Post } from '@nestjs/common';
-import { ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import { IsISO8601, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { Public } from '../../common/decorators/public.decorator';
 import { SupabaseService } from '../../config/supabase.service';
 import { throwIfSupabaseError } from '../../common/filters/supabase-exception.filter';
@@ -11,6 +11,17 @@ class CancelarCitaDto {
   @IsString()
   @MaxLength(200)
   motivo?: string;
+}
+
+class ReprogramarCitaDto {
+  @ApiProperty({ example: '2026-12-31T16:00:00.000Z' })
+  @IsISO8601()
+  inicio!: string;
+
+  @ApiPropertyOptional({ example: '30000000-0000-4000-8000-000000000001' })
+  @IsOptional()
+  @IsUUID()
+  profesionalId?: string;
 }
 
 @ApiTags('Citas por Token')
@@ -44,6 +55,21 @@ export class CitasPublicasController {
       .rpc('cancelar_cita_por_token', {
         p_token: token,
         p_motivo: dto.motivo ?? undefined,
+      });
+
+    throwIfSupabaseError(error);
+    return data;
+  }
+
+  @Post(':token/reprogramar')
+  @ApiOperation({ summary: 'Reprogramar una cita usando su token único' })
+  async rescheduleByToken(@Param('token') token: string, @Body() dto: ReprogramarCitaDto) {
+    const { data, error } = await this.supabase
+      .getAnonClient()
+      .rpc('reprogramar_cita_por_token', {
+        p_token: token,
+        p_nuevo_inicio: dto.inicio,
+        p_nuevo_profesional_id: dto.profesionalId ?? undefined,
       });
 
     throwIfSupabaseError(error);

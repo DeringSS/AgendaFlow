@@ -9,7 +9,7 @@ Plan de 5 fases para endurecer facturación, ampliar la utilidad diaria, automat
 | **Fase 1** | Completada | Endurecer pagos, cupos (`max_profesionales`), acumulación de días, periodo de gracia 48 h y comprobantes |
 | **Fase 2** | Completada | Reprogramar citas por token, reportes mensuales + CSV, clientes inactivos (>30 d), póster imprimible con QR |
 | **Fase 3** | Completada | Login por profesional (`rol = profesional`), recordatorios automáticos (24 h / 2 h), lista de espera y reseñas verificadas |
-| **Fase 4** | Pendiente | Cobro de adelantos/señas (ONVO Pay), multi-sucursal y marca blanca |
+| **Fase 4** | Completada | Cobro de adelantos/señas (ONVO Pay), multi-sucursal y marca blanca |
 | **Fase 5** | Pendiente | Matriz comercial de 3 planes (6 registros mensual/anual), gating por features, downgrade seguro y actualización de Landing/Suscripción/Super-Admin |
 
 ---
@@ -37,9 +37,9 @@ Plan de 5 fases para endurecer facturación, ampliar la utilidad diaria, automat
 - [x] Reseñas verificadas post-cita (`resenas`) visibles en `/b/:slug`.
 
 ## Fase 4 — Monetización avanzada (Estudio Pro)
-- [ ] Adelantos/señas por servicio vía ONVO Pay (`pagos_cita` + reserva temporal `pendiente_pago` con liberación por `pg_cron`).
-- [ ] Soporte multi-sucursal para `owner` con selector de sucursal en `PanelLayoutComponent`.
-- [ ] Marca blanca (`ocultar_branding` en `PortalLayoutComponent`).
+- [x] Adelantos/señas por servicio vía ONVO Pay (`pagos_cita` + reserva temporal `pendiente_pago` con liberación por `pg_cron`).
+- [x] Soporte multi-sucursal para `owner` con selector de sucursal en `PanelLayoutComponent`.
+- [x] Marca blanca (`ocultar_branding` en `PortalLayoutComponent`).
 
 ## Fase 5 — Matriz final de 3 planes
 

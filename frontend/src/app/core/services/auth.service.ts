@@ -7,6 +7,7 @@ import type {
   AuthUser,
   LoginResponse,
   Negocio,
+  NegocioResumen,
   Plan,
   RegisterResponse,
   Suscripcion,
@@ -14,6 +15,7 @@ import type {
 } from '../models/api.models';
 
 const TOKEN_KEY = 'agendaflow_access_token';
+const ACTIVE_NEGOCIO_KEY = 'agendaflow_active_negocio_id';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -25,6 +27,7 @@ export class AuthService {
   readonly isSuperAdmin = signal(false);
   readonly miembro = signal<AuthMeResponse['miembro']>(null);
   readonly miProfesionalId = signal<string | null>(null);
+  readonly negocios = signal<NegocioResumen[]>([]);
   readonly negocio = signal<Negocio | null>(null);
   readonly suscripcion = signal<Suscripcion | null>(null);
   readonly plan = signal<Plan | null>(null);
@@ -71,6 +74,23 @@ export class AuthService {
     }
   }
 
+  private readActiveNegocioId(): string | null {
+    try {
+      return localStorage.getItem(ACTIVE_NEGOCIO_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  private saveActiveNegocioId(id: string | null): void {
+    try {
+      if (id) localStorage.setItem(ACTIVE_NEGOCIO_KEY, id);
+      else localStorage.removeItem(ACTIVE_NEGOCIO_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   async ensureInitialized(): Promise<void> {
     if (this.initialized()) return;
     const existing = this.token();
@@ -82,16 +102,28 @@ export class AuthService {
     this.initialized.set(true);
   }
 
-  async loadMe(): Promise<AuthMeResponse | null> {
+  async loadMe(negocioId?: string): Promise<AuthMeResponse | null> {
     if (!this.token()) return null;
     this.loading.set(true);
     try {
-      const me = await firstValueFrom(this.http.get<AuthMeResponse>(`${this.baseUrl}/me`));
+      const targetId = negocioId ?? this.readActiveNegocioId() ?? undefined;
+      const params: Record<string, string> = targetId ? { negocioId: targetId } : {};
+      const me = await firstValueFrom(
+        this.http.get<AuthMeResponse>(`${this.baseUrl}/me`, { params }),
+      );
       this.user.set(me.user);
       this.isSuperAdmin.set(me.isSuperAdmin);
       this.miembro.set(me.miembro ?? null);
       this.miProfesionalId.set(me.miProfesionalId ?? null);
+      this.negocios.set(me.negocios ?? (me.negocio ? [{
+        id: me.negocio.id,
+        nombre: me.negocio.nombre,
+        slug: me.negocio.slug,
+        rol: me.miembro?.rol ?? 'owner',
+        activo: me.negocio.activo,
+      }] : []));
       this.negocio.set(me.negocio);
+      this.saveActiveNegocioId(me.negocio?.id ?? null);
       this.suscripcion.set(me.suscripcion);
       this.plan.set(me.plan ?? null);
       this.negocioOperativo.set(me.negocioOperativo);
@@ -144,12 +176,19 @@ export class AuthService {
     return res;
   }
 
+  async switchNegocio(negocioId: string): Promise<AuthMeResponse | null> {
+    this.saveActiveNegocioId(negocioId);
+    return this.loadMe(negocioId);
+  }
+
   logout(): void {
     this.saveToken(null);
+    this.saveActiveNegocioId(null);
     this.user.set(null);
     this.isSuperAdmin.set(false);
     this.miembro.set(null);
     this.miProfesionalId.set(null);
+    this.negocios.set([]);
     this.negocio.set(null);
     this.suscripcion.set(null);
     this.plan.set(null);

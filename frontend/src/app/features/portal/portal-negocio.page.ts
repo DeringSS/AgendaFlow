@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../core/config/environment';
+import { PortalBrandingService } from '../../core/services/portal-branding.service';
 import type { PortalPayload } from '../../core/models/api.models';
 import { formatDuracion, formatPrecio } from '../../shared/utils/format.util';
 import { AfIconComponent } from '../../shared/components/af-icon.component';
@@ -92,9 +93,21 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                     @if (s.descripcion) {
                       <p class="mt-0.5 text-sm text-[#524245]">{{ s.descripcion }}</p>
                     }
-                    <p class="mt-2 inline-flex items-center gap-1 font-mono text-xs text-[#6E5B5F]">
-                      <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-[#8F0417]" />
-                      {{ formatDuracion(s.duracion_min) }}
+                    <p class="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-[#6E5B5F]">
+                      <span class="inline-flex items-center gap-1">
+                        <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-[#8F0417]" />
+                        {{ formatDuracion(s.duracion_min) }}
+                      </span>
+                      @if (s.requiere_adelanto && (s.adelanto_valor ?? 0) > 0) {
+                        <span class="rounded-full border border-[#F2D39C] bg-[#FEF6E7] px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">
+                          Seña:
+                          {{
+                            s.adelanto_tipo === 'porcentaje'
+                              ? s.adelanto_valor + '%'
+                              : formatPrecio(s.adelanto_valor!, data.negocio.moneda)
+                          }}
+                        </span>
+                      }
                     </p>
                   </div>
                   <div class="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
@@ -176,9 +189,10 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
     }
   `,
 })
-export class PortalNegocioPage implements OnInit {
+export class PortalNegocioPage implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
+  private readonly branding = inject(PortalBrandingService);
 
   readonly loading = signal(true);
   readonly portal = signal<PortalPayload | null>(null);
@@ -192,10 +206,16 @@ export class PortalNegocioPage implements OnInit {
         this.http.get<PortalPayload>(`${environment.apiUrl}/portal/${encodeURIComponent(slug)}`),
       );
       this.portal.set(data);
+      this.branding.hideBranding.set(Boolean(data.negocio.ocultar_branding));
     } catch {
       this.portal.set(null);
+      this.branding.hideBranding.set(false);
     } finally {
       this.loading.set(false);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.branding.hideBranding.set(false);
   }
 }

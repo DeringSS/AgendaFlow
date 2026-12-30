@@ -189,6 +189,22 @@ function escapeHtml(value: unknown): string {
                 />
               </div>
             </div>
+
+            <div class="sm:col-span-2">
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--af-border)] bg-[#FAF7F6] p-3.5 text-sm text-[#1B1113]">
+                <input
+                  type="checkbox"
+                  formControlName="ocultar_branding"
+                  class="mt-0.5 h-4 w-4 rounded"
+                />
+                <span>
+                  <span class="block font-semibold">Marca blanca</span>
+                  <span class="block text-xs text-[#524245]">
+                    Ocultá el sello “Reservas impulsadas por AgendaFlow” en tu portal público y póster QR.
+                  </span>
+                </span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -294,6 +310,7 @@ export class NegocioPage implements OnInit {
     ventana_reserva_dias: [30, [Validators.required, Validators.min(1), Validators.max(365)]],
     cancelacion_limite_horas: [2, [Validators.required, Validators.min(0), Validators.max(168)]],
     confirmacion_automatica: [true],
+    ocultar_branding: [false],
   });
 
   async ngOnInit(): Promise<void> {
@@ -314,6 +331,7 @@ export class NegocioPage implements OnInit {
       ventana_reserva_dias: neg.ventana_reserva_dias,
       cancelacion_limite_horas: neg.cancelacion_limite_horas,
       confirmacion_automatica: neg.confirmacion_automatica,
+      ocultar_branding: Boolean(neg.ocultar_branding),
     });
 
     const url = `${window.location.origin}/b/${neg.slug}`;
@@ -412,7 +430,11 @@ export class NegocioPage implements OnInit {
               .join('<br />')}</p>`
           : ''
       }
-      <p class="foot">Powered by AgendaFlow · Reservas 24/7 sin descargar apps</p>
+      ${
+        neg.ocultar_branding
+          ? ''
+          : '<p class="foot">Powered by AgendaFlow · Reservas 24/7 sin descargar apps</p>'
+      }
     </div>
   </div>
   <div class="no-print">
@@ -448,6 +470,7 @@ export class NegocioPage implements OnInit {
         ventana_reserva_dias: Number(raw.ventana_reserva_dias),
         cancelacion_limite_horas: Number(raw.cancelacion_limite_horas),
         confirmacion_automatica: raw.confirmacion_automatica,
+        ocultar_branding: raw.ocultar_branding,
       });
       await this.auth.loadMe();
       this.toast.success('Configuración guardada');

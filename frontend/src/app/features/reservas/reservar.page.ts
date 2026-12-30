@@ -1,8 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PortalApiService } from '../../core/services/portal-api.service';
+import { PortalBrandingService } from '../../core/services/portal-branding.service';
 import { ToastService } from '../../core/services/toast.service';
 import type { PortalPayload } from '../../core/models/api.models';
 import {
@@ -410,6 +411,13 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
                 <app-icon name="user" sizeClass="h-3.5 w-3.5" />
                 <span>{{ selectedProfesional()?.nombre ?? 'Cualquier profesional disponible' }}</span>
               </p>
+              @if (adelantoEstimado() > 0) {
+                <p class="rounded-lg border border-[#F2D39C] bg-[#FEF6E7] px-3 py-2 text-xs font-medium text-[#92400E]">
+                  Este servicio requiere una seña de
+                  <strong class="font-mono text-[#78350F]">{{ formatPrecio(adelantoEstimado(), neg.moneda) }}</strong>.
+                  Al confirmar tendrás 15 minutos para completar el pago.
+                </p>
+              }
             </div>
 
             <form
@@ -476,12 +484,13 @@ type ProfesionalPublico = PortalPayload['profesionales'][number];
     }
   `,
 })
-export class ReservarPage implements OnInit {
+export class ReservarPage implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(PortalApiService);
   private readonly toast = inject(ToastService);
+  private readonly branding = inject(PortalBrandingService);
 
   readonly steps = [
     { num: 1, label: 'Servicio' },
@@ -531,6 +540,14 @@ export class ReservarPage implements OnInit {
     })),
   );
 
+  readonly adelantoEstimado = computed(() => {
+    const srv = this.selectedServicio();
+    if (!srv?.requiere_adelanto || !srv.adelanto_valor || srv.precio <= 0) return 0;
+    return srv.adelanto_tipo === 'porcentaje'
+      ? Math.round((srv.precio * srv.adelanto_valor) / 100)
+      : Math.min(srv.precio, srv.adelanto_valor);
+  });
+
   readonly form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
     whatsapp: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(20)]],
@@ -552,6 +569,7 @@ export class ReservarPage implements OnInit {
     try {
       const data = await this.api.obtenerPortal(slug);
       this.portal.set(data);
+      this.branding.hideBranding.set(Boolean(data.negocio.ocultar_branding));
 
       const servicioParam = this.route.snapshot.queryParamMap.get('servicio');
       const profesionalParam = this.route.snapshot.queryParamMap.get('profesional');
@@ -786,5 +804,9 @@ export class ReservarPage implements OnInit {
     } finally {
       this.waitlistSubmitting.set(false);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.branding.hideBranding.set(false);
   }
 }

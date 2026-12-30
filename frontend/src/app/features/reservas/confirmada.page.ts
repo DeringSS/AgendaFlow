@@ -1,6 +1,7 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PortalApiService } from '../../core/services/portal-api.service';
+import { PortalBrandingService } from '../../core/services/portal-branding.service';
 import { ToastService } from '../../core/services/toast.service';
 import type { CitaToken } from '../../core/models/api.models';
 import {
@@ -15,11 +16,12 @@ import {
   downloadIcsFile,
 } from '../../shared/utils/calendar.util';
 import { AfIconComponent } from '../../shared/components/af-icon.component';
+import { DepositPaymentCardComponent } from '../../shared/components/deposit-payment-card.component';
 
 @Component({
   selector: 'app-confirmada-page',
   standalone: true,
-  imports: [RouterLink, AfIconComponent],
+  imports: [RouterLink, AfIconComponent, DepositPaymentCardComponent],
   template: `
     @if (loading()) {
       <div class="py-16 text-center text-sm font-medium text-[#6E5B5F]">Cargando confirmación...</div>
@@ -45,16 +47,39 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
             <app-icon name="check" sizeClass="h-6 w-6" />
           </div>
           <h1 class="text-2xl font-bold">
-            {{ c.estado === 'confirmada' ? '¡Tu cita está confirmada!' : '¡Solicitud recibida!' }}
+            {{
+              c.estado === 'confirmada'
+                ? '¡Tu cita está confirmada!'
+                : c.estado === 'pendiente_pago'
+                  ? '¡Casi listo! Completá tu seña'
+                  : '¡Solicitud recibida!'
+            }}
           </h1>
           <p class="mt-1 text-sm text-white/90">
             {{
               c.estado === 'confirmada'
                 ? 'Te esperamos en ' + c.negocio.nombre
-                : c.negocio.nombre + ' confirmará tu espacio en breve.'
+                : c.estado === 'pendiente_pago'
+                  ? 'Tu espacio quedó reservado temporalmente mientras confirmás el adelanto.'
+                  : c.negocio.nombre + ' confirmará tu espacio en breve.'
             }}
           </p>
         </div>
+
+        @if (c.estado === 'pendiente_pago') {
+          <app-deposit-payment-card
+            [token]="token()"
+            [cita]="c"
+            (paid)="cita.set($event)"
+          />
+        } @else if ((c.adelanto_pagado ?? 0) > 0) {
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#B6DFD0] bg-[#EAF6F1] px-5 py-3 text-sm text-[#0F6B4B]">
+            <span class="font-bold">Adelanto pagado: <span class="font-mono">{{ formatPrecio(c.adelanto_pagado!, c.negocio.moneda) }}</span></span>
+            <span class="font-mono text-xs">
+              Saldo en el local: {{ formatPrecio(saldoRestante(c), c.negocio.moneda) }}
+            </span>
+          </div>
+        }
 
         <!-- Resumen -->
         <div class="af-card space-y-3 rounded-2xl p-6">
@@ -181,10 +206,11 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
     }
   `,
 })
-export class ConfirmadaPage implements OnInit {
+export class ConfirmadaPage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(PortalApiService);
   private readonly toast = inject(ToastService);
+  private readonly branding = inject(PortalBrandingService);
 
   readonly loading = signal(true);
   readonly slug = signal('');
@@ -223,12 +249,23 @@ export class ConfirmadaPage implements OnInit {
     this.slug.set(this.route.snapshot.paramMap.get('slug') ?? '');
     this.token.set(this.route.snapshot.paramMap.get('token') ?? '');
     try {
-      this.cita.set(await this.api.obtenerCitaPorToken(this.token()));
+      const data = await this.api.obtenerCitaPorToken(this.token());
+      this.cita.set(data);
+      this.branding.hideBranding.set(Boolean(data.negocio.ocultar_branding));
     } catch {
       this.cita.set(null);
+      this.branding.hideBranding.set(false);
     } finally {
       this.loading.set(false);
     }
+  }
+
+  saldoRestante(c: CitaToken): number {
+    return Math.max(0, c.precio - (c.adelanto_pagado ?? 0));
+  }
+
+  ngOnDestroy(): void {
+    this.branding.hideBranding.set(false);
   }
 
   descargarIcs(): void {

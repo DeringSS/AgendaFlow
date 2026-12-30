@@ -211,6 +211,11 @@ function localYyyyMmDd(iso: string, zona: string): string {
                             Manual
                           </span>
                         }
+                        @if ((cita.adelanto_pagado ?? 0) > 0) {
+                          <span class="rounded-full border border-[#B6DFD0] bg-[#EAF6F1] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F6B4B]">
+                            Seña: {{ formatPrecio(cita.adelanto_pagado!, auth.negocio()?.moneda) }}
+                          </span>
+                        }
                       </div>
 
                       <p class="text-sm text-[#524245]">
@@ -240,9 +245,9 @@ function localYyyyMmDd(iso: string, zona: string): string {
                       </div>
                     </div>
 
-                    @if (auth.negocioOperativo() && (cita.estado === 'pendiente' || cita.estado === 'confirmada')) {
+                    @if (auth.negocioOperativo() && (cita.estado === 'pendiente' || cita.estado === 'pendiente_pago' || cita.estado === 'confirmada')) {
                       <div class="flex flex-wrap items-center gap-1.5">
-                        @if (cita.estado === 'pendiente') {
+                        @if (cita.estado === 'pendiente' || cita.estado === 'pendiente_pago') {
                           <button
                             type="button"
                             [disabled]="updatingId() === cita.id"
@@ -333,7 +338,7 @@ export class PanelAgendaPage implements OnInit, OnDestroy {
       if (fecha < base || fecha > end) continue;
       if (profFilter && cita.profesionales?.id !== profFilter) continue;
 
-      if (status === 'activas' && !['pendiente', 'confirmada'].includes(cita.estado)) continue;
+      if (status === 'activas' && !['pendiente', 'pendiente_pago', 'confirmada'].includes(cita.estado)) continue;
       if (status === 'completadas' && cita.estado !== 'completada') continue;
       if (
         status === 'canceladas' &&
@@ -459,6 +464,7 @@ export class PanelAgendaPage implements OnInit, OnDestroy {
   estadoLabel(estado: string): string {
     const labels: Record<string, string> = {
       pendiente: 'Pendiente',
+      pendiente_pago: 'Esperando seña',
       confirmada: 'Confirmada',
       completada: 'Completada',
       no_asistio: 'No asistió',
@@ -473,6 +479,7 @@ export class PanelAgendaPage implements OnInit, OnDestroy {
       case 'confirmada':
         return 'bg-[#FFE8EB] text-[#8F0417] border border-[#FFA3AE]';
       case 'pendiente':
+      case 'pendiente_pago':
         return 'bg-[#FEF6E7] text-[#92400E] border border-[#F2D39C]';
       case 'completada':
         return 'bg-[#EAF6F1] text-[#0F6B4B] border border-[#B6DFD0]';

@@ -55,6 +55,15 @@ export interface Negocio {
   ventana_reserva_dias: number;
   cancelacion_limite_horas: number;
   confirmacion_automatica: boolean;
+  ocultar_branding?: boolean;
+  activo: boolean;
+}
+
+export interface NegocioResumen {
+  id: string;
+  nombre: string;
+  slug: string;
+  rol: 'owner' | 'admin' | 'profesional';
   activo: boolean;
 }
 
@@ -77,6 +86,7 @@ export interface AuthMeResponse {
   isSuperAdmin: boolean;
   miembro: { id: string; negocio_id: string; rol: 'owner' | 'admin' | 'profesional' } | null;
   miProfesionalId?: string | null;
+  negocios?: NegocioResumen[];
   negocio: Negocio | null;
   suscripcion: Suscripcion | null;
   plan?: Plan | null;
@@ -104,6 +114,7 @@ export interface PortalPayload {
     | 'moneda'
     | 'zona_horaria'
     | 'ventana_reserva_dias'
+    | 'ocultar_branding'
   >;
   servicios: Array<{
     id: string;
@@ -111,6 +122,9 @@ export interface PortalPayload {
     descripcion: string | null;
     duracion_min: number;
     precio: number;
+    requiere_adelanto?: boolean;
+    adelanto_tipo?: 'fijo' | 'porcentaje';
+    adelanto_valor?: number;
   }>;
   profesionales: Array<{
     id: string;
@@ -148,6 +162,9 @@ export interface CitaPanel {
   servicio_nombre_snapshot: string;
   duracion_congelada: number;
   precio_congelado: number;
+  adelanto_requerido?: number;
+  adelanto_pagado?: number;
+  expira_pago_en?: string | null;
   notas_cliente?: string | null;
   notas_internas?: string | null;
   clientes: { id: string; nombre: string; whatsapp: string } | null;
@@ -175,6 +192,9 @@ export interface Servicio {
   precio: number;
   orden: number;
   activo: boolean;
+  requiere_adelanto?: boolean;
+  adelanto_tipo?: 'fijo' | 'porcentaje';
+  adelanto_valor?: number;
 }
 
 export interface Profesional {
@@ -284,6 +304,9 @@ export interface CitaCreadaPublica {
   servicio: string;
   precio: number;
   profesional: string;
+  adelanto_requerido?: number;
+  expira_pago_en?: string | null;
+  requiere_pago?: boolean;
 }
 
 export interface CitaToken {
@@ -294,6 +317,9 @@ export interface CitaToken {
   servicio: string;
   duracion_min: number;
   precio: number;
+  adelanto_requerido?: number;
+  adelanto_pagado?: number;
+  expira_pago_en?: string | null;
   cliente_nombre: string;
   profesional_id?: string;
   profesional: string;
@@ -318,6 +344,7 @@ export interface CitaToken {
     zona_horaria: string;
     cancelacion_limite_horas: number;
     ventana_reserva_dias?: number;
+    ocultar_branding?: boolean;
   };
 }
 

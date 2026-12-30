@@ -79,6 +79,16 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                   <span class="font-semibold text-[#8F0417]">
                     {{ formatPrecio(s.precio, auth.negocio()?.moneda) }}
                   </span>
+                  @if (s.requiere_adelanto && (s.adelanto_valor ?? 0) > 0) {
+                    <span class="rounded-full border border-[#F2D39C] bg-[#FEF6E7] px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">
+                      Seña:
+                      {{
+                        s.adelanto_tipo === 'porcentaje'
+                          ? s.adelanto_valor + '%'
+                          : formatPrecio(s.adelanto_valor!, auth.negocio()?.moneda)
+                      }}
+                    </span>
+                  }
                 </div>
               </div>
 
@@ -195,6 +205,47 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                 Servicio visible para reservas
               </label>
 
+              <div class="space-y-3 rounded-xl border border-[var(--af-border)] bg-[#FAF7F6] p-3.5">
+                <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#1B1113]">
+                  <input type="checkbox" formControlName="requiereAdelanto" class="h-4 w-4 rounded" />
+                  Requerir adelanto / seña al reservar
+                </label>
+
+                @if (form.controls.requiereAdelanto.value) {
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                      <label for="srv-ad-tipo" class="block text-[11px] font-semibold uppercase tracking-wider text-[#524245]">Tipo</label>
+                      <select
+                        id="srv-ad-tipo"
+                        formControlName="adelantoTipo"
+                        class="af-input h-9 w-full rounded-lg px-2.5 text-xs"
+                      >
+                        <option value="porcentaje">Porcentaje (%)</option>
+                        <option value="fijo">Monto fijo</option>
+                      </select>
+                    </div>
+                    <div class="space-y-1">
+                      <label for="srv-ad-valor" class="block text-[11px] font-semibold uppercase tracking-wider text-[#524245]">
+                        {{ form.controls.adelantoTipo.value === 'porcentaje' ? 'Porcentaje' : 'Monto' }}
+                      </label>
+                      <input
+                        id="srv-ad-valor"
+                        type="number"
+                        min="0"
+                        [max]="form.controls.adelantoTipo.value === 'porcentaje' ? 100 : null"
+                        formControlName="adelantoValor"
+                        class="af-input h-9 w-full rounded-lg px-2.5 font-mono text-xs"
+                      />
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-[#6E5B5F]">
+                    Seña calculada:
+                    <strong class="font-mono text-[#8F0417]">{{ formatPrecio(previewAdelanto(), auth.negocio()?.moneda) }}</strong>.
+                    El cliente tendrá 15 minutos para completar el pago antes de liberar el espacio.
+                  </p>
+                }
+              </div>
+
               <div class="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -240,7 +291,20 @@ export class ServiciosPage implements OnInit {
     bufferMin: [5, [Validators.required, Validators.min(0), Validators.max(60)]],
     precio: [5000, [Validators.required, Validators.min(0)]],
     activo: [true],
+    requiereAdelanto: [false],
+    adelantoTipo: ['porcentaje' as 'fijo' | 'porcentaje'],
+    adelantoValor: [25, [Validators.min(0)]],
   });
+
+  previewAdelanto(): number {
+    const raw = this.form.getRawValue();
+    const precio = Number(raw.precio) || 0;
+    const valor = Number(raw.adelantoValor) || 0;
+    if (!raw.requiereAdelanto || valor <= 0 || precio <= 0) return 0;
+    return raw.adelantoTipo === 'porcentaje'
+      ? Math.round((precio * Math.min(100, valor)) / 100)
+      : Math.min(precio, valor);
+  }
 
   async ngOnInit(): Promise<void> {
     await this.load();
@@ -271,6 +335,9 @@ export class ServiciosPage implements OnInit {
       bufferMin: 5,
       precio: 5000,
       activo: true,
+      requiereAdelanto: false,
+      adelantoTipo: 'porcentaje',
+      adelantoValor: 25,
     });
     this.modalOpen.set(true);
   }
@@ -284,6 +351,9 @@ export class ServiciosPage implements OnInit {
       bufferMin: s.buffer_min,
       precio: s.precio,
       activo: s.activo,
+      requiereAdelanto: Boolean(s.requiere_adelanto),
+      adelantoTipo: s.adelanto_tipo ?? 'porcentaje',
+      adelantoValor: s.adelanto_valor ?? 25,
     });
     this.modalOpen.set(true);
   }
@@ -312,6 +382,9 @@ export class ServiciosPage implements OnInit {
           bufferMin: Number(raw.bufferMin),
           precio: Number(raw.precio),
           activo: raw.activo,
+          requiereAdelanto: raw.requiereAdelanto,
+          adelantoTipo: raw.adelantoTipo,
+          adelantoValor: raw.requiereAdelanto ? Number(raw.adelantoValor) : 0,
         });
         this.toast.success('Servicio actualizado');
       } else {
@@ -323,6 +396,9 @@ export class ServiciosPage implements OnInit {
           bufferMin: Number(raw.bufferMin),
           precio: Number(raw.precio),
           activo: raw.activo,
+          requiereAdelanto: raw.requiereAdelanto,
+          adelantoTipo: raw.adelantoTipo,
+          adelantoValor: raw.requiereAdelanto ? Number(raw.adelantoValor) : 0,
         });
         this.toast.success('Servicio creado');
       }

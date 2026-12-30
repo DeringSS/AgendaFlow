@@ -55,6 +55,17 @@ export class PanelApiService {
     );
   }
 
+  crearSucursal(payload: {
+    nombre: string;
+    slug: string;
+    whatsapp?: string;
+    nombreProfesional?: string;
+  }): Promise<{ negocioId: string }> {
+    return firstValueFrom(
+      this.http.post<{ negocioId: string }>(`${this.apiUrl}/onboarding/sucursal`, payload),
+    );
+  }
+
   // ---- Agenda y Citas ----
   obtenerResumen(negocioId: string, fecha: string): Promise<ResumenPanel> {
     return firstValueFrom(
@@ -127,6 +138,9 @@ export class PanelApiService {
     precio: number;
     orden?: number;
     activo?: boolean;
+    requiereAdelanto?: boolean;
+    adelantoTipo?: 'fijo' | 'porcentaje';
+    adelantoValor?: number;
   }): Promise<Servicio> {
     return firstValueFrom(this.http.post<Servicio>(`${this.apiUrl}/panel/servicios`, payload));
   }
@@ -141,6 +155,9 @@ export class PanelApiService {
       precio?: number;
       orden?: number;
       activo?: boolean;
+      requiereAdelanto?: boolean;
+      adelantoTipo?: 'fijo' | 'porcentaje';
+      adelantoValor?: number;
     },
   ): Promise<Servicio> {
     return firstValueFrom(
@@ -282,6 +299,7 @@ export class PanelApiService {
         | 'ventana_reserva_dias'
         | 'cancelacion_limite_horas'
         | 'confirmacion_automatica'
+        | 'ocultar_branding'
       >
     >,
   ): Promise<Negocio> {

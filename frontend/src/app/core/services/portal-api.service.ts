@@ -143,4 +143,77 @@ export class PortalApiService {
       this.http.get<InvitacionPublica>(`${this.apiUrl}/invitaciones/${encodeURIComponent(token)}`),
     );
   }
+
+  obtenerEstadoPagoCita(token: string): Promise<{
+    onvoConfigured: boolean;
+    onvoPublishableKeyReady: boolean;
+    mode: 'test' | 'live' | 'unconfigured';
+  }> {
+    return firstValueFrom(
+      this.http.get<{
+        onvoConfigured: boolean;
+        onvoPublishableKeyReady: boolean;
+        mode: 'test' | 'live' | 'unconfigured';
+      }>(`${this.apiUrl}/citas/token/${encodeURIComponent(token)}/pago/status`),
+    );
+  }
+
+  crearIntentPagoCita(token: string): Promise<{
+    paymentIntentId: string;
+    publicKey: string;
+    amount: number;
+    currency: string;
+    mode: 'test' | 'live' | 'unconfigured';
+  }> {
+    return firstValueFrom(
+      this.http.post<{
+        paymentIntentId: string;
+        publicKey: string;
+        amount: number;
+        currency: string;
+        mode: 'test' | 'live' | 'unconfigured';
+      }>(`${this.apiUrl}/citas/token/${encodeURIComponent(token)}/pago/intent`, {}),
+    );
+  }
+
+  iniciarSinpePagoCita(
+    token: string,
+    payload: {
+      phoneNumber: string;
+      identificationType: number;
+      identification: string;
+      holderName: string;
+      email: string;
+    },
+  ): Promise<{
+    paymentIntentId: string;
+    status: string;
+    amount: number;
+    currency: string;
+    destinationPhone: string;
+    mode: 'test' | 'live' | 'unconfigured';
+  }> {
+    return firstValueFrom(
+      this.http.post<{
+        paymentIntentId: string;
+        status: string;
+        amount: number;
+        currency: string;
+        destinationPhone: string;
+        mode: 'test' | 'live' | 'unconfigured';
+      }>(`${this.apiUrl}/citas/token/${encodeURIComponent(token)}/pago/sinpe`, payload),
+    );
+  }
+
+  confirmarPagoCita(
+    token: string,
+    paymentIntentId: string,
+  ): Promise<{ confirmed: boolean; status: string }> {
+    return firstValueFrom(
+      this.http.post<{ confirmed: boolean; status: string }>(
+        `${this.apiUrl}/citas/token/${encodeURIComponent(token)}/pago/confirmar`,
+        { paymentIntentId },
+      ),
+    );
+  }
 }

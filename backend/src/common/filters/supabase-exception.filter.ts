@@ -98,6 +98,15 @@ const DOMAIN_ERRORS: Record<string, { status: number; message: string }> = {
     status: HttpStatus.CONFLICT,
     message: 'El adelanto de esta cita ya fue pagado.',
   },
+  PLAN_NO_INCLUYE_FUNCION: {
+    status: HttpStatus.FORBIDDEN,
+    message: 'Tu plan actual no incluye esta función. Mejorá tu plan en Suscripción para habilitarla.',
+  },
+  DOWNGRADE_EXCEDE_PROFESIONALES: {
+    status: HttpStatus.CONFLICT,
+    message:
+      'Tenés más profesionales activos que el límite del plan elegido. Desactivá los excedentes antes de cambiar de plan.',
+  },
   SLUG_NO_DISPONIBLE: {
     status: HttpStatus.CONFLICT,
     message: 'Ese enlace ya está en uso. Probá con otro.',

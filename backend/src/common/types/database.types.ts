@@ -1420,6 +1420,10 @@ export type Database = {
         }
         Returns: Json
       }
+      verificar_cambio_plan: {
+        Args: { p_negocio_id: string; p_plan_id: string }
+        Returns: Json
+      }
       verificar_slug: { Args: { p_slug: string }; Returns: Json }
     }
     Enums: {

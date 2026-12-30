@@ -115,6 +115,7 @@ export class AuthService {
         negocio: null,
         suscripcion: null,
         plan: null,
+        features: {},
         negocioOperativo: false,
         enPeriodoGracia: false,
         horasGraciaRestantes: 0,
@@ -169,6 +170,26 @@ export class AuthService {
       plan?.max_profesionales ?? (suscripcion?.estado === 'trial' ? 7 : null);
     const profesionalesActivos = profCountRes.count ?? 0;
 
+    const trialFeatures: Record<string, boolean> = {
+      portal_publico: true,
+      qr_descargable: true,
+      reprogramacion_token: true,
+      login_profesional: true,
+      recordatorios_email: true,
+      reportes_completos: true,
+      lista_espera: true,
+      resenas_verificadas: true,
+      adelantos_onvo: false,
+      multi_sucursal: false,
+      marca_blanca: false,
+    };
+
+    const features: Record<string, boolean> = !negocioOperativo
+      ? {}
+      : suscripcion?.estado === 'trial' && !plan
+        ? trialFeatures
+        : ((plan?.features as Record<string, boolean> | null | undefined) ?? {});
+
     return {
       user: { id: user.id, email: user.email, userMetadata: user.user_metadata },
       isSuperAdmin,
@@ -178,6 +199,7 @@ export class AuthService {
       negocio,
       suscripcion,
       plan,
+      features,
       negocioOperativo,
       enPeriodoGracia,
       horasGraciaRestantes,

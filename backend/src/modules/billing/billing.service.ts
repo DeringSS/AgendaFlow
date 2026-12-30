@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -81,7 +82,7 @@ export class BillingService {
     }
 
     // Capa 3: precio SIEMPRE leído del servidor (nunca del frontend)
-    const [negRes, planRes, susRes] = await Promise.all([
+    const [negRes, planRes, susRes, profCountRes] = await Promise.all([
       userClient.from('negocios').select('id, nombre, slug').eq('id', negocioId).maybeSingle(),
       userClient.from('planes').select('*').eq('id', planId).eq('activo', true).maybeSingle(),
       userClient
@@ -89,17 +90,33 @@ export class BillingService {
         .select('provider, provider_customer_id')
         .eq('negocio_id', negocioId)
         .maybeSingle(),
+      userClient
+        .from('profesionales')
+        .select('id', { count: 'exact', head: true })
+        .eq('negocio_id', negocioId)
+        .eq('activo', true),
     ]);
 
     throwIfSupabaseError(negRes.error);
     throwIfSupabaseError(planRes.error);
     throwIfSupabaseError(susRes.error);
+    throwIfSupabaseError(profCountRes.error);
 
     if (!negRes.data) {
       throw new NotFoundException({ code: 'NEGOCIO_NO_ENCONTRADO', message: 'Negocio no encontrado.' });
     }
     if (!planRes.data) {
       throw new NotFoundException({ code: 'PLAN_NO_ENCONTRADO', message: 'Plan no disponible.' });
+    }
+
+    const activos = profCountRes.count ?? 0;
+    const limiteDestino = planRes.data.max_profesionales;
+    if (limiteDestino !== null && activos > limiteDestino) {
+      const excedente = activos - limiteDestino;
+      throw new ConflictException({
+        code: 'DOWNGRADE_EXCEDE_PROFESIONALES',
+        message: `Tenés ${activos} profesionales activos y ${planRes.data.nombre} permite hasta ${limiteDestino}. Desactivá ${excedente} antes de cambiar de plan.`,
+      });
     }
 
     const existingCustomerId =

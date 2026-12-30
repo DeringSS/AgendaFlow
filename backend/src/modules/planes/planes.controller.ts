@@ -16,7 +16,7 @@ export class PlanesController {
     const { data, error } = await this.supabase
       .getAnonClient()
       .from('planes')
-      .select('id, codigo, nombre, precio, moneda, duracion_dias, max_profesionales')
+      .select('id, codigo, nombre, precio, moneda, duracion_dias, max_profesionales, tier, ciclo, features')
       .eq('activo', true)
       .order('precio', { ascending: true });
 

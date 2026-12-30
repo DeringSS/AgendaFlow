@@ -6,8 +6,8 @@ Plan de 5 fases para endurecer facturación, ampliar la utilidad diaria, automat
 
 | Fase | Estado | Enfoque principal |
 | :--- | :---: | :--- |
-| **Fase 1** | En progreso | Endurecer pagos, cupos (`max_profesionales`), acumulación de días, periodo de gracia 48 h y comprobantes |
-| **Fase 2** | Pendiente | Reprogramar citas por token, reportes mensuales + CSV, clientes inactivos (>30 d), póster imprimible con QR |
+| **Fase 1** | Completada | Endurecer pagos, cupos (`max_profesionales`), acumulación de días, periodo de gracia 48 h y comprobantes |
+| **Fase 2** | Completada | Reprogramar citas por token, reportes mensuales + CSV, clientes inactivos (>30 d), póster imprimible con QR |
 | **Fase 3** | Pendiente | Login por profesional (`rol = profesional`), recordatorios automáticos (24 h / 2 h), lista de espera y reseñas verificadas |
 | **Fase 4** | Pendiente | Cobro de adelantos/señas (ONVO Pay), multi-sucursal y marca blanca |
 | **Fase 5** | Pendiente | Matriz comercial de 3 planes (6 registros mensual/anual), gating por features, downgrade seguro y actualización de Landing/Suscripción/Super-Admin |
@@ -15,20 +15,20 @@ Plan de 5 fases para endurecer facturación, ampliar la utilidad diaria, automat
 ---
 
 ## Fase 1 — Endurecer pagos, cupos y renovaciones
-- [ ] Columnas `tier`, `ciclo` y `features jsonb` en `public.planes` + helpers `private.negocio_max_profesionales` y `private.negocio_tiene_feature`.
-- [ ] Trigger atómico `private.validar_limite_profesionales` (`INSERT` / `UPDATE activo`) + índice parcial `profesionales_negocio_activos_idx`.
-- [ ] Acumulación de días restantes al renovar anticipadamente en `billing_procesar_pago_webhook` y `sa_registrar_pago_y_renovar` (incluido `trial`).
-- [ ] Periodo de gracia de 48 h para suscripciones `activa` en `private.negocio_operativo` y `private.marcar_suscripciones_vencidas`.
-- [ ] Tests pgTAP (`04_suscripcion_vencida.test.sql` ajustado + `05_fase1_cupos_renovacion_gracia.test.sql`).
-- [ ] Backend NestJS: error `LIMITE_PROFESIONALES_ALCANZADO` (`409`), `plan`, `enPeriodoGracia`, `horasGraciaRestantes` y `uso` en `/auth/me`.
-- [ ] Frontend Angular: banners preventivos / gracia en `PanelLayoutComponent`, medidor de cupo en `ProfesionalesPage`, ahorro anual + nota de acumulación + comprobante imprimible en `SuscripcionPage`.
+- [x] Columnas `tier`, `ciclo` y `features jsonb` en `public.planes` + helpers `private.negocio_max_profesionales` y `private.negocio_tiene_feature`.
+- [x] Trigger atómico `private.validar_limite_profesionales` (`INSERT` / `UPDATE activo`) + índice parcial `profesionales_negocio_activos_idx`.
+- [x] Acumulación de días restantes al renovar anticipadamente en `billing_procesar_pago_webhook` y `sa_registrar_pago_y_renovar` (incluido `trial`).
+- [x] Periodo de gracia de 48 h para suscripciones `activa` en `private.negocio_operativo` y `private.marcar_suscripciones_vencidas`.
+- [x] Tests pgTAP (`04_suscripcion_vencida.test.sql` ajustado + `05_fase1_cupos_renovacion_gracia.test.sql`).
+- [x] Backend NestJS: error `LIMITE_PROFESIONALES_ALCANZADO` (`409`), `plan`, `enPeriodoGracia`, `horasGraciaRestantes` y `uso` en `/auth/me`.
+- [x] Frontend Angular: banners preventivos / gracia en `PanelLayoutComponent`, medidor de cupo en `ProfesionalesPage`, ahorro anual + nota de acumulación + comprobante imprimible en `SuscripcionPage`.
 
 ## Fase 2 — Utilidad diaria (Clientes + Reportes + Retención)
-- [ ] RPC pública `reprogramar_cita_por_token` + UI de reprogramación en `/cita/:token`.
-- [ ] RPC `reporte_panel(negocio, desde, hasta)` + vista `/panel/reportes` con exportación CSV.
-- [ ] Filtro de clientes inactivos (`> 30 días`) con enlace WhatsApp prellenado en `/panel/clientes`.
-- [ ] Póster imprimible con marca + QR sobre el generador actual de `/panel/negocio`.
-- [ ] Reserva rápida ("Repetir última cita") / múltiples servicios por reserva.
+- [x] RPC pública `reprogramar_cita_por_token` + UI de reprogramación en `/cita/:token`.
+- [x] RPC `reporte_panel(negocio, desde, hasta)` + vista `/panel/reportes` con exportación CSV.
+- [x] Filtro de clientes inactivos (`> 30 días`) con enlace WhatsApp prellenado en `/panel/clientes`.
+- [x] Póster imprimible con marca + QR sobre el generador actual de `/panel/negocio`.
+- [x] Reserva rápida ("Repetir esta cita") con preselección de servicio y profesional.
 
 ## Fase 3 — Equipo real y automatizaciones anti no-show
 - [ ] Invitaciones por token (`invitaciones_miembro`) y login con `rol = 'profesional'` restringido a su agenda.

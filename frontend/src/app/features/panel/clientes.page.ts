@@ -39,8 +39,8 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
           class="h-9 rounded-lg border px-3 text-xs font-semibold transition-colors"
           [class]="
             filtro() === 'todos'
-              ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#8F0417]'
-              : 'border-[var(--af-border-strong)] bg-white text-[#524245] hover:border-[#8F0417]'
+              ? 'border-[#1C242B] bg-[#EEF2F5] text-[#1C242B]'
+              : 'border-[var(--af-border-strong)] bg-white text-[#475569] hover:border-[#1C242B]'
           "
         >
           Todos ({{ clientes().length }})
@@ -51,8 +51,8 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
           class="h-9 rounded-lg border px-3 text-xs font-semibold transition-colors"
           [class]="
             filtro() === 'inactivos'
-              ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#8F0417]'
-              : 'border-[var(--af-border-strong)] bg-white text-[#524245] hover:border-[#8F0417]'
+              ? 'border-[#1C242B] bg-[#EEF2F5] text-[#1C242B]'
+              : 'border-[var(--af-border-strong)] bg-white text-[#475569] hover:border-[#1C242B]'
           "
         >
           Inactivos (&gt;30 días) ({{ inactivosCount() }})
@@ -63,8 +63,8 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
           class="h-9 rounded-lg border px-3 text-xs font-semibold transition-colors"
           [class]="
             filtro() === 'frecuentes'
-              ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#8F0417]'
-              : 'border-[var(--af-border-strong)] bg-white text-[#524245] hover:border-[#8F0417]'
+              ? 'border-[#1C242B] bg-[#EEF2F5] text-[#1C242B]'
+              : 'border-[var(--af-border-strong)] bg-white text-[#475569] hover:border-[#1C242B]'
           "
         >
           Frecuentes (≥3) ({{ frecuentesCount() }})
@@ -100,7 +100,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                   }
                 </div>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6E5B5F]">
-                  <span class="font-mono font-medium text-[#8F0417]">{{ c.whatsapp }}</span>
+                  <span class="font-mono font-medium text-[#334155]">{{ c.whatsapp }}</span>
                   @if (c.email) {
                     <span>• {{ c.email }}</span>
                   }
@@ -119,7 +119,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                 </div>
                 @if (c.notas) {
                   <p class="flex items-center gap-1.5 pt-0.5 text-xs text-[#524245]">
-                    <app-icon name="note" sizeClass="h-3.5 w-3.5 shrink-0 text-[#8F0417]" />
+                    <app-icon name="note" sizeClass="h-3.5 w-3.5 shrink-0 text-[#64748B]" />
                     <span>{{ c.notas }}</span>
                   </p>
                 }
@@ -156,7 +156,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
         >
           <div class="w-full max-w-md rounded-2xl border border-[var(--af-border)] bg-white p-6 shadow-xl">
             <h2 class="text-lg font-bold text-[#1B1113]">Editar cliente</h2>
-            <p class="font-mono text-xs text-[#8F0417]">{{ editing()!.whatsapp }}</p>
+            <p class="font-mono text-xs text-[#64748B]">{{ editing()!.whatsapp }}</p>
 
             <form [formGroup]="form" (ngSubmit)="save()" class="mt-4 space-y-4">
               <div class="space-y-1.5">

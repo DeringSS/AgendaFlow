@@ -84,40 +84,40 @@ interface FaqItem {
 
         <!-- Escenario partido entrada/salida alineado a la misma costura 3:5 -->
         <div class="mt-8 overflow-hidden rounded-lg border border-[var(--af-border-strong)] bg-white lg:mt-10 lg:grid lg:grid-cols-12">
-          <!-- Antes: mensajes manuales (sobre ancla #5B0A14) -->
-          <div class="flex flex-col justify-between gap-6 bg-[#5B0A14] p-6 text-white lg:col-span-4 lg:p-7">
+          <!-- Antes: mensajes manuales (sobre ancla grafito #1C242B) -->
+          <div class="flex flex-col justify-between gap-6 bg-[#1C242B] p-6 text-white lg:col-span-4 lg:p-7">
             <div class="space-y-4">
-              <div class="flex items-center justify-between gap-2 border-b border-[#8F0417] pb-3">
+              <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-3">
                 <p class="text-sm font-semibold text-white">Antes · Mensajes sueltos</p>
-                <span class="font-mono text-[11px] text-[#FFA3AE]">Ejemplo</span>
+                <span class="font-mono text-[11px] text-[#94A3B8]">Ejemplo</span>
               </div>
 
               <div class="space-y-2.5 text-sm">
-                <div class="rounded-md border border-[#8F0417] bg-white/10 px-3.5 py-2.5 text-[#FFE8EB]">
+                <div class="rounded-md border border-white/10 bg-white/8 px-3.5 py-2.5 text-[#E2E8F0]">
                   <p>¿Tenés campo hoy a las 3?</p>
-                  <p class="mt-1 font-mono text-[11px] text-[#FFA3AE]">11:42 AM · Sin responder</p>
+                  <p class="mt-1 font-mono text-[11px] text-[#94A3B8]">11:42 AM · Sin responder</p>
                 </div>
-                <div class="rounded-md border border-[#8F0417] bg-white/10 px-3.5 py-2.5 text-[#FFE8EB]">
+                <div class="rounded-md border border-white/10 bg-white/8 px-3.5 py-2.5 text-[#E2E8F0]">
                   <p>¿Cuánto sale corte y barba?</p>
-                  <p class="mt-1 font-mono text-[11px] text-[#FFA3AE]">12:08 PM · Sin responder</p>
+                  <p class="mt-1 font-mono text-[11px] text-[#94A3B8]">12:08 PM · Sin responder</p>
                 </div>
-                <div class="rounded-md border border-[#8F0417] bg-white/10 px-3.5 py-2.5 text-[#FFE8EB]">
+                <div class="rounded-md border border-white/10 bg-white/8 px-3.5 py-2.5 text-[#E2E8F0]">
                   <p>¿Con quién me toca mañana?</p>
-                  <p class="mt-1 font-mono text-[11px] text-[#FFA3AE]">12:19 PM · Posible choque</p>
+                  <p class="mt-1 font-mono text-[11px] text-[#94A3B8]">12:19 PM · Posible choque</p>
                 </div>
               </div>
             </div>
 
-            <p class="border-t border-[#8F0417] pt-4 text-xs leading-relaxed text-[#FFE8EB]/90">
+            <p class="border-t border-white/15 pt-4 text-xs leading-relaxed text-[#CBD5E1]">
               Responder horarios a mano mientras atendés genera atrasos, citas cruzadas y clientes que se van sin agendar.
             </p>
           </div>
 
           <!-- Después: simulador interactivo real -->
           <div class="flex flex-col justify-between bg-white lg:col-span-8">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--af-border)] bg-[#F4EEED] px-5 py-3 sm:px-6">
-              <p class="text-sm font-semibold text-[#1B1113]">Después · Portal en vivo</p>
-              <span class="max-w-full break-all rounded border border-[var(--af-border-strong)] bg-white px-2.5 py-0.5 font-mono text-xs text-[#8F0417]">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--af-border)] bg-[#EEF2F5] px-5 py-3 sm:px-6">
+              <p class="text-sm font-semibold text-[#1C242B]">Después · Portal en vivo</p>
+              <span class="max-w-full break-all rounded border border-[var(--af-border-strong)] bg-white px-2.5 py-0.5 font-mono text-xs text-[#1C242B]">
                 /b/{{ activePreview().slug }}
               </span>
             </div>
@@ -127,7 +127,7 @@ interface FaqItem {
               <div
                 role="group"
                 aria-label="Elegir negocio de ejemplo"
-                class="grid grid-cols-3 gap-1.5 rounded-md border border-[var(--af-border)] bg-[#F4EEED] p-1"
+                class="grid grid-cols-3 gap-1.5 rounded-md border border-[var(--af-border)] bg-[#EEF2F5] p-1"
               >
                 @for (preset of previewPresets; track preset.tab; let idx = $index) {
                   <button
@@ -137,8 +137,8 @@ interface FaqItem {
                     class="rounded py-2 text-xs font-semibold transition-colors sm:text-sm"
                     [class]="
                       selectedPreviewIndex() === idx
-                        ? 'bg-[#8F0417] text-white'
-                        : 'text-[#524245] hover:text-[#1B1113]'
+                        ? 'bg-[#1C242B] text-white'
+                        : 'text-[#475569] hover:text-[#1C242B]'
                     "
                   >
                     {{ preset.tab }}
@@ -149,10 +149,10 @@ interface FaqItem {
               <!-- Negocio + servicio seleccionado -->
               <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--af-border)] pb-4">
                 <div>
-                  <p class="text-lg font-bold text-[#1B1113]">
+                  <p class="text-lg font-bold text-[#1C242B]">
                     {{ activePreview().business }}
                   </p>
-                  <p class="text-sm text-[#6E5B5F]">
+                  <p class="text-sm text-[#64748B]">
                     {{ activePreview().location }} · Con {{ activePreview().specialist }}
                   </p>
                 </div>
@@ -161,21 +161,21 @@ interface FaqItem {
                 </span>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--af-border)] bg-[#FAF7F6] px-4 py-3">
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--af-border)] bg-[#F7F8FA] px-4 py-3">
                 <div>
-                  <p class="text-sm font-semibold text-[#1B1113]">
+                  <p class="text-sm font-semibold text-[#1C242B]">
                     {{ activePreview().service }}
                   </p>
-                  <p class="font-mono text-xs text-[#6E5B5F]">{{ activePreview().duration }}</p>
+                  <p class="font-mono text-xs text-[#64748B]">{{ activePreview().duration }}</p>
                 </div>
-                <p class="font-mono text-lg font-semibold text-[#8F0417]">
+                <p class="font-mono text-lg font-semibold text-[#1C242B]">
                   {{ activePreview().price }}
                 </p>
               </div>
 
               <!-- Horarios interactivos -->
               <div>
-                <p class="mb-2.5 text-xs font-semibold text-[#524245]">
+                <p class="mb-2.5 text-xs font-semibold text-[#475569]">
                   Elegí una hora disponible (ejemplo interactivo)
                 </p>
                 <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -187,8 +187,8 @@ interface FaqItem {
                       class="rounded-md border px-2 py-2.5 font-mono text-xs font-semibold transition-colors active:scale-[0.97]"
                       [class]="
                         selectedSlot() === slot
-                          ? 'border-[#8F0417] bg-[#8F0417] text-white'
-                          : 'border-[var(--af-border-strong)] bg-white text-[#1B1113] hover:border-[#8F0417] hover:bg-[#FFE8EB]'
+                          ? 'border-[#1C242B] bg-[#1C242B] text-white'
+                          : 'border-[var(--af-border-strong)] bg-white text-[#1C242B] hover:border-[#1C242B] hover:bg-[#EEF2F5]'
                       "
                     >
                       {{ slot }}
@@ -198,10 +198,10 @@ interface FaqItem {
               </div>
 
               <!-- Confirmación viva -->
-              <div class="flex flex-col gap-3 rounded-md border border-[#FFA3AE] bg-[#FFE8EB] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-xs text-[#5B0A14]">
+              <div class="flex flex-col gap-3 rounded-md border border-[#B6DFD0] bg-[#EAF6F1] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-xs text-[#0F6B4B]">
                   Hora seleccionada:
-                  <span class="font-mono font-semibold text-[#8F0417]">{{ selectedSlot() }}</span>
+                  <span class="font-mono font-semibold text-[#0F6B4B]">{{ selectedSlot() }}</span>
                   · Bloqueo automático sin choques
                 </p>
                 <a
@@ -217,36 +217,36 @@ interface FaqItem {
       </section>
 
       <!-- 2. Calendario 3D y disponibilidad en tiempo real -->
-      <section class="overflow-x-clip border-y border-[var(--af-border)] bg-white py-16 sm:py-20">
+      <section class="overflow-x-clip border-y border-[var(--af-border)] bg-white/75 py-16 backdrop-blur-[2px] sm:py-20">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
           <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div appScrollReveal="scale" class="lg:col-span-6">
-              <div class="overflow-hidden rounded-lg border border-[var(--af-border)] bg-[#F4EEED] p-3">
+              <div class="overflow-hidden rounded-lg border border-[var(--af-border)] bg-[#EEF2F5] p-3">
                 <app-chrono-orbital-3d class="block h-[270px] w-full sm:h-[330px] lg:h-[370px]" />
               </div>
             </div>
 
             <div appScrollReveal="up" class="space-y-5 lg:col-span-6">
-              <h2 class="ts-title text-3xl text-[#1B1113] sm:text-4xl">
+              <h2 class="ts-title text-3xl text-[#1C242B] sm:text-4xl">
                 Cada espacio se bloquea al instante, aunque reserven a la vez
               </h2>
-              <p class="max-w-[54ch] text-base leading-relaxed text-[#524245]">
+              <p class="max-w-[54ch] text-base leading-relaxed text-[#475569]">
                 AgendaFlow cruza duración de cada servicio, turnos, almuerzos y días libres de cada
                 profesional. Si dos clientes eligen la misma hora, solo una reserva se confirma y la
                 otra persona ve al momento los espacios que siguen libres.
               </p>
               <dl class="grid grid-cols-3 gap-4 border-t border-[var(--af-border)] pt-5">
                 <div>
-                  <dt class="text-xs text-[#6E5B5F]">Disponibilidad</dt>
-                  <dd class="mt-1 font-mono text-xl font-semibold text-[#1B1113]">24/7</dd>
+                  <dt class="text-xs text-[#64748B]">Disponibilidad</dt>
+                  <dd class="mt-1 font-mono text-xl font-semibold text-[#1C242B]">24/7</dd>
                 </div>
                 <div>
-                  <dt class="text-xs text-[#6E5B5F]">Apps por instalar</dt>
-                  <dd class="mt-1 font-mono text-xl font-semibold text-[#8F0417]">0</dd>
+                  <dt class="text-xs text-[#64748B]">Apps por instalar</dt>
+                  <dd class="mt-1 font-mono text-xl font-semibold text-[#0F6B4B]">0</dd>
                 </div>
                 <div>
-                  <dt class="text-xs text-[#6E5B5F]">Choques de hora</dt>
-                  <dd class="mt-1 font-mono text-xl font-semibold text-[#1B1113]">0</dd>
+                  <dt class="text-xs text-[#64748B]">Choques de hora</dt>
+                  <dd class="mt-1 font-mono text-xl font-semibold text-[#1C242B]">0</dd>
                 </div>
               </dl>
             </div>
@@ -282,7 +282,7 @@ interface FaqItem {
       </section>
 
       <!-- 4. Capacidades del sistema (grilla hairline sin cajas de íconos) -->
-      <section id="beneficios" class="scroll-mt-20 overflow-x-clip border-y border-[var(--af-border)] bg-white py-16 sm:py-24">
+      <section id="beneficios" class="scroll-mt-20 overflow-x-clip border-y border-[var(--af-border)] bg-white/75 py-16 backdrop-blur-[2px] sm:py-24">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
           <div class="mb-12 max-w-2xl" appScrollReveal="up">
             <h2 class="ts-title text-3xl text-[#1B1113] sm:text-4xl">
@@ -334,7 +334,7 @@ interface FaqItem {
       </section>
 
       <!-- 6. Planes en colones (matriz de 3 tiers × mensual / anual) -->
-      <section id="planes" class="scroll-mt-20 overflow-x-clip border-y border-[var(--af-border)] bg-white py-16 sm:py-24">
+      <section id="planes" class="scroll-mt-20 overflow-x-clip border-y border-[var(--af-border)] bg-white/75 py-16 backdrop-blur-[2px] sm:py-24">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
           <div class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div class="max-w-2xl" appScrollReveal="up">
@@ -346,12 +346,12 @@ interface FaqItem {
               </p>
             </div>
 
-            <div class="inline-flex w-fit rounded-lg border border-[var(--af-border)] bg-[#F4EEED] p-1">
+            <div class="inline-flex w-fit rounded-lg border border-[#D8E1E8] bg-[#EEF2F5] p-1">
               <button
                 type="button"
                 (click)="cicloPlanes.set('mensual')"
                 class="rounded-md px-4 py-2 text-xs font-semibold transition-colors sm:text-sm"
-                [class]="cicloPlanes() === 'mensual' ? 'bg-[#8F0417] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+                [class]="cicloPlanes() === 'mensual' ? 'bg-white text-[#1C242B] shadow-xs' : 'text-[#475569] hover:text-[#1C242B]'"
               >
                 Mensual
               </button>
@@ -359,9 +359,9 @@ interface FaqItem {
                 type="button"
                 (click)="cicloPlanes.set('anual')"
                 class="rounded-md px-4 py-2 text-xs font-semibold transition-colors sm:text-sm"
-                [class]="cicloPlanes() === 'anual' ? 'bg-[#8F0417] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+                [class]="cicloPlanes() === 'anual' ? 'bg-white text-[#1C242B] shadow-xs' : 'text-[#475569] hover:text-[#1C242B]'"
               >
-                Anual (2 meses gratis)
+                Anual <span class="text-[#0F6B4B]">(2 meses gratis)</span>
               </button>
             </div>
           </div>
@@ -386,22 +386,22 @@ interface FaqItem {
               @for (plan of planesVisibles(); track plan.id) {
                 <div
                   class="af-card flex flex-col justify-between overflow-hidden rounded-lg"
-                  [class]="esPlanDestacado(plan) ? 'border-[#5B0A14] ring-1 ring-[#5B0A14]/15' : ''"
+                  [class]="esPlanDestacado(plan) ? 'border-[#1C242B] ring-1 ring-[#1C242B]/15' : ''"
                 >
                   @if (esPlanDestacado(plan)) {
-                    <div class="bg-[#5B0A14] px-6 py-2 text-xs font-semibold text-[#FFE8EB]">
+                    <div class="bg-[#1C242B] px-6 py-2 text-xs font-semibold text-white">
                       Más elegido
                     </div>
                   }
                   <div class="flex flex-1 flex-col justify-between gap-6 p-7">
                     <div>
-                      <h3 class="text-xl font-bold text-[#1B1113]">{{ planTitulo(plan) }}</h3>
-                      <p class="mt-1 text-xs font-semibold text-[#8F0417]">
+                      <h3 class="text-xl font-bold text-[#1C242B]">{{ planTitulo(plan) }}</h3>
+                      <p class="mt-1 text-xs font-semibold text-[#475569]">
                         Hasta {{ plan.max_profesionales ?? 'múltiples' }} profesionales activos
                       </p>
-                      <p class="mt-4 font-mono text-3xl font-semibold text-[#1B1113]">
+                      <p class="mt-4 font-mono text-3xl font-semibold text-[#1C242B]">
                         {{ formatPrecio(plan.precio, plan.moneda) }}
-                        <span class="font-sans text-sm font-normal text-[#6E5B5F]">
+                        <span class="font-sans text-sm font-normal text-[#64748B]">
                           / {{ plan.duracion_dias >= 360 ? 'año' : 'mes' }}
                         </span>
                       </p>
@@ -432,8 +432,8 @@ interface FaqItem {
             </div>
           }
 
-          <p class="mt-8 border-t border-[var(--af-border)] pt-5 text-xs text-[#6E5B5F]">
-            Medios de pago aceptados: Visa, Mastercard, SINPE Móvil y transferencia bancaria procesados vía ONVO Pay.
+          <p class="mt-8 border-t border-[var(--af-border)] pt-5 text-xs text-[#64748B]">
+            Medios de pago aceptados: tarjeta Visa o Mastercard procesadas de forma segura vía ONVO Pay.
           </p>
         </div>
       </section>
@@ -454,12 +454,12 @@ interface FaqItem {
                   type="button"
                   (click)="toggleFaq(idx)"
                   [attr.aria-expanded]="openFaqIndex() === idx"
-                  class="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-semibold text-[#1B1113] transition-colors hover:text-[#8F0417]"
+                  class="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-semibold text-[#1C242B] transition-colors hover:text-[#475569]"
                 >
                   <span>{{ faq.question }}</span>
                   <span
                     aria-hidden="true"
-                    class="shrink-0 font-mono text-lg font-medium text-[#8F0417]"
+                    class="shrink-0 font-mono text-lg font-medium text-[#475569]"
                   >
                     {{ openFaqIndex() === idx ? '−' : '+' }}
                   </span>
@@ -476,17 +476,17 @@ interface FaqItem {
         </div>
       </section>
 
-      <!-- 8. Cierre sólido #5B0A14 -->
+      <!-- 8. Cierre sólido grafito #1C242B -->
       <section class="overflow-x-clip px-4 pb-20 sm:px-6">
         <div
           appScrollReveal="up"
-          class="mx-auto max-w-6xl rounded-lg bg-[#5B0A14] px-6 py-12 text-white sm:px-10 sm:py-14 lg:flex lg:items-end lg:justify-between lg:gap-10"
+          class="mx-auto max-w-6xl rounded-lg bg-[#1C242B] px-6 py-12 text-white sm:px-10 sm:py-14 lg:flex lg:items-end lg:justify-between lg:gap-10"
         >
           <div class="max-w-2xl space-y-3">
             <h2 class="ts-title text-3xl leading-[1.08] text-white sm:text-4xl">
               Dejá de perder citas por mensajes sin responder
             </h2>
-            <p class="max-w-[54ch] text-sm leading-relaxed text-[#FFE8EB]/90 sm:text-base">
+            <p class="max-w-[54ch] text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
               Creá tu cuenta gratis en un minuto, activá tu enlace público y recibí reservas en
               línea las 24 horas.
             </p>
@@ -653,7 +653,7 @@ export class LandingPage implements OnInit {
     {
       title: 'Pagos locales claros y seguros',
       description:
-        'Tu suscripción se paga sin enredos con tarjeta, SINPE Móvil o transferencia bancaria procesada de forma segura por ONVO Pay.',
+        'Tu suscripción se paga sin enredos con tarjeta Visa o Mastercard procesada de forma segura por ONVO Pay.',
     },
   ];
 
@@ -698,7 +698,7 @@ export class LandingPage implements OnInit {
     {
       question: '¿Qué métodos de pago aceptan para la suscripción?',
       answer:
-        'Podés pagar tu plan mensual o anual con tarjeta Visa o Mastercard, SINPE Móvil o transferencia bancaria en colones, todo procesado de forma segura mediante ONVO Pay.',
+        'Podés pagar tu plan mensual o anual con tarjeta Visa o Mastercard en colones, todo procesado de forma segura mediante ONVO Pay.',
     },
     {
       question: '¿Qué pasa si dos clientes intentan reservar la misma hora?',

@@ -7,7 +7,7 @@ import { PortalBrandingService } from '../core/services/portal-branding.service'
   standalone: true,
   imports: [RouterOutlet],
   template: `
-    <div class="min-h-screen bg-[var(--af-bg)] text-[var(--af-ink)]">
+    <div class="min-h-screen text-[var(--af-ink)]">
       <main class="mx-auto max-w-3xl px-4 py-6 sm:py-10">
         <router-outlet />
       </main>

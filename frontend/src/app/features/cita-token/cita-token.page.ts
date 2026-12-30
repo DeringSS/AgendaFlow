@@ -77,7 +77,7 @@ import { DepositPaymentCardComponent } from '../../shared/components/deposit-pay
               <p class="text-xs text-[#6E5B5F]">Servicio</p>
               <p class="text-lg font-bold text-[#1B1113]">{{ c.servicio }}</p>
             </div>
-            <p class="font-mono text-lg font-semibold text-[#8F0417]">
+            <p class="font-mono text-lg font-semibold text-[#1C242B]">
               {{ formatPrecio(c.precio, c.negocio.moneda) }}
             </p>
           </div>
@@ -116,7 +116,7 @@ import { DepositPaymentCardComponent } from '../../shared/components/deposit-pay
                   [href]="c.negocio.google_maps_url"
                   target="_blank"
                   rel="noreferrer"
-                  class="mt-1 inline-block text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline"
+                  class="mt-1 inline-block text-xs font-semibold text-[#334155] underline-offset-4 hover:text-[#1C242B] hover:underline"
                 >
                   Abrir en Google Maps ↗
                 </a>
@@ -133,7 +133,7 @@ import { DepositPaymentCardComponent } from '../../shared/components/deposit-pay
               rel="noreferrer"
               class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
             >
-              <app-icon name="calendar" sizeClass="h-4 w-4 text-[#8F0417]" />
+              <app-icon name="calendar" sizeClass="h-4 w-4 text-[#475569]" />
               Google Calendar
             </a>
             <button
@@ -141,7 +141,7 @@ import { DepositPaymentCardComponent } from '../../shared/components/deposit-pay
               (click)="descargarIcs()"
               class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
             >
-              <app-icon name="download" sizeClass="h-4 w-4 text-[#8F0417]" />
+              <app-icon name="download" sizeClass="h-4 w-4 text-[#475569]" />
               Descargar .ics
             </button>
           </div>

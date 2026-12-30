@@ -14,7 +14,7 @@ type SlugStatus = 'idle' | 'checking' | 'available' | 'unavailable';
   standalone: true,
   imports: [ReactiveFormsModule, DsafLogoComponent],
   template: `
-    <div class="min-h-screen bg-[var(--af-bg)] px-4 py-10 text-[var(--af-ink)]">
+    <div class="min-h-screen px-4 py-10 text-[var(--af-ink)]">
       <div class="mx-auto max-w-xl">
         <div class="mb-7 flex items-center justify-between">
           <div class="flex items-center gap-3 font-bold text-[#1B1113]">
@@ -69,7 +69,7 @@ type SlugStatus = 'idle' | 'checking' | 'available' | 'unavailable';
                 </label>
                 @switch (slugStatus()) {
                   @case ('checking') {
-                    <span class="text-xs font-medium text-[#8F0417]">Verificando...</span>
+                    <span class="text-xs font-medium text-[#475569]">Verificando...</span>
                   }
                   @case ('available') {
                     <span class="text-xs font-semibold text-[#0F6B4B]">✓ Disponible</span>
@@ -80,7 +80,7 @@ type SlugStatus = 'idle' | 'checking' | 'available' | 'unavailable';
                 }
               </div>
 
-              <div class="flex overflow-hidden rounded-xl border border-[var(--af-border-strong)] bg-white focus-within:border-[#E11D3A] focus-within:ring-2 focus-within:ring-[#E11D3A]/20">
+              <div class="flex overflow-hidden rounded-xl border border-[var(--af-border-strong)] bg-white focus-within:border-[#1C242B] focus-within:ring-2 focus-within:ring-[#1C242B]/15">
                 <span class="flex items-center border-r border-[var(--af-border)] bg-[#F4EEED] px-3 font-mono text-xs text-[#524245] sm:text-sm">
                   /b/
                 </span>
@@ -96,7 +96,7 @@ type SlugStatus = 'idle' | 'checking' | 'available' | 'unavailable';
 
               <p class="text-xs text-[#6E5B5F]">
                 Vista previa:
-                <span class="font-mono text-[#8F0417]">{{ origin }}/b/{{ form.controls.slug.value || 'tu-negocio' }}</span>
+                <span class="font-mono text-[#1C242B]">{{ origin }}/b/{{ form.controls.slug.value || 'tu-negocio' }}</span>
               </p>
             </div>
 

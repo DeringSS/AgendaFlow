@@ -21,9 +21,9 @@ interface PanelNavItem {
   standalone: true,
   imports: [FormsModule, RouterLink, RouterLinkActive, RouterOutlet, DsafLogoComponent, AfIconComponent],
   template: `
-    <div class="min-h-screen bg-[var(--af-bg)] text-[var(--af-ink)] md:flex">
+    <div class="min-h-screen text-[var(--af-ink)] md:flex">
       <!-- Sidebar Desktop -->
-      <aside class="hidden w-64 shrink-0 flex-col border-r border-[var(--af-border)] bg-white md:flex">
+      <aside class="hidden w-64 shrink-0 flex-col border-r border-[var(--af-border)] bg-white shadow-[1px_0_12px_rgba(28,36,43,0.035)] md:flex">
         <div class="flex h-16 items-center gap-2.5 border-b border-[var(--af-border)] px-4">
           <app-dsaf-logo size="sm" variant="light" />
           <span class="h-6 w-px shrink-0 bg-[var(--af-border-strong)]" aria-hidden="true"></span>
@@ -31,19 +31,19 @@ interface PanelNavItem {
             <p class="truncate text-sm font-bold text-[#1B1113]">
               {{ auth.negocio()?.nombre ?? 'AgendaFlow' }}
             </p>
-            <p class="truncate font-mono text-[11px] text-[#8F0417]">/{{ auth.negocio()?.slug }}</p>
+            <p class="truncate font-mono text-[11px] text-[#64748B]">/{{ auth.negocio()?.slug }}</p>
           </div>
         </div>
 
         @if (auth.negocios().length > 1 || auth.rol() === 'owner') {
-          <div class="space-y-2 border-b border-[var(--af-border)] bg-[#FAF7F6] px-3 py-2.5">
+          <div class="space-y-2 border-b border-[var(--af-border)] bg-[#F7F8FA] px-3 py-2.5">
             @if (auth.negocios().length > 1) {
               <label for="sucursal-select" class="sr-only">Cambiar sucursal</label>
               <select
                 id="sucursal-select"
                 [ngModel]="auth.negocio()?.id ?? ''"
                 (ngModelChange)="onSwitchSucursal($event)"
-                class="af-input h-8 w-full rounded-lg px-2 text-xs font-semibold text-[#1B1113]"
+                class="af-input h-8 w-full rounded-lg px-2 text-xs font-semibold text-[#1C242B]"
               >
                 @for (n of auth.negocios(); track n.id) {
                   <option [value]="n.id">{{ n.nombre }}</option>
@@ -54,11 +54,11 @@ interface PanelNavItem {
               <button
                 type="button"
                 (click)="openSucursalModal()"
-                class="flex h-7 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#FFA3AE] bg-white text-[11px] font-semibold text-[#8F0417] transition-colors hover:bg-[#FFE8EB]"
+                class="flex h-7 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#CBD5E1] bg-white text-[11px] font-semibold text-[#1C242B] transition-colors hover:bg-[#EEF2F5]"
               >
                 <span>+ Nueva sucursal</span>
                 @if (!auth.tieneFeature('multi_sucursal')) {
-                  <span class="rounded bg-[#5B0A14] px-1 py-0.5 text-[9px] font-bold uppercase text-[#FFE8EB]">Pro</span>
+                  <span class="rounded bg-[#1C242B] px-1 py-0.5 text-[9px] font-bold uppercase text-white">Pro</span>
                 }
               </button>
             }
@@ -67,16 +67,16 @@ interface PanelNavItem {
 
         <nav aria-label="Navegación del panel" class="flex-1 space-y-1 p-3">
           @if (auth.esProfesional()) {
-            <p class="mb-2 rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-2.5 py-1.5 text-[11px] font-semibold text-[#8F0417]">
+            <p class="mb-2 rounded-lg border border-[#CBD5E1] bg-[#EEF2F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#1C242B]">
               Vista de profesional
             </p>
           }
           @for (item of desktopNav(); track item.to) {
             <a
               [routerLink]="item.to"
-              routerLinkActive="bg-[#FFE8EB] text-[#8F0417] border-[#FFA3AE] font-semibold"
+              routerLinkActive="bg-[#EEF2F5] text-[#1C242B] border-[#CBD5E1] font-semibold"
               [routerLinkActiveOptions]="{ exact: item.exact }"
-              class="flex items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-[#524245] transition-colors hover:bg-[#F4EEED] hover:text-[#1B1113]"
+              class="flex items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-[#475569] transition-colors hover:bg-[#F1F5F9] hover:text-[#1C242B]"
             >
               <app-icon [name]="item.icon" sizeClass="h-4 w-4 shrink-0" />
               <span>{{ item.label }}</span>
@@ -126,12 +126,12 @@ interface PanelNavItem {
             @if (auth.esAdmin()) {
               <a
                 routerLink="/panel/suscripcion"
-                class="rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-2.5 py-1 text-xs font-semibold text-[#8F0417]"
+                class="rounded-lg border border-[#CBD5E1] bg-[#EEF2F5] px-2.5 py-1 text-xs font-semibold text-[#1C242B]"
               >
                 Plan
               </a>
             } @else {
-              <span class="rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-2 py-1 text-[10px] font-semibold text-[#8F0417]">
+              <span class="rounded-lg border border-[#CBD5E1] bg-[#EEF2F5] px-2 py-1 text-[10px] font-semibold text-[#1C242B]">
                 Profesional
               </span>
             }
@@ -217,9 +217,9 @@ interface PanelNavItem {
         @for (item of mobileNav(); track item.to) {
           <a
             [routerLink]="item.to"
-            routerLinkActive="text-[#E11D3A] font-semibold"
+            routerLinkActive="text-[#1C242B] font-semibold"
             [routerLinkActiveOptions]="{ exact: item.exact }"
-            class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-[#6E5B5F]"
+            class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-[#64748B]"
           >
             <app-icon [name]="item.icon" sizeClass="h-5 w-5" />
             <span>{{ item.label }}</span>

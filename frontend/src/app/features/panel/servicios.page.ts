@@ -71,13 +71,13 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                 }
                 <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-[#6E5B5F]">
                   <span class="inline-flex items-center gap-1">
-                    <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-[#8F0417]" />
+                    <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-[#64748B]" />
                     {{ formatDuracion(s.duracion_min) }}
                   </span>
                   @if (s.buffer_min > 0) {
                     <span>• +{{ s.buffer_min }} min descanso</span>
                   }
-                  <span class="font-semibold text-[#8F0417]">
+                  <span class="font-semibold text-[#1C242B]">
                     {{ formatPrecio(s.precio, auth.negocio()?.moneda) }}
                   </span>
                   @if (s.requiere_adelanto && (s.adelanto_valor ?? 0) > 0) {

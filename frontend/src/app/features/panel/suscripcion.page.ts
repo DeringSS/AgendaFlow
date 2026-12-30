@@ -1,20 +1,15 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
 import type {
   BillingStatus,
-  OnvoSinpeInstructionResponse,
-  OnvoTransferInstructionResponse,
   PagoSuscripcion,
   Plan,
 } from '../../core/models/api.models';
 import { formatFechaCorta, formatPrecio, getApiErrorMessage } from '../../shared/utils/format.util';
 import { AfIconComponent } from '../../shared/components/af-icon.component';
-
-type MetodoPagoTab = 'tarjeta' | 'sinpe' | 'transferencia';
 
 interface OnvoPayInstance {
   render(selector: string): void;
@@ -36,13 +31,6 @@ declare global {
     onvo?: OnvoGlobal;
   }
 }
-
-const IDENTIFICATION_TYPES = [
-  { value: 0, label: 'Cédula física nacional (0#-####-####)' },
-  { value: 1, label: 'DIMEX / Residente (1###########)' },
-  { value: 3, label: 'Cédula jurídica (3-###-######)' },
-  { value: 9, label: 'Extranjero / Pasaporte (9...)' },
-] as const;
 
 let onvoSdkLoadPromise: Promise<void> | null = null;
 
@@ -89,21 +77,21 @@ function escapeHtml(value: unknown): string {
 @Component({
   selector: 'app-suscripcion-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AfIconComponent],
+  imports: [RouterLink, AfIconComponent],
   template: `
     <div class="space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 class="text-2xl font-bold text-[#1B1113]">Mi suscripción</h1>
           <p class="text-sm text-[#524245]">
-            Pagos seguros tokenizados (PCI-DSS · 3D Secure 2) con tarjeta, SINPE Móvil o transferencia.
+            Gestioná tu plan, renovaciones e historial de pagos en un solo lugar.
           </p>
         </div>
         <button
           type="button"
           [disabled]="refreshing()"
           (click)="refrescarEstado()"
-          class="af-btn-secondary inline-flex h-9 items-center justify-center rounded-lg px-3 text-xs font-semibold disabled:opacity-50"
+          class="af-btn-secondary inline-flex h-9 items-center justify-center rounded-lg px-3.5 text-xs font-semibold disabled:opacity-50"
         >
           {{ refreshing() ? 'Actualizando...' : 'Actualizar estado' }}
         </button>
@@ -118,20 +106,20 @@ function escapeHtml(value: unknown): string {
           </p>
         </div>
       } @else if (checkoutState() === 'success' || pollingWebhook()) {
-        <div class="rounded-2xl border border-[#FFA3AE] bg-[#FFE8EB] p-4 text-sm text-[#5B0A14]">
+        <div class="rounded-2xl border border-[#CBD5E1] bg-[#F1F5F9] p-4 text-sm text-[#1C242B]">
           <p class="font-bold">¡Pago enviado a verificación segura!</p>
-          <p class="mt-0.5 text-xs text-[#8F0417]">
+          <p class="mt-0.5 text-xs text-[#475569]">
             @if (pollingWebhook()) {
               Confirmando automáticamente con {{ providerLabel() }}...
               @if (lastIntentStatus()) {
-                <span>Estado actual en {{ providerLabel() }}: <strong class="font-mono text-[#5B0A14]">{{ lastIntentStatus() }}</strong>.</span>
+                <span>Estado actual en {{ providerLabel() }}: <strong class="font-mono text-[#1C242B]">{{ lastIntentStatus() }}</strong>.</span>
               } @else {
                 <span>Esto suele tardar entre 5 y 20 segundos.</span>
               }
             } @else {
               Tu suscripción se activa automáticamente en cuanto {{ providerLabel() }} confirma el cobro.
               @if (lastIntentStatus()) {
-                <span>Último estado: <strong class="font-mono text-[#5B0A14]">{{ lastIntentStatus() }}</strong>.</span>
+                <span>Último estado: <strong class="font-mono text-[#1C242B]">{{ lastIntentStatus() }}</strong>.</span>
               }
               Podés pulsar «Actualizar estado» en unos segundos.
             }
@@ -140,62 +128,6 @@ function escapeHtml(value: unknown): string {
       } @else if (checkoutState() === 'cancel') {
         <div class="af-card rounded-2xl p-4 text-sm text-[#524245]">
           El proceso de pago fue cancelado. No se realizó ningún cobro.
-        </div>
-      }
-
-      <!-- Resumen de suscripción actual -->
-      @if (auth.suscripcion(); as sub) {
-        <div class="af-card space-y-4 rounded-2xl p-6">
-          <div class="grid gap-4 sm:grid-cols-3">
-            <div>
-              <p class="text-xs font-medium text-[#6E5B5F]">Estado actual</p>
-              <span
-                class="mt-1.5 inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase"
-                [class]="estadoBadgeClass(sub.estado)"
-              >
-                {{ sub.estado }}
-              </span>
-              @if (sub.cancel_at_period_end) {
-                <p class="mt-1 text-xs font-medium text-[#92400E]">Se cancelará al finalizar el periodo.</p>
-              }
-            </div>
-            <div>
-              <p class="text-xs font-medium text-[#6E5B5F]">Vence el</p>
-              <p class="mt-1 font-mono text-lg font-semibold text-[#1B1113]">
-                {{ formatFechaCorta(sub.fecha_fin, auth.negocio()?.zona_horaria) }}
-              </p>
-            </div>
-            <div>
-              <p class="text-xs font-medium text-[#6E5B5F]">Días restantes</p>
-              <p class="mt-1 font-mono text-lg font-semibold text-[#8F0417]">
-                {{ diasRestantes() }} {{ diasRestantes() === 1 ? 'día' : 'días' }}
-              </p>
-            </div>
-          </div>
-
-          @if (sub.card_last4 || (billingStatus()?.supportsPortal && sub.provider === 'stripe' && sub.provider_customer_id)) {
-            <div class="flex flex-col justify-between gap-3 border-t border-[var(--af-border)] pt-4 sm:flex-row sm:items-center">
-              <div class="text-sm text-[#524245]">
-                <p class="text-xs font-medium text-[#6E5B5F]">Último método de pago guardado (tokenizado)</p>
-                <p class="font-mono font-semibold uppercase text-[#1B1113]">
-                  {{ sub.card_brand ?? 'Tarjeta' }}
-                  @if (sub.card_last4) {
-                    •••• {{ sub.card_last4 }}
-                  }
-                </p>
-              </div>
-              @if (billingStatus()?.supportsPortal && sub.provider === 'stripe' && sub.provider_customer_id) {
-                <button
-                  type="button"
-                  [disabled]="openingPortal()"
-                  (click)="abrirPortal()"
-                  class="af-btn-secondary h-10 rounded-lg px-4 text-xs font-semibold disabled:opacity-50"
-                >
-                  {{ openingPortal() ? 'Abriendo portal...' : 'Administrar tarjeta / facturas' }}
-                </button>
-              }
-            </div>
-          }
         </div>
       }
 
@@ -227,552 +159,417 @@ function escapeHtml(value: unknown): string {
         </div>
       }
 
-      <!-- Paso 1: Selección de plan -->
-      @if (planes().length > 0) {
-        <section class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-lg font-bold text-[#1B1113]">1. Elegí tu plan</h2>
-            <div class="flex flex-wrap items-center gap-2">
-              @if (billingStatus()?.mode === 'test') {
-                <span class="rounded-full border border-[#F2D39C] bg-[#FEF6E7] px-2.5 py-1 text-xs font-semibold text-[#92400E]">
-                  Modo Sandbox
-                </span>
-              }
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-[#B6DFD0] bg-[#EAF6F1] px-3 py-1 text-xs font-semibold text-[#0F6B4B]">
-                <app-icon name="lock" sizeClass="h-3.5 w-3.5" />
-                3D Secure 2 · 0 datos de tarjeta en AgendaFlow
-              </span>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <p class="text-xs text-[#524245]">
-              Si renovás antes de vencer (o durante tu prueba gratis), tus días restantes se acumulan automáticamente.
-            </p>
-            <div class="inline-flex rounded-lg border border-[var(--af-border)] bg-[#F4EEED] p-0.5 text-xs font-semibold">
-              <button
-                type="button"
-                (click)="cambiarCiclo('mensual')"
-                class="rounded-md px-3 py-1.5 transition-colors"
-                [class]="cicloSeleccionado() === 'mensual' ? 'bg-[#8F0417] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
-              >
-                Mensual
-              </button>
-              <button
-                type="button"
-                (click)="cambiarCiclo('anual')"
-                class="rounded-md px-3 py-1.5 transition-colors"
-                [class]="cicloSeleccionado() === 'anual' ? 'bg-[#8F0417] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
-              >
-                Anual (2 meses gratis)
-              </button>
-            </div>
-          </div>
-
-          <div class="grid gap-4 lg:grid-cols-3">
-            @for (plan of planesVisibles(); track plan.id) {
-              <button
-                type="button"
-                (click)="seleccionarPlan(plan)"
-                class="af-card flex flex-col justify-between gap-3 rounded-2xl p-5 text-left transition-colors"
-                [class]="
-                  selectedPlanId() === plan.id
-                    ? 'border-[#E11D3A] bg-[#FFE8EB]'
-                    : 'hover:border-[#8F0417]'
-                "
-              >
-                <div>
-                  <div class="flex items-center justify-between gap-2">
-                    <h3 class="font-bold text-[#1B1113]">{{ plan.nombre }}</h3>
-                    <div class="flex items-center gap-1.5">
-                      @if (plan.tier === 'profesional') {
-                        <span class="rounded-full bg-[#5B0A14] px-2 py-0.5 text-[10px] font-bold text-[#FFE8EB]">
-                          Más elegido
-                        </span>
-                      }
-                      @if (auth.suscripcion()?.plan_id === plan.id) {
-                        <span class="rounded-full border border-[var(--af-border-strong)] bg-white px-2 py-0.5 text-[10px] font-semibold uppercase text-[#524245]">
-                          Actual
-                        </span>
-                      }
-                    </div>
-                  </div>
-                  <p class="mt-2 font-mono text-2xl font-semibold text-[#1B1113]">
-                    {{ formatPrecio(plan.precio, plan.moneda) }}
-                    <span class="font-sans text-sm font-normal text-[#6E5B5F]">
-                      / {{ plan.duracion_dias >= 360 ? 'año' : 'mes' }}
-                    </span>
-                  </p>
-                  @if (ahorroAnual(plan); as ahorro) {
-                    <p class="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#B6DFD0] bg-[#EAF6F1] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F6B4B]">
-                      <span>Ahorrás {{ formatPrecio(ahorro.monto, plan.moneda) }}</span>
-                      @if (ahorro.mesesGratis > 0) {
-                        <span>· {{ ahorro.mesesGratis }} {{ ahorro.mesesGratis === 1 ? 'mes gratis' : 'meses gratis' }}</span>
-                      }
-                    </p>
-                  }
-                  <p class="mt-1.5 text-xs text-[#524245]">
-                    Hasta <strong class="font-mono">{{ plan.max_profesionales ?? 'múltiples' }}</strong> profesionales activos.
-                  </p>
-                  @if (downgradeExcedente(plan) > 0) {
-                    <p class="mt-2 rounded-lg border border-[#F2D39C] bg-[#FEF6E7] px-2.5 py-1.5 text-[11px] font-semibold text-[#92400E]">
-                      Excede tu equipo actual por {{ downgradeExcedente(plan) }}
-                      {{ downgradeExcedente(plan) === 1 ? 'profesional' : 'profesionales' }}
+      <!-- Split Billing Layout (Opción 1 · Grafito Azulado + Esmeralda + Rubí solo en CTA) -->
+      <div class="grid gap-6 xl:grid-cols-12 xl:items-start">
+        <!-- Columna izquierda: Membresía, Planes e Historial -->
+        <div class="min-w-0 space-y-6 xl:col-span-7">
+          @if (auth.suscripcion(); as sub) {
+            <section class="rounded-2xl bg-gradient-to-br from-[#1C242B] to-[#28343F] p-5 text-white shadow-sm sm:p-6">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-[#9FB0C0]">Plan actual</p>
+                  <h2 class="mt-0.5 truncate text-xl font-bold tracking-tight text-white">
+                    {{ auth.plan()?.nombre ?? 'Suscripción activa' }}
+                  </h2>
+                  @if (sub.cancel_at_period_end) {
+                    <p class="mt-1 text-xs font-medium text-amber-200">
+                      Se cancelará al finalizar el periodo.
                     </p>
                   }
                 </div>
-              </button>
-            }
-          </div>
-        </section>
-
-        <!-- Paso 2: Selección de método de pago y formulario -->
-        @if (selectedPlan(); as plan) {
-          @if (downgradeExcedente(plan) > 0) {
-            <div class="flex flex-col gap-3 rounded-2xl border border-[#FFA3AE] bg-[#FFE8EB] p-4 text-sm text-[#5B0A14] sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p class="font-bold">No podés bajar a {{ plan.nombre }} todavía</p>
-                <p class="mt-0.5 text-xs text-[#8F0417]">
-                  Tenés <strong class="font-mono">{{ auth.uso().profesionalesActivos }}</strong> profesionales activos y este plan permite hasta
-                  <strong class="font-mono">{{ plan.max_profesionales }}</strong>.
-                  Desactivá <strong class="font-mono">{{ downgradeExcedente(plan) }}</strong> en Equipo antes de pagar este plan.
-                </p>
+                <span
+                  class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide"
+                  [class]="estadoBadgeOnDarkClass(sub.estado)"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                  {{ sub.estado }}
+                </span>
               </div>
-              <a
-                routerLink="/panel/profesionales"
-                class="af-btn-secondary inline-flex h-9 shrink-0 items-center justify-center rounded-lg px-3.5 text-xs font-semibold"
-              >
-                Ir a Profesionales
-              </a>
-            </div>
-          }
-          <section
-            class="af-card space-y-4 rounded-2xl p-6"
-            [class]="downgradeExcedente(plan) > 0 ? 'pointer-events-none opacity-60' : ''"
-          >
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--af-border)] pb-4">
-              <div>
-                <h2 class="text-lg font-bold text-[#1B1113]">2. Elegí tu método de pago</h2>
-                <p class="text-xs text-[#524245]">
-                  Total a pagar por <strong class="text-[#1B1113]">{{ plan.nombre }}</strong>:
-                  <strong class="font-mono text-[#8F0417]">{{ formatPrecio(plan.precio, plan.moneda) }}</strong>
-                </p>
+
+              <div class="mt-5 grid grid-cols-2 gap-4 border-t border-white/10 pt-4 sm:grid-cols-3">
+                <div>
+                  <p class="text-[11px] text-[#9FB0C0]">Próxima renovación</p>
+                  <p class="mt-0.5 font-mono text-sm font-semibold text-white sm:text-[15px]">
+                    {{ formatFechaCorta(sub.fecha_fin, auth.negocio()?.zona_horaria) }}
+                  </p>
+                </div>
+                <div>
+                  <p class="text-[11px] text-[#9FB0C0]">Días restantes</p>
+                  <p class="mt-0.5 font-mono text-sm font-semibold text-white sm:text-[15px]">
+                    {{ diasRestantes() }} {{ diasRestantes() === 1 ? 'día' : 'días' }}
+                  </p>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <p class="text-[11px] text-[#9FB0C0]">Último método</p>
+                  <p class="mt-0.5 font-mono text-sm font-semibold uppercase text-white sm:text-[15px]">
+                    @if (sub.card_last4) {
+                      {{ sub.card_brand ?? 'Tarjeta' }} •••• {{ sub.card_last4 }}
+                    } @else {
+                      {{ providerLabel() }}
+                    }
+                  </p>
+                </div>
               </div>
-              <span class="font-mono text-[11px] text-[#6E5B5F]">Procesado por {{ providerLabel() }}</span>
-            </div>
 
-            <!-- Tabs de métodos -->
-            <div class="grid gap-2.5 sm:grid-cols-3">
-              <button
-                type="button"
-                (click)="seleccionarMetodo('tarjeta')"
-                class="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors"
-                [class]="
-                  selectedMethod() === 'tarjeta'
-                    ? 'border-[#E11D3A] bg-[#E11D3A] text-white'
-                    : 'border-[var(--af-border-strong)] bg-[#FAF7F6] text-[#524245] hover:border-[#8F0417] hover:text-[#1B1113]'
-                "
-              >
-                <app-icon name="card" sizeClass="h-4 w-4" />
-                <span>Tarjeta</span>
-              </button>
-
-              <button
-                type="button"
-                (click)="seleccionarMetodo('sinpe')"
-                class="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors"
-                [class]="
-                  selectedMethod() === 'sinpe'
-                    ? 'border-[#E11D3A] bg-[#E11D3A] text-white'
-                    : 'border-[var(--af-border-strong)] bg-[#FAF7F6] text-[#524245] hover:border-[#8F0417] hover:text-[#1B1113]'
-                "
-              >
-                <app-icon name="phone" sizeClass="h-4 w-4" />
-                <span>SINPE Móvil</span>
-              </button>
-
-              <button
-                type="button"
-                (click)="seleccionarMetodo('transferencia')"
-                class="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors"
-                [class]="
-                  selectedMethod() === 'transferencia'
-                    ? 'border-[#E11D3A] bg-[#E11D3A] text-white'
-                    : 'border-[var(--af-border-strong)] bg-[#FAF7F6] text-[#524245] hover:border-[#8F0417] hover:text-[#1B1113]'
-                "
-              >
-                <app-icon name="bank" sizeClass="h-4 w-4" />
-                <span>Transferencia</span>
-              </button>
-            </div>
-
-            <!-- Panel: TARJETA -->
-            @if (selectedMethod() === 'tarjeta') {
-              <div class="space-y-4 pt-2">
-                @if (billingStatus()?.mode === 'test') {
-                  <div class="rounded-xl border border-[#F2D39C] bg-[#FEF6E7] p-3 text-xs text-[#92400E]">
-                    <strong>Tarjetas de prueba (Sandbox):</strong>
-                    Aprobada Visa <code class="rounded bg-white px-1.5 py-0.5 font-mono text-[#78350F]">4242 4242 4242 4242</code> ·
-                    3DS <code class="rounded bg-white px-1.5 py-0.5 font-mono text-[#78350F]">4000 0000 0000 3220</code> ·
-                    Cualquier fecha futura y CVC de 3 dígitos.
+              <div class="mt-4 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="text-[#CBD5E1]">Uso del equipo</span>
+                  <span class="font-mono font-semibold text-white">
+                    {{ auth.uso().profesionalesActivos }}
+                    @if (auth.uso().maxProfesionales !== null) {
+                      / {{ auth.uso().maxProfesionales }}
+                    }
+                    profesionales activos
+                  </span>
+                </div>
+                @if (auth.uso().maxProfesionales !== null) {
+                  <div class="h-1.5 overflow-hidden rounded-full bg-white/15">
+                    <div
+                      class="h-full rounded-full transition-[width] duration-300"
+                      [class]="porcentajeUsoEquipo() >= 100 ? 'bg-[#F59E0B]' : 'bg-[#34D399]'"
+                      [style.width.%]="porcentajeUsoEquipo()"
+                    ></div>
                   </div>
                 }
+              </div>
 
-                @if (billingStatus()?.onvoPublishableKeyReady && billingStatus()?.configured) {
-                  <div class="space-y-3">
-                    @if (!cardWidgetMounted()) {
+              @if (billingStatus()?.supportsPortal && sub.provider === 'stripe' && sub.provider_customer_id) {
+                <div class="mt-4 border-t border-white/10 pt-3.5 text-right">
+                  <button
+                    type="button"
+                    [disabled]="openingPortal()"
+                    (click)="abrirPortal()"
+                    class="inline-flex h-9 items-center justify-center rounded-lg border border-white/25 bg-white/10 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 disabled:opacity-50"
+                  >
+                    {{ openingPortal() ? 'Abriendo portal...' : 'Administrar tarjeta / facturas' }}
+                  </button>
+                </div>
+              }
+            </section>
+          }
+
+          <!-- Planes como radio-cards horizontales -->
+          @if (planes().length > 0) {
+            <section class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-base font-bold text-[#1B1113]">Cambiar o renovar plan</h2>
+                <div class="inline-flex rounded-xl border border-[#D8E1E8] bg-[#EBF0F4] p-0.5 text-xs font-semibold">
+                  <button
+                    type="button"
+                    (click)="cambiarCiclo('mensual')"
+                    class="rounded-lg px-3 py-1.5 transition-colors"
+                    [class]="
+                      cicloSeleccionado() === 'mensual'
+                        ? 'bg-white text-[#1C242B] shadow-xs'
+                        : 'text-[#4A5B6B] hover:text-[#1C242B]'
+                    "
+                  >
+                    Mensual
+                  </button>
+                  <button
+                    type="button"
+                    (click)="cambiarCiclo('anual')"
+                    class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 transition-colors"
+                    [class]="
+                      cicloSeleccionado() === 'anual'
+                        ? 'bg-white text-[#1C242B] shadow-xs'
+                        : 'text-[#4A5B6B] hover:text-[#1C242B]'
+                    "
+                  >
+                    <span>Anual</span>
+                    <span class="font-bold text-[#0F6B4B]">-17%</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-2.5">
+                @for (plan of planesVisibles(); track plan.id) {
+                  @let selected = selectedPlanId() === plan.id;
+                  @let excedente = downgradeExcedente(plan);
+                  @let ahorro = ahorroAnual(plan);
+                  <button
+                    type="button"
+                    (click)="seleccionarPlan(plan)"
+                    class="flex w-full items-center gap-3.5 rounded-2xl border p-4 text-left transition-colors sm:gap-4 sm:px-5"
+                    [class]="
+                      selected
+                        ? 'border-[#1C242B] bg-white ring-2 ring-[#1C242B]/10'
+                        : excedente > 0
+                          ? 'border-[var(--af-border)] bg-[#FCFAF9] hover:border-[#94A3B8]'
+                          : 'border-[var(--af-border)] bg-white hover:border-[#64748B]'
+                    "
+                  >
+                    <span
+                      class="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border-2 transition-colors"
+                      [class]="selected ? 'border-[#1C242B]' : 'border-[#CBD5E1]'"
+                      aria-hidden="true"
+                    >
+                      @if (selected) {
+                        <span class="h-2 w-2 rounded-full bg-[#1C242B]"></span>
+                      }
+                    </span>
+
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-bold text-[#1B1113] sm:text-[15px]">
+                          {{ nombreCortoPlan(plan) }}
+                        </span>
+                        @if (plan.tier === 'profesional') {
+                          <span class="rounded-full bg-[#EEF2F5] px-2 py-0.5 text-[10px] font-bold text-[#1C242B]">
+                            Más elegido
+                          </span>
+                        }
+                        @if (auth.suscripcion()?.plan_id === plan.id) {
+                          <span class="rounded-full border border-[#B6DFD0] bg-[#EAF6F1] px-2 py-0.5 text-[10px] font-semibold text-[#0F6B4B]">
+                            Actual
+                          </span>
+                        }
+                        @if (ahorro) {
+                          <span class="rounded-full bg-[#EAF6F1] px-2 py-0.5 text-[10px] font-semibold text-[#0F6B4B]">
+                            Ahorrás {{ formatPrecio(ahorro.monto, plan.moneda) }}
+                          </span>
+                        }
+                      </div>
+
+                      <p class="mt-1 text-xs leading-relaxed text-[#524245]">
+                        Hasta <strong class="font-mono text-[#1C242B]">{{ plan.max_profesionales ?? 'múltiples' }}</strong> prof. · {{ resumenPlan(plan) }}
+                      </p>
+
+                      @if (excedente > 0) {
+                        <p class="mt-1.5 inline-flex items-center rounded-md border border-[#F2D39C] bg-[#FEF6E7] px-2 py-0.5 text-[11px] font-semibold text-[#92400E]">
+                          Excede tu equipo actual por {{ excedente }}
+                          {{ excedente === 1 ? 'profesional' : 'profesionales' }}
+                        </p>
+                      }
+                    </div>
+
+                    <div class="shrink-0 text-right">
+                      <p class="font-mono text-base font-bold text-[#1C242B] sm:text-lg">
+                        {{ formatPrecio(plan.precio, plan.moneda) }}
+                      </p>
+                      <p class="text-[11px] text-[#6E5B5F]">
+                        {{ plan.duracion_dias >= 360 ? 'por año' : 'por mes' }}
+                      </p>
+                    </div>
+                  </button>
+                }
+              </div>
+            </section>
+          }
+
+          <!-- Historial de pagos -->
+          <section class="af-card overflow-hidden rounded-2xl">
+            <div class="flex items-center justify-between border-b border-[var(--af-border)] px-5 py-3.5">
+              <h2 class="text-sm font-bold text-[#1B1113]">Historial de pagos</h2>
+              @if (pagos().length > 0) {
+                <span class="font-mono text-xs text-[#6E5B5F]">
+                  {{ pagos().length }} {{ pagos().length === 1 ? 'registro' : 'registros' }}
+                </span>
+              }
+            </div>
+
+            @if (loading()) {
+              <div class="py-8 text-center text-sm text-[#6E5B5F]">Cargando pagos...</div>
+            } @else if (pagos().length === 0) {
+              <div class="px-5 py-8 text-center text-sm text-[#524245]">
+                No hay pagos registrados todavía.
+              </div>
+            } @else {
+              <div class="divide-y divide-[var(--af-border)]">
+                @for (pago of pagos(); track pago.id) {
+                  <div class="flex flex-col justify-between gap-2.5 px-5 py-3.5 sm:flex-row sm:items-center">
+                    <div class="min-w-0">
+                      <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#1B1113]">
+                        <span>{{ pago.planes?.nombre ?? 'Suscripción' }}</span>
+                        @if (pago.provider && pago.provider !== 'manual') {
+                          <span class="rounded border border-[#DCE4EC] bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#334155]">
+                            {{ pago.provider }}
+                          </span>
+                        }
+                      </p>
+                      <p class="truncate font-mono text-[11px] text-[#64748B]">
+                        {{ formatFechaCorta(pago.created_at) }} · {{ pago.metodo.toUpperCase() }}
+                        @if (pago.referencia) {
+                          · {{ pago.referencia }}
+                        }
+                      </p>
+                    </div>
+                    <div class="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                      <p class="font-mono text-sm font-bold text-[#1C242B]">
+                        {{ formatPrecio(pago.monto, pago.moneda ?? auth.negocio()?.moneda) }}
+                      </p>
                       <button
                         type="button"
-                        [disabled]="loadingCardWidget()"
-                        (click)="cargarFormularioTarjeta()"
-                        class="af-btn-primary h-11 w-full rounded-xl text-sm"
+                        (click)="imprimirComprobante(pago)"
+                        class="af-btn-secondary inline-flex h-8 items-center rounded-lg px-2.5 text-xs font-semibold"
                       >
-                        {{
-                          loadingCardWidget()
-                            ? 'Cargando formulario seguro de tarjeta...'
-                            : 'Mostrar formulario de tarjeta (' + formatPrecio(plan.precio, plan.moneda) + ')'
-                        }}
+                        Recibo
                       </button>
-                    }
-                    <div
-                      id="onvo-card-container"
-                      class="rounded-xl border border-[var(--af-border-strong)] bg-white p-4 text-[#1B1113]"
-                      [class.hidden]="!cardWidgetMounted()"
-                    ></div>
-                    @if (cardWidgetMounted()) {
-                      <p class="flex items-start gap-1.5 text-[11px] text-[#6E5B5F]">
-                        <app-icon name="lock" sizeClass="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8F0417]" />
-                        <span>Los campos de número de tarjeta, titular, vencimiento y CVC se renderizan dentro del iframe seguro PCI-DSS de ONVO Pay. AgendaFlow nunca lee ni almacena tu tarjeta.</span>
-                      </p>
-                    }
+                    </div>
                   </div>
-                } @else {
-                  <div class="space-y-3 rounded-xl border border-[var(--af-border)] bg-[#FAF7F6] p-4">
-                    <p class="text-xs text-[#524245]">
-                      Para mostrar los campos de <strong class="text-[#1B1113]">número de tarjeta, titular, vencimiento y CVC</strong> incrustados aquí mismo, agregá
-                      <code class="rounded border border-[var(--af-border)] bg-white px-1.5 py-0.5 font-mono text-[#8F0417]">ONVO_PUBLISHABLE_KEY</code>
-                      (tu llave pública <code class="font-mono text-[#524245]">onvo_test_publishable_key_...</code>) en Render.
-                    </p>
-                    <button
-                      type="button"
-                      [disabled]="!billingStatus()?.configured || checkoutLoading()"
-                      (click)="irACheckoutAlojado(plan)"
-                      class="af-btn-primary h-11 w-full rounded-xl text-sm"
-                    >
-                      {{
-                        checkoutLoading()
-                          ? 'Redirigiendo a pago seguro...'
-                          : 'Pagar con tarjeta en Checkout seguro de ' + providerLabel()
-                      }}
-                    </button>
-                  </div>
-                }
-              </div>
-            }
-
-            <!-- Panel: SINPE MÓVIL -->
-            @if (selectedMethod() === 'sinpe') {
-              <div class="space-y-4 pt-2">
-                @if (billingStatus()?.mode === 'test') {
-                  <div class="rounded-xl border border-[#F2D39C] bg-[#FEF6E7] p-3 text-xs text-[#92400E]">
-                    <strong>SINPE Móvil de prueba (Sandbox):</strong>
-                    Teléfono exitoso <code class="rounded bg-white px-1.5 py-0.5 font-mono text-[#78350F]">+50688888888</code> (se acredita solo ~15 s después) ·
-                    Fallido <code class="rounded bg-white px-1.5 py-0.5 font-mono text-[#78350F]">+50688889521</code>.
-                  </div>
-                }
-
-                @if (sinpeInstructions(); as info) {
-                  <div class="space-y-3 rounded-xl border border-[#B6DFD0] bg-[#EAF6F1] p-5 text-sm text-[#0F6B4B]">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <p class="font-bold">Orden SINPE Móvil creada</p>
-                      <span class="rounded-full border border-[#B6DFD0] bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0F6B4B]">
-                        {{ info.status }}
-                      </span>
-                    </div>
-                    <p class="text-xs">
-                      Realizá el SINPE Móvil exacto desde el teléfono y cédula que indicaste para que se acredite automáticamente:
-                    </p>
-                    <div class="grid gap-3 rounded-xl border border-[#B6DFD0] bg-white p-4 sm:grid-cols-2">
-                      <div>
-                        <p class="text-[11px] text-[#6E5B5F]">Número SINPE destino</p>
-                        <p class="font-mono text-lg font-bold text-[#8F0417]">{{ info.destinationPhone }}</p>
-                      </div>
-                      <div>
-                        <p class="text-[11px] text-[#6E5B5F]">Monto exacto</p>
-                        <p class="font-mono text-lg font-bold text-[#1B1113]">{{ formatPrecio(info.amount, info.currency) }}</p>
-                      </div>
-                    </div>
-                    <p class="text-[11px]">
-                      ID de orden: <span class="font-mono font-semibold text-[#1B1113]">{{ info.paymentIntentId }}</span>
-                    </p>
-                    <button
-                      type="button"
-                      (click)="sinpeInstructions.set(null)"
-                      class="text-xs font-semibold text-[#8F0417] underline underline-offset-4"
-                    >
-                      Generar otra orden SINPE
-                    </button>
-                  </div>
-                } @else {
-                  <form [formGroup]="sinpeForm" (ngSubmit)="enviarSinpe()" class="space-y-4">
-                    <div class="grid gap-3 sm:grid-cols-2">
-                      <div class="space-y-1.5">
-                        <label for="sinpe-tel" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
-                          Número de teléfono SINPE *
-                        </label>
-                        <input
-                          id="sinpe-tel"
-                          type="tel"
-                          formControlName="phoneNumber"
-                          placeholder="+50688888888 o 88888888"
-                          class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
-                        />
-                      </div>
-
-                      <div class="space-y-1.5">
-                        <label for="sinpe-id-type" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
-                          Tipo de identificación *
-                        </label>
-                        <select
-                          id="sinpe-id-type"
-                          formControlName="identificationType"
-                          class="af-input h-10 w-full rounded-xl px-3 text-sm"
-                        >
-                          @for (t of identificationTypes; track t.value) {
-                            <option [ngValue]="t.value">{{ t.label }}</option>
-                          }
-                        </select>
-                      </div>
-
-                      <div class="space-y-1.5">
-                        <label for="sinpe-id" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
-                          Número de identificación (con guiones) *
-                        </label>
-                        <input
-                          id="sinpe-id"
-                          type="text"
-                          formControlName="identification"
-                          placeholder="01-1393-1919"
-                          class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
-                        />
-                      </div>
-
-                      <div class="space-y-1.5">
-                        <label for="sinpe-holder" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
-                          Nombre del titular de la cuenta *
-                        </label>
-                        <input
-                          id="sinpe-holder"
-                          type="text"
-                          formControlName="holderName"
-                          placeholder="Juan Pérez"
-                          class="af-input h-10 w-full rounded-xl px-3 text-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <div class="space-y-1.5">
-                      <label for="sinpe-email" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
-                        Correo para comprobante *
-                      </label>
-                      <input
-                        id="sinpe-email"
-                        type="email"
-                        formControlName="email"
-                        placeholder="tu@correo.com"
-                        class="af-input h-10 w-full rounded-xl px-3 text-sm"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      [disabled]="sinpeForm.invalid || !billingStatus()?.configured || submittingSinpe()"
-                      class="af-btn-primary h-11 w-full rounded-xl text-sm"
-                    >
-                      {{
-                        submittingSinpe()
-                          ? 'Generando orden SINPE Móvil...'
-                          : 'Generar orden SINPE Móvil (' + formatPrecio(plan.precio, plan.moneda) + ')'
-                      }}
-                    </button>
-                  </form>
-                }
-              </div>
-            }
-
-            <!-- Panel: TRANSFERENCIA BANCARIA (SINPE PIN) -->
-            @if (selectedMethod() === 'transferencia') {
-              <div class="space-y-4 pt-2">
-                @if (billingStatus()?.mode === 'test') {
-                  <div class="rounded-xl border border-[#F2D39C] bg-[#FEF6E7] p-3 text-xs text-[#92400E]">
-                    <strong>Transferencia de prueba (Sandbox):</strong>
-                    Identificación exitosa <code class="rounded bg-white px-1.5 py-0.5 font-mono text-[#78350F]">00-0000-8888</code> (se acredita solo ~15 s después) ·
-                    Fallida <code class="rounded bg-white px-1.5 py-0.5 font-mono text-[#78350F]">00-0000-9521</code>.
-                  </div>
-                }
-
-                @if (transferInstructions(); as info) {
-                  <div class="space-y-3 rounded-xl border border-[#B6DFD0] bg-[#EAF6F1] p-5 text-sm text-[#0F6B4B]">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <p class="font-bold">Orden de transferencia bancaria creada</p>
-                      <span class="rounded-full border border-[#B6DFD0] bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0F6B4B]">
-                        {{ info.status }}
-                      </span>
-                    </div>
-                    <p class="text-xs">
-                      Realizá la transferencia en tiempo real (SINPE PIN) por el monto exacto desde la cuenta registrada a tu identificación:
-                    </p>
-                    <div class="grid gap-3 rounded-xl border border-[#B6DFD0] bg-white p-4 sm:grid-cols-2">
-                      <div>
-                        <p class="text-[11px] text-[#6E5B5F]">Monto exacto</p>
-                        <p class="font-mono text-lg font-bold text-[#1B1113]">{{ formatPrecio(info.amount, info.currency) }}</p>
-                      </div>
-                      <div>
-                        <p class="text-[11px] text-[#6E5B5F]">Cuenta IBAN destino</p>
-                        <p class="font-mono text-sm font-bold text-[#8F0417]">
-                          {{ info.iban ?? 'Ver instrucciones en tu correo / banco' }}
-                        </p>
-                      </div>
-                    </div>
-                    <p class="text-[11px]">
-                      ID de orden: <span class="font-mono font-semibold text-[#1B1113]">{{ info.paymentIntentId }}</span>
-                    </p>
-                    <button
-                      type="button"
-                      (click)="transferInstructions.set(null)"
-                      class="text-xs font-semibold text-[#8F0417] underline underline-offset-4"
-                    >
-                      Generar otra orden de transferencia
-                    </button>
-                  </div>
-                } @else {
-                  <form [formGroup]="transferForm" (ngSubmit)="enviarTransferencia()" class="space-y-4">
-                    <div class="grid gap-3 sm:grid-cols-2">
-                      <div class="space-y-1.5">
-                        <label for="tr-id-type" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
-                          Tipo de identificación *
-                        </label>
-                        <select
-                          id="tr-id-type"
-                          formControlName="identificationType"
-                          class="af-input h-10 w-full rounded-xl px-3 text-sm"
-                        >
-                          @for (t of identificationTypes; track t.value) {
-                            <option [ngValue]="t.value">{{ t.label }}</option>
-                          }
-                        </select>
-                      </div>
-
-                      <div class="space-y-1.5">
-                        <label for="tr-id" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
-                          Número de identificación (con guiones) *
-                        </label>
-                        <input
-                          id="tr-id"
-                          type="text"
-                          formControlName="identification"
-                          placeholder="01-1393-1919"
-                          class="af-input h-10 w-full rounded-xl px-3 font-mono text-sm"
-                        />
-                      </div>
-
-                      <div class="space-y-1.5">
-                        <label for="tr-holder" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
-                          Nombre del titular de la cuenta bancaria *
-                        </label>
-                        <input
-                          id="tr-holder"
-                          type="text"
-                          formControlName="holderName"
-                          placeholder="María Rodríguez"
-                          class="af-input h-10 w-full rounded-xl px-3 text-sm"
-                        />
-                      </div>
-
-                      <div class="space-y-1.5">
-                        <label for="tr-email" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">
-                          Correo para comprobante *
-                        </label>
-                        <input
-                          id="tr-email"
-                          type="email"
-                          formControlName="email"
-                          placeholder="tu@correo.com"
-                          class="af-input h-10 w-full rounded-xl px-3 text-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      [disabled]="transferForm.invalid || !billingStatus()?.configured || submittingTransfer()"
-                      class="af-btn-primary h-11 w-full rounded-xl text-sm"
-                    >
-                      {{
-                        submittingTransfer()
-                          ? 'Generando orden de transferencia...'
-                          : 'Generar orden de transferencia (' + formatPrecio(plan.precio, plan.moneda) + ')'
-                      }}
-                    </button>
-                  </form>
                 }
               </div>
             }
           </section>
-        }
-      }
+        </div>
 
-      <!-- Historial de pagos -->
-      <section class="space-y-3">
-        <h2 class="text-lg font-bold text-[#1B1113]">Historial de pagos</h2>
-        @if (loading()) {
-          <div class="py-8 text-center text-sm text-[#6E5B5F]">Cargando pagos...</div>
-        } @else if (pagos().length === 0) {
-          <div class="af-card rounded-2xl border-dashed border-[var(--af-border-strong)] px-6 py-10 text-center text-sm text-[#524245]">
-            No hay pagos registrados todavía.
-          </div>
-        } @else {
-          <div class="space-y-2.5">
-            @for (pago of pagos(); track pago.id) {
-              <div class="af-card flex flex-col justify-between gap-2 rounded-2xl p-4 sm:flex-row sm:items-center">
-                <div>
-                  <p class="flex flex-wrap items-center gap-2 text-sm font-bold text-[#1B1113]">
-                    <span>{{ pago.planes?.nombre ?? 'Suscripción' }} · {{ pago.metodo.toUpperCase() }}</span>
-                    @if (pago.provider && pago.provider !== 'manual') {
-                      <span class="rounded border border-[#FFA3AE] bg-[#FFE8EB] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#8F0417]">
-                        {{ pago.provider }}
-                      </span>
-                    }
-                  </p>
-                  <p class="font-mono text-xs text-[#6E5B5F]">
-                    Periodo: {{ formatFechaCorta(pago.periodo_desde) }} → {{ formatFechaCorta(pago.periodo_hasta) }}
-                    @if (pago.referencia) {
-                      • Ref: {{ pago.referencia }}
-                    }
-                  </p>
+        <!-- Columna derecha: Resumen y pago (sticky en escritorio) -->
+        @if (selectedPlan(); as plan) {
+          @let ahorroPlan = ahorroAnual(plan);
+          @let excedentePlan = downgradeExcedente(plan);
+          <aside class="af-card space-y-5 rounded-2xl p-5 sm:p-6 xl:sticky xl:top-6 xl:col-span-5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-[#1B1113]">Resumen y pago</h2>
+                <p class="mt-0.5 text-xs text-[#524245]">
+                  Los días vigentes se suman automáticamente al renovar.
+                </p>
+              </div>
+              @if (billingStatus()?.mode === 'test') {
+                <span class="rounded-full border border-[#F2D39C] bg-[#FEF6E7] px-2.5 py-0.5 text-[11px] font-semibold text-[#92400E]">
+                  Modo Sandbox
+                </span>
+              }
+            </div>
+
+            @if (excedentePlan > 0) {
+              <div class="space-y-2.5 rounded-xl border border-[#F2D39C] bg-[#FEF6E7] p-3.5 text-xs text-[#92400E]">
+                <p class="font-bold text-[#78350F]">No podés bajar a {{ plan.nombre }} todavía</p>
+                <p class="leading-relaxed">
+                  Tenés <strong class="font-mono">{{ auth.uso().profesionalesActivos }}</strong> profesionales activos y este plan permite hasta
+                  <strong class="font-mono">{{ plan.max_profesionales }}</strong>.
+                  Desactivá <strong class="font-mono">{{ excedentePlan }}</strong> antes de pagar.
+                </p>
+                <a
+                  routerLink="/panel/profesionales"
+                  class="inline-flex h-8 items-center justify-center rounded-lg border border-[#D97706]/30 bg-white px-3 font-semibold text-[#92400E] transition-colors hover:bg-[#FFFBEB]"
+                >
+                  Ir a Profesionales
+                </a>
+              </div>
+            }
+
+            <!-- Desglose -->
+            <div class="space-y-2.5 border-y border-[var(--af-border)] py-4 text-sm">
+              <div class="flex items-center justify-between gap-3 text-[#524245]">
+                <span>Plan elegido</span>
+                <strong class="text-right font-semibold text-[#1B1113]">{{ plan.nombre }}</strong>
+              </div>
+              <div class="flex items-center justify-between gap-3 text-[#524245]">
+                <span>Duración</span>
+                <strong class="font-mono text-[#1B1113]">{{ plan.duracion_dias }} días</strong>
+              </div>
+              <div class="flex items-center justify-between gap-3 text-[#524245]">
+                <span>Nueva fecha de corte</span>
+                <strong class="font-mono text-[#1B1113]">{{ nuevaFechaCorte(plan) }}</strong>
+              </div>
+              @if (ahorroPlan) {
+                <div class="flex items-center justify-between gap-3 text-[#0F6B4B]">
+                  <span>Ahorro anual</span>
+                  <strong class="font-mono">-{{ formatPrecio(ahorroPlan.monto, plan.moneda) }}</strong>
                 </div>
-                <div class="flex items-center gap-3 sm:justify-end">
-                  <p class="font-mono text-sm font-semibold text-[#8F0417]">
-                    {{ formatPrecio(pago.monto, pago.moneda ?? auth.negocio()?.moneda) }}
+              }
+              <div class="flex items-baseline justify-between gap-3 border-t border-dashed border-[var(--af-border-strong)] pt-3">
+                <span class="font-bold text-[#1B1113]">Total a pagar</span>
+                <span class="font-mono text-xl font-bold text-[#1C242B]">
+                  {{ formatPrecio(plan.precio, plan.moneda) }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Pago exclusivo con tarjeta vía ONVO Pay -->
+            <div class="space-y-3" [class]="excedentePlan > 0 ? 'pointer-events-none opacity-55' : ''">
+              <div class="flex items-center justify-between gap-2">
+                <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C242B]">
+                  <app-icon name="card" sizeClass="h-4 w-4 text-[#475569]" />
+                  <span>Tarjeta de crédito o débito (Visa / Mastercard)</span>
+                </p>
+              </div>
+
+              @if (billingStatus()?.mode === 'test') {
+                <div class="rounded-xl border border-[#F2D39C] bg-[#FEF6E7] p-3 text-xs leading-relaxed text-[#92400E]">
+                  <strong>Sandbox:</strong> Visa aprobada
+                  <code class="rounded bg-white px-1 py-0.5 font-mono text-[#78350F]">4242 4242 4242 4242</code> ·
+                  3DS <code class="rounded bg-white px-1 py-0.5 font-mono text-[#78350F]">4000 0000 0000 3220</code>.
+                </div>
+              }
+
+              @if (billingStatus()?.onvoPublishableKeyReady && billingStatus()?.configured) {
+                <div class="space-y-3">
+                  @if (!cardWidgetMounted()) {
+                    <div class="rounded-xl border border-[#DCE4EC] bg-[#F8FAFC] p-3.5 text-xs leading-relaxed text-[#475569]">
+                      Se abrirá el formulario seguro de tarjeta de <strong class="text-[#1C242B]">{{ providerLabel() }}</strong> (número, vencimiento y CVC) sin salir de esta pantalla.
+                    </div>
+                    <button
+                      type="button"
+                      [disabled]="loadingCardWidget()"
+                      (click)="cargarFormularioTarjeta()"
+                      class="af-btn-primary h-11 w-full rounded-xl text-sm"
+                    >
+                      {{
+                        loadingCardWidget()
+                          ? 'Cargando formulario seguro...'
+                          : 'Pagar ' + formatPrecio(plan.precio, plan.moneda) + ' con tarjeta'
+                      }}
+                    </button>
+                  }
+                  <div
+                    id="onvo-card-container"
+                    class="rounded-xl border border-[var(--af-border-strong)] bg-white p-4 text-[#1C242B]"
+                    [class.hidden]="!cardWidgetMounted()"
+                  ></div>
+                  @if (cardWidgetMounted()) {
+                    <p class="flex items-start gap-1.5 text-[11px] text-[#64748B]">
+                      <app-icon name="lock" sizeClass="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F6B4B]" />
+                      <span>Iframe seguro PCI-DSS de ONVO Pay. AgendaFlow nunca lee ni almacena tu tarjeta.</span>
+                    </p>
+                  }
+                </div>
+              } @else {
+                <div class="space-y-3 rounded-xl border border-[#DCE4EC] bg-[#F8FAFC] p-3.5">
+                  <p class="text-xs leading-relaxed text-[#475569]">
+                    Para incrustar el formulario aquí mismo, configurá
+                    <code class="rounded border border-[#CBD5E1] bg-white px-1 py-0.5 font-mono text-[#1C242B]">ONVO_PUBLISHABLE_KEY</code>
+                    en Render.
                   </p>
                   <button
                     type="button"
-                    (click)="imprimirComprobante(pago)"
-                    class="af-btn-secondary inline-flex h-8 items-center rounded-lg px-2.5 text-xs font-semibold"
+                    [disabled]="!billingStatus()?.configured || checkoutLoading()"
+                    (click)="irACheckoutAlojado(plan)"
+                    class="af-btn-primary h-11 w-full rounded-xl text-sm"
                   >
-                    Comprobante
+                    {{
+                      checkoutLoading()
+                        ? 'Redirigiendo a pago seguro...'
+                        : 'Pagar en Checkout de ' + providerLabel()
+                    }}
                   </button>
                 </div>
-              </div>
-            }
-          </div>
+              }
+            </div>
+
+            <!-- Sello de confianza y nota de acumulación -->
+            <div class="space-y-3 border-t border-[var(--af-border)] pt-4">
+              <p class="flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#475569]">
+                <app-icon name="lock" sizeClass="h-3.5 w-3.5 shrink-0 text-[#0F6B4B]" />
+                <span>PCI-DSS · 3D Secure 2 · Procesado por {{ providerLabel() }}</span>
+              </p>
+              <p class="text-center text-[11px] text-[#64748B]">
+                AgendaFlow nunca lee ni almacena datos de tu tarjeta.
+              </p>
+              @if (diasRestantes() > 0) {
+                <div class="rounded-xl border border-[#B6DFD0] bg-[#EAF6F1] px-3.5 py-2.5 text-xs leading-relaxed text-[#0F6B4B]">
+                  <strong>Renovación acumulada:</strong> conservás tus <strong>{{ diasRestantes() }} {{ diasRestantes() === 1 ? 'día' : 'días' }}</strong> restantes y tu servicio no se interrumpe.
+                </div>
+              }
+            </div>
+          </aside>
         }
-      </section>
+      </div>
     </div>
   `,
 })
 export class SuscripcionPage implements OnInit, OnDestroy {
-  private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(PanelApiService);
   private readonly toast = inject(ToastService);
@@ -789,8 +586,6 @@ export class SuscripcionPage implements OnInit, OnDestroy {
 
   readonly loadingCardWidget = signal(false);
   readonly cardWidgetMounted = signal(false);
-  readonly submittingSinpe = signal(false);
-  readonly submittingTransfer = signal(false);
   readonly activePaymentIntentId = signal<string | null>(null);
   readonly lastIntentStatus = signal<string | null>(null);
 
@@ -800,9 +595,6 @@ export class SuscripcionPage implements OnInit, OnDestroy {
 
   readonly selectedPlanId = signal<string | null>(null);
   readonly cicloSeleccionado = signal<'mensual' | 'anual'>('mensual');
-  readonly selectedMethod = signal<MetodoPagoTab>('tarjeta');
-  readonly sinpeInstructions = signal<OnvoSinpeInstructionResponse | null>(null);
-  readonly transferInstructions = signal<OnvoTransferInstructionResponse | null>(null);
 
   readonly planesVisibles = computed(() => {
     const ciclo = this.cicloSeleccionado();
@@ -822,7 +614,6 @@ export class SuscripcionPage implements OnInit, OnDestroy {
     return Math.max(0, this.auth.uso().profesionalesActivos - plan.max_profesionales);
   }
 
-  readonly identificationTypes = IDENTIFICATION_TYPES;
   readonly formatPrecio = formatPrecio;
   readonly formatFechaCorta = formatFechaCorta;
 
@@ -843,28 +634,61 @@ export class SuscripcionPage implements OnInit, OnDestroy {
     return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
   });
 
-  readonly sinpeForm = this.fb.nonNullable.group({
-    phoneNumber: ['', [Validators.required, Validators.minLength(8)]],
-    identificationType: [0, Validators.required],
-    identification: ['', [Validators.required, Validators.minLength(5)]],
-    holderName: ['', [Validators.required, Validators.minLength(2)]],
-    email: ['', [Validators.required, Validators.email]],
+  readonly porcentajeUsoEquipo = computed(() => {
+    const { profesionalesActivos, maxProfesionales } = this.auth.uso();
+    if (!maxProfesionales || maxProfesionales <= 0) return 0;
+    return Math.min(100, Math.round((profesionalesActivos / maxProfesionales) * 100));
   });
 
-  readonly transferForm = this.fb.nonNullable.group({
-    identificationType: [0, Validators.required],
-    identification: ['', [Validators.required, Validators.minLength(5)]],
-    holderName: ['', [Validators.required, Validators.minLength(2)]],
-    email: ['', [Validators.required, Validators.email]],
-  });
+  nombreCortoPlan(plan: Plan): string {
+    switch (plan.tier) {
+      case 'basico':
+        return 'Básico';
+      case 'profesional':
+        return 'Profesional';
+      case 'pro':
+        return 'Estudio Pro';
+      default:
+        return plan.nombre;
+    }
+  }
+
+  resumenPlan(plan: Plan): string {
+    switch (plan.tier) {
+      case 'basico':
+        return 'Portal público, QR descargable y reprogramación por enlace.';
+      case 'profesional':
+        return 'Recordatorios 24 h / 2 h, reportes CSV, lista de espera y reseñas.';
+      case 'pro':
+        return 'Adelantos ONVO Pay, multi-sucursal y marca blanca sin sello.';
+      default:
+        return 'Agenda en línea, control de equipo y portal de reservas.';
+    }
+  }
+
+  nuevaFechaCorte(plan: Plan): string {
+    const finRaw = this.auth.suscripcion()?.fecha_fin;
+    const finMs = finRaw ? new Date(finRaw).getTime() : 0;
+    const baseMs = Math.max(Date.now(), Number.isFinite(finMs) ? finMs : 0);
+    const targetIso = new Date(baseMs + plan.duracion_dias * 86_400_000).toISOString();
+    return formatFechaCorta(targetIso, this.auth.negocio()?.zona_horaria);
+  }
+
+  estadoBadgeOnDarkClass(estado: string): string {
+    switch (estado) {
+      case 'activa':
+        return 'border border-emerald-400/40 bg-emerald-500/15 text-emerald-200';
+      case 'trial':
+        return 'border border-sky-300/35 bg-sky-400/15 text-sky-100';
+      case 'vencida':
+      case 'suspendida':
+        return 'border border-rose-300/45 bg-rose-500/20 text-rose-100';
+      default:
+        return 'border border-slate-500/40 bg-slate-500/20 text-slate-200';
+    }
+  }
 
   async ngOnInit(): Promise<void> {
-    const userEmail = this.auth.user()?.email ?? '';
-    if (userEmail) {
-      this.sinpeForm.controls.email.setValue(userEmail);
-      this.transferForm.controls.email.setValue(userEmail);
-    }
-
     const storedPi = this.readStoredIntentId();
     if (storedPi) {
       this.activePaymentIntentId.set(storedPi);
@@ -1008,15 +832,6 @@ export class SuscripcionPage implements OnInit, OnDestroy {
     if (this.selectedPlanId() === plan.id) return;
     this.selectedPlanId.set(plan.id);
     this.resetCardWidget();
-    this.sinpeInstructions.set(null);
-    this.transferInstructions.set(null);
-  }
-
-  seleccionarMetodo(metodo: MetodoPagoTab): void {
-    this.selectedMethod.set(metodo);
-    if (metodo !== 'tarjeta') {
-      this.resetCardWidget();
-    }
   }
 
   private resetCardWidget(): void {
@@ -1083,71 +898,6 @@ export class SuscripcionPage implements OnInit, OnDestroy {
       this.cardWidgetMounted.set(false);
     } finally {
       this.loadingCardWidget.set(false);
-    }
-  }
-
-  async enviarSinpe(): Promise<void> {
-    const neg = this.auth.negocio();
-    const plan = this.selectedPlan();
-    if (!neg || !plan || this.sinpeForm.invalid) return;
-
-    const baselinePagos = this.pagos().length;
-    const baselineFechaFin = this.auth.suscripcion()?.fecha_fin ?? null;
-    const raw = this.sinpeForm.getRawValue();
-
-    this.submittingSinpe.set(true);
-    try {
-      const res = await this.api.iniciarSinpeOnvo({
-        negocioId: neg.id,
-        planId: plan.id,
-        phoneNumber: raw.phoneNumber.trim(),
-        identificationType: Number(raw.identificationType),
-        identification: raw.identification.trim(),
-        holderName: raw.holderName.trim(),
-        email: raw.email.trim(),
-      });
-      this.saveStoredIntentId(res.paymentIntentId);
-      this.lastIntentStatus.set(res.status);
-      this.paymentConfirmed.set(false);
-      this.sinpeInstructions.set(res);
-      this.toast.success('Orden SINPE Móvil creada. Seguí las instrucciones para completar el pago.');
-      this.startWebhookPolling(baselinePagos, baselineFechaFin, 12);
-    } catch (err) {
-      this.toast.error(getApiErrorMessage(err));
-    } finally {
-      this.submittingSinpe.set(false);
-    }
-  }
-
-  async enviarTransferencia(): Promise<void> {
-    const neg = this.auth.negocio();
-    const plan = this.selectedPlan();
-    if (!neg || !plan || this.transferForm.invalid) return;
-
-    const baselinePagos = this.pagos().length;
-    const baselineFechaFin = this.auth.suscripcion()?.fecha_fin ?? null;
-    const raw = this.transferForm.getRawValue();
-
-    this.submittingTransfer.set(true);
-    try {
-      const res = await this.api.iniciarTransferenciaOnvo({
-        negocioId: neg.id,
-        planId: plan.id,
-        identificationType: Number(raw.identificationType),
-        identification: raw.identification.trim(),
-        holderName: raw.holderName.trim(),
-        email: raw.email.trim(),
-      });
-      this.saveStoredIntentId(res.paymentIntentId);
-      this.lastIntentStatus.set(res.status);
-      this.paymentConfirmed.set(false);
-      this.transferInstructions.set(res);
-      this.toast.success('Orden de transferencia creada. Esperando confirmación del banco.');
-      this.startWebhookPolling(baselinePagos, baselineFechaFin, 12);
-    } catch (err) {
-      this.toast.error(getApiErrorMessage(err));
-    } finally {
-      this.submittingTransfer.set(false);
     }
   }
 

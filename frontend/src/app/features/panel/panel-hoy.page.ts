@@ -49,8 +49,8 @@ import {
             <p class="mt-1 font-mono text-2xl font-semibold text-[#1B1113]">{{ resumen()?.total ?? 0 }}</p>
           </div>
           <div class="af-card rounded-2xl p-4">
-            <p class="text-xs font-medium text-[#6E5B5F]">Confirmadas</p>
-            <p class="mt-1 font-mono text-2xl font-semibold text-[#8F0417]">{{ resumen()?.confirmadas ?? 0 }}</p>
+            <p class="text-xs font-medium text-[#64748B]">Confirmadas</p>
+            <p class="mt-1 font-mono text-2xl font-semibold text-[#1C242B]">{{ resumen()?.confirmadas ?? 0 }}</p>
           </div>
           <div class="af-card rounded-2xl p-4">
             <p class="text-xs font-medium text-[#6E5B5F]">Completadas</p>
@@ -67,7 +67,7 @@ import {
         <section class="space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-bold text-[#1B1113]">Próximas citas</h2>
-            <a routerLink="/panel/agenda" class="text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline">
+            <a routerLink="/panel/agenda" class="text-xs font-semibold text-[#334155] underline-offset-4 hover:text-[#1C242B] hover:underline">
               Ver día / semana →
             </a>
           </div>
@@ -85,7 +85,7 @@ import {
                 <div class="af-card af-card-interactive flex flex-col justify-between gap-3 rounded-2xl p-4 lg:flex-row lg:items-center">
                   <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-mono text-sm font-semibold text-[#8F0417]">
+                      <span class="font-mono text-sm font-semibold text-[#1C242B]">
                         {{ formatHoraLocal(cita.inicio_ts, auth.negocio()?.zona_horaria) }}
                       </span>
                       <span class="text-[#CEBDBC]">·</span>
@@ -127,7 +127,7 @@ import {
                           type="button"
                           [disabled]="updatingId() === cita.id"
                           (click)="cambiarEstado(cita, 'confirmada')"
-                          class="h-8 rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-3 text-xs font-semibold text-[#8F0417] transition-colors hover:bg-[#fad4da] disabled:opacity-50"
+                          class="h-8 rounded-lg border border-[#CBD5E1] bg-[#EEF2F5] px-3 text-xs font-semibold text-[#1C242B] transition-colors hover:bg-[#E2E8F0] disabled:opacity-50"
                         >
                           Confirmar
                         </button>
@@ -247,7 +247,7 @@ export class PanelHoyPage implements OnInit {
   estadoBadgeClass(estado: string): string {
     switch (estado) {
       case 'confirmada':
-        return 'bg-[#FFE8EB] text-[#8F0417] border border-[#FFA3AE]';
+        return 'bg-[#EEF2F5] text-[#1C242B] border border-[#CBD5E1]';
       case 'pendiente':
       case 'pendiente_pago':
         return 'bg-[#FEF6E7] text-[#92400E] border border-[#F2D39C]';

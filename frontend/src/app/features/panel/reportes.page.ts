@@ -44,15 +44,15 @@ function csvCell(value: unknown): string {
             (click)="exportarCsv()"
             class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-50"
           >
-            <app-icon name="download" sizeClass="h-4 w-4 text-[#8F0417]" />
+            <app-icon name="download" sizeClass="h-4 w-4 text-[#475569]" />
             <span>Exportar CSV</span>
           </button>
         }
       </div>
 
       @if (!auth.tieneFeature('reportes_completos')) {
-        <div class="af-card space-y-3 rounded-2xl border-[#FFA3AE] bg-[#FFE8EB] p-8 text-center">
-          <span class="inline-flex rounded-full bg-[#5B0A14] px-3 py-1 text-[11px] font-bold uppercase text-[#FFE8EB]">
+        <div class="af-card space-y-3 rounded-2xl border-[#CBD5E1] bg-[#F8FAFC] p-8 text-center">
+          <span class="inline-flex rounded-full bg-[#1C242B] px-3 py-1 text-[11px] font-bold uppercase text-white">
             Plan Profesional
           </span>
           <h2 class="text-xl font-bold text-[#1B1113]">Reportes mensuales y exportación CSV</h2>
@@ -76,8 +76,8 @@ function csvCell(value: unknown): string {
             class="h-9 rounded-lg border px-3 text-xs font-semibold transition-colors"
             [class]="
               preset() === '7d'
-                ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#8F0417]'
-                : 'border-[var(--af-border-strong)] bg-white text-[#524245] hover:border-[#8F0417]'
+                ? 'border-[#1C242B] bg-[#EEF2F5] text-[#1C242B]'
+                : 'border-[var(--af-border-strong)] bg-white text-[#475569] hover:border-[#1C242B]'
             "
           >
             Últimos 7 días
@@ -88,8 +88,8 @@ function csvCell(value: unknown): string {
             class="h-9 rounded-lg border px-3 text-xs font-semibold transition-colors"
             [class]="
               preset() === '30d'
-                ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#8F0417]'
-                : 'border-[var(--af-border-strong)] bg-white text-[#524245] hover:border-[#8F0417]'
+                ? 'border-[#1C242B] bg-[#EEF2F5] text-[#1C242B]'
+                : 'border-[var(--af-border-strong)] bg-white text-[#475569] hover:border-[#1C242B]'
             "
           >
             Últimos 30 días
@@ -100,8 +100,8 @@ function csvCell(value: unknown): string {
             class="h-9 rounded-lg border px-3 text-xs font-semibold transition-colors"
             [class]="
               preset() === 'mes'
-                ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#8F0417]'
-                : 'border-[var(--af-border-strong)] bg-white text-[#524245] hover:border-[#8F0417]'
+                ? 'border-[#1C242B] bg-[#EEF2F5] text-[#1C242B]'
+                : 'border-[var(--af-border-strong)] bg-white text-[#475569] hover:border-[#1C242B]'
             "
           >
             Mes actual
@@ -163,7 +163,7 @@ function csvCell(value: unknown): string {
 
           <div class="af-card rounded-2xl p-5">
             <p class="text-xs font-medium text-[#6E5B5F]">Ticket promedio</p>
-            <p class="mt-1.5 font-mono text-2xl font-bold text-[#8F0417]">
+            <p class="mt-1.5 font-mono text-2xl font-bold text-[#1C242B]">
               {{ formatPrecio(rep.resumen.ticket_promedio, auth.negocio()?.moneda) }}
             </p>
             <p class="mt-1 text-[11px] text-[#6E5B5F]">Por cita completada</p>

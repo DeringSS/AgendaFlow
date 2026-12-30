@@ -34,12 +34,12 @@ type AutoTab = 'recordatorios' | 'espera' | 'resenas';
       </div>
 
       <!-- Tabs -->
-      <div class="inline-flex flex-wrap rounded-xl border border-[var(--af-border)] bg-[#F4EEED] p-1">
+      <div class="inline-flex flex-wrap rounded-xl border border-[#DCE4EC] bg-[#EEF2F5] p-1">
         <button
           type="button"
           (click)="tab.set('recordatorios')"
           class="rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm"
-          [class]="tab() === 'recordatorios' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+          [class]="tab() === 'recordatorios' ? 'bg-[#1C242B] text-white' : 'text-[#475569] hover:text-[#1C242B]'"
         >
           Recordatorios
         </button>
@@ -47,13 +47,13 @@ type AutoTab = 'recordatorios' | 'espera' | 'resenas';
           type="button"
           (click)="tab.set('espera')"
           class="rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm"
-          [class]="tab() === 'espera' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+          [class]="tab() === 'espera' ? 'bg-[#1C242B] text-white' : 'text-[#475569] hover:text-[#1C242B]'"
         >
           Lista de espera
           @if (esperandoCount() > 0) {
             <span
               class="ml-1.5 rounded-full px-1.5 py-0.5 font-mono text-[10px]"
-              [class]="tab() === 'espera' ? 'bg-white/25 text-white' : 'bg-[#FFE8EB] text-[#8F0417]'"
+              [class]="tab() === 'espera' ? 'bg-white/20 text-white' : 'bg-white text-[#1C242B]'"
             >
               {{ esperandoCount() }}
             </span>
@@ -63,15 +63,15 @@ type AutoTab = 'recordatorios' | 'espera' | 'resenas';
           type="button"
           (click)="tab.set('resenas')"
           class="rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm"
-          [class]="tab() === 'resenas' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+          [class]="tab() === 'resenas' ? 'bg-[#1C242B] text-white' : 'text-[#475569] hover:text-[#1C242B]'"
         >
           Reseñas verificadas
         </button>
       </div>
 
       @if (!auth.tieneFeature('lista_espera') && !auth.tieneFeature('recordatorios_email')) {
-        <div class="af-card space-y-3 rounded-2xl border-[#FFA3AE] bg-[#FFE8EB] p-8 text-center">
-          <span class="inline-flex rounded-full bg-[#5B0A14] px-3 py-1 text-[11px] font-bold uppercase text-[#FFE8EB]">
+        <div class="af-card space-y-3 rounded-2xl border-[#CBD5E1] bg-[#F8FAFC] p-8 text-center">
+          <span class="inline-flex rounded-full bg-[#1C242B] px-3 py-1 text-[11px] font-bold uppercase text-white">
             Plan Profesional
           </span>
           <h2 class="text-xl font-bold text-[#1B1113]">Recordatorios, lista de espera y reseñas verificadas</h2>
@@ -107,7 +107,7 @@ type AutoTab = 'recordatorios' | 'espera' | 'resenas';
                   <div class="af-card flex flex-col justify-between gap-3 rounded-2xl p-4 sm:flex-row sm:items-center">
                     <div class="space-y-1">
                       <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-mono text-sm font-semibold text-[#8F0417]">
+                        <span class="font-mono text-sm font-semibold text-[#1C242B]">
                           {{ formatFechaHoraLocal(c.inicio_ts, zona()) }}
                         </span>
                         <span
@@ -215,7 +215,7 @@ type AutoTab = 'recordatorios' | 'espera' | 'resenas';
                 <div class="af-card flex flex-col justify-between gap-4 rounded-2xl p-4 lg:flex-row lg:items-center">
                   <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-mono text-sm font-semibold text-[#8F0417]">
+                      <span class="font-mono text-sm font-semibold text-[#1C242B]">
                         {{ item.fecha_deseada }}
                       </span>
                       <span
@@ -265,7 +265,7 @@ type AutoTab = 'recordatorios' | 'espera' | 'resenas';
                       <button
                         type="button"
                         (click)="cambiarEstadoWaitlist(item, 'reservado')"
-                        class="h-8 rounded-lg border border-[#FFA3AE] bg-[#FFE8EB] px-2.5 text-xs font-semibold text-[#8F0417] transition-colors hover:bg-[#fad4da]"
+                        class="h-8 rounded-lg border border-[#CBD5E1] bg-[#EEF2F5] px-2.5 text-xs font-semibold text-[#1C242B] transition-colors hover:bg-[#E2E8F0]"
                       >
                         Reservó
                       </button>
@@ -291,7 +291,7 @@ type AutoTab = 'recordatorios' | 'espera' | 'resenas';
           @if (resenas().length > 0) {
             <div class="af-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
               <div class="flex items-center gap-3">
-                <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-[#FFA3AE] bg-[#FFE8EB] text-[#8F0417]">
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-[#F2D39C] bg-[#FEF6E7] text-[#B45309]">
                   <app-icon name="star" sizeClass="h-6 w-6" />
                 </div>
                 <div>
@@ -333,7 +333,7 @@ type AutoTab = 'recordatorios' | 'espera' | 'resenas';
                           }
                         </p>
                       </div>
-                      <span class="font-mono text-xs font-bold text-[#8F0417]">
+                      <span class="font-mono text-xs font-bold text-[#B45309]">
                         {{ '★'.repeat(r.calificacion) }}{{ '☆'.repeat(5 - r.calificacion) }}
                       </span>
                     </div>
@@ -466,7 +466,7 @@ export class AutomatizacionesPage implements OnInit {
       case 'esperando':
         return 'border-[#F2D39C] bg-[#FEF6E7] text-[#92400E]';
       case 'notificado':
-        return 'border-[#FFA3AE] bg-[#FFE8EB] text-[#8F0417]';
+        return 'border-[#CBD5E1] bg-[#EEF2F5] text-[#1C242B]';
       case 'reservado':
         return 'border-[#B6DFD0] bg-[#EAF6F1] text-[#0F6B4B]';
       default:

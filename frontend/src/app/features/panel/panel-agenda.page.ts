@@ -88,7 +88,7 @@ function localYyyyMmDd(iso: string, zona: string): string {
                 type="button"
                 (click)="setMode('dia')"
                 class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
-                [class]="mode() === 'dia' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+                [class]="mode() === 'dia' ? 'bg-[#1C242B] text-white' : 'text-[#475569] hover:text-[#1C242B]'"
               >
                 Día
               </button>
@@ -96,7 +96,7 @@ function localYyyyMmDd(iso: string, zona: string): string {
                 type="button"
                 (click)="setMode('semana')"
                 class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
-                [class]="mode() === 'semana' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+                [class]="mode() === 'semana' ? 'bg-[#1C242B] text-white' : 'text-[#475569] hover:text-[#1C242B]'"
               >
                 Semana
               </button>
@@ -162,8 +162,8 @@ function localYyyyMmDd(iso: string, zona: string): string {
               class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors"
               [class]="
                 statusFilter() === f.id
-                  ? 'border-[#E11D3A] bg-[#E11D3A] text-white'
-                  : 'border-[var(--af-border)] bg-[#FAF7F6] text-[#524245] hover:border-[#8F0417] hover:text-[#1B1113]'
+                  ? 'border-[#1C242B] bg-[#1C242B] text-white'
+                  : 'border-[var(--af-border)] bg-[#F8FAFC] text-[#475569] hover:border-[#1C242B] hover:text-[#1C242B]'
               "
             >
               {{ f.label }}
@@ -196,7 +196,7 @@ function localYyyyMmDd(iso: string, zona: string): string {
                   <div class="af-card af-card-interactive flex flex-col justify-between gap-3 rounded-2xl p-4 lg:flex-row lg:items-center">
                     <div class="space-y-1">
                       <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-mono text-sm font-semibold text-[#8F0417]">
+                        <span class="font-mono text-sm font-semibold text-[#1C242B]">
                           {{ formatHoraLocal(cita.inicio_ts, zona()) }} –
                           {{ formatHoraLocal(cita.fin_ts, zona()) }}
                         </span>

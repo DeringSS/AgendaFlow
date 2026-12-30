@@ -39,8 +39,8 @@ type EstadoFilter = 'todos' | 'activa' | 'trial' | 'vencida' | 'suspendida';
               <p class="mt-1 font-mono text-2xl font-semibold text-[#0F6B4B]">{{ m.negocios_activos }}</p>
             </div>
             <div class="af-card rounded-2xl p-4">
-              <p class="text-xs font-medium text-[#6E5B5F]">En trial</p>
-              <p class="mt-1 font-mono text-2xl font-semibold text-[#8F0417]">{{ m.negocios_trial }}</p>
+              <p class="text-xs font-medium text-[#64748B]">En trial</p>
+              <p class="mt-1 font-mono text-2xl font-semibold text-[#1C242B]">{{ m.negocios_trial }}</p>
             </div>
             <div class="af-card rounded-2xl p-4">
               <p class="text-xs font-medium text-[#6E5B5F]">Vencidos</p>
@@ -51,8 +51,8 @@ type EstadoFilter = 'todos' | 'activa' | 'trial' | 'vencida' | 'suspendida';
               <p class="mt-1 font-mono text-xl font-semibold text-[#1B1113]">{{ m.citas_mes }} / {{ m.citas_total }}</p>
             </div>
             <div class="af-card rounded-2xl p-4">
-              <p class="text-xs font-medium text-[#6E5B5F]">Ingresos del mes</p>
-              <p class="mt-1 font-mono text-lg font-semibold text-[#8F0417]">{{ formatPrecio(m.ingresos_mes, 'CRC') }}</p>
+              <p class="text-xs font-medium text-[#64748B]">Ingresos del mes</p>
+              <p class="mt-1 font-mono text-lg font-semibold text-[#0F6B4B]">{{ formatPrecio(m.ingresos_mes, 'CRC') }}</p>
             </div>
           </div>
         }
@@ -67,8 +67,8 @@ type EstadoFilter = 'todos' | 'activa' | 'trial' | 'vencida' | 'suspendida';
                 class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors"
                 [class]="
                   estadoFilter() === f.id
-                    ? 'border-[#E11D3A] bg-[#E11D3A] text-white'
-                    : 'border-[var(--af-border)] bg-[#FAF7F6] text-[#524245] hover:border-[#8F0417] hover:text-[#1B1113]'
+                    ? 'border-[#1C242B] bg-[#1C242B] text-white'
+                    : 'border-[var(--af-border)] bg-[#F8FAFC] text-[#475569] hover:border-[#1C242B] hover:text-[#1C242B]'
                 "
               >
                 {{ f.label }}
@@ -116,7 +116,7 @@ type EstadoFilter = 'todos' | 'activa' | 'trial' | 'vencida' | 'suspendida';
                       [href]="'/b/' + n.slug"
                       target="_blank"
                       rel="noreferrer"
-                      class="font-mono font-medium text-[#8F0417] underline-offset-4 hover:underline"
+                      class="font-mono font-medium text-[#334155] underline-offset-4 hover:text-[#1C242B] hover:underline"
                     >
                       /b/{{ n.slug }} ↗
                     </a>
@@ -204,7 +204,7 @@ export class SuperAdminDashboardPage implements OnInit {
       case 'activa':
         return 'bg-[#EAF6F1] text-[#0F6B4B] border border-[#B6DFD0]';
       case 'trial':
-        return 'bg-[#FFE8EB] text-[#8F0417] border border-[#FFA3AE]';
+        return 'bg-[#EEF2F5] text-[#1C242B] border border-[#CBD5E1]';
       case 'vencida':
       case 'suspendida':
         return 'bg-[#5B0A14] text-[#FFE8EB]';

@@ -37,20 +37,20 @@ import { formatDuracion, formatFechaHoraLocal, getApiErrorMessage } from '../../
         >
           <div class="min-w-0 flex-1 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-semibold text-[#1B1113]">
+              <span class="font-semibold text-[#1C242B]">
                 Cupo de profesionales activos
               </span>
               <span
                 class="font-mono font-semibold"
-                [class]="limiteAlcanzado() ? 'text-[#8F0417]' : 'text-[#524245]'"
+                [class]="limiteAlcanzado() ? 'text-[#8F0417]' : 'text-[#475569]'"
               >
                 {{ activosCount() }} / {{ limite }}
               </span>
             </div>
-            <div class="h-2 w-full overflow-hidden rounded-full bg-[#F4EEED]">
+            <div class="h-2 w-full overflow-hidden rounded-full bg-[#EEF2F5]">
               <div
                 class="h-full rounded-full transition-all duration-200"
-                [class]="limiteAlcanzado() ? 'bg-[#E11D3A]' : 'bg-[#8F0417]'"
+                [class]="limiteAlcanzado() ? 'bg-[#E11D3A]' : 'bg-[#0F6B4B]'"
                 [style.width.%]="porcentajeCupo()"
               ></div>
             </div>
@@ -85,7 +85,7 @@ import { formatDuracion, formatFechaHoraLocal, getApiErrorMessage } from '../../
               <div class="space-y-4">
                 <div class="flex items-start justify-between gap-3">
                   <div class="flex items-start gap-3">
-                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#FFA3AE] bg-[#FFE8EB] text-sm font-bold text-[#8F0417]">
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#CBD5E1] bg-[#EEF2F5] text-sm font-bold text-[#1C242B]">
                       {{ initials(p.nombre) }}
                     </div>
                     <div>
@@ -116,16 +116,16 @@ import { formatDuracion, formatFechaHoraLocal, getApiErrorMessage } from '../../
                             type="button"
                             [disabled]="!auth.negocioOperativo()"
                             (click)="openInvite(p)"
-                            class="mt-1.5 inline-flex items-center text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline disabled:opacity-50"
+                            class="mt-1.5 inline-flex items-center text-xs font-semibold text-[#334155] underline-offset-4 hover:text-[#1C242B] hover:underline disabled:opacity-50"
                           >
                             Invitar acceso a su agenda →
                           </button>
                         } @else {
                           <a
                             routerLink="/panel/suscripcion"
-                            class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8F0417] underline-offset-4 hover:underline"
+                            class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#334155] underline-offset-4 hover:text-[#1C242B] hover:underline"
                           >
-                            <span class="rounded-full bg-[#FFE8EB] px-2 py-0.5 text-[10px] text-[#8F0417]">Profesional</span>
+                            <span class="rounded-full bg-[#EEF2F5] px-2 py-0.5 text-[10px] text-[#1C242B]">Profesional</span>
                             Invitar acceso individual
                           </a>
                         }
@@ -163,7 +163,7 @@ import { formatDuracion, formatFechaHoraLocal, getApiErrorMessage } from '../../
                   } @else {
                     <div class="space-y-1.5">
                       @for (s of servicios(); track s.id) {
-                        <label class="flex cursor-pointer items-center justify-between rounded-lg border border-[var(--af-border)] bg-[#FAF7F6] px-3 py-2 text-sm transition-colors hover:border-[#FFA3AE]">
+                        <label class="flex cursor-pointer items-center justify-between rounded-lg border border-[var(--af-border)] bg-[#F8FAFC] px-3 py-2 text-sm transition-colors hover:border-[#94A3B8]">
                           <span class="flex items-center gap-2 text-[#1B1113]">
                             <input
                               type="checkbox"

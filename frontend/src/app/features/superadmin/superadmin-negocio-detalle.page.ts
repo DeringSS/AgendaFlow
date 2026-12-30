@@ -22,7 +22,7 @@ import {
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="space-y-6">
-      <a routerLink="/superadmin" class="inline-block text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline">
+      <a routerLink="/superadmin" class="inline-block text-xs font-semibold text-[#334155] underline-offset-4 hover:text-[#1C242B] hover:underline">
         ← Volver al panel Super-Admin
       </a>
 
@@ -56,7 +56,7 @@ import {
                 [href]="'/b/' + d.negocio.slug"
                 target="_blank"
                 rel="noreferrer"
-                class="font-mono font-medium text-[#8F0417] underline-offset-4 hover:underline"
+                class="font-mono font-medium text-[#334155] underline-offset-4 hover:text-[#1C242B] hover:underline"
               >
                 /b/{{ d.negocio.slug }} ↗
               </a>
@@ -134,15 +134,15 @@ import {
           </form>
 
           <!-- Nota clara de separación de roles -->
-          <div class="flex flex-col justify-between gap-4 rounded-2xl border border-[#FFA3AE] bg-[#FFE8EB] p-6">
+          <div class="flex flex-col justify-between gap-4 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] p-6">
             <div class="space-y-2">
-              <h2 class="text-base font-bold text-[#5B0A14]">Facturación gestionada por el negocio</h2>
-              <p class="text-sm text-[#5B0A14]">
-                Los pagos de suscripción (<strong>tarjeta, SINPE Móvil y transferencia</strong>) los realiza el
+              <h2 class="text-base font-bold text-[#1C242B]">Facturación gestionada por el negocio</h2>
+              <p class="text-sm text-[#334155]">
+                Los pagos de suscripción (<strong>tarjeta vía ONVO Pay</strong>) los realiza el
                 administrador de cada negocio desde su propio panel
-                (<strong class="font-mono text-[#8F0417]">/panel/suscripcion</strong>).
+                (<strong class="font-mono text-[#1C242B]">/panel/suscripcion</strong>).
               </p>
-              <p class="text-xs text-[#8F0417]">
+              <p class="text-xs text-[#64748B]">
                 Desde aquí como Super-Admin gestionás el estado de la cuenta, revisás el historial de cobros
                 y auditás los eventos firmados por ONVO Pay.
               </p>
@@ -240,7 +240,7 @@ import {
                     <p class="flex flex-wrap items-center gap-2 text-sm font-bold text-[#1B1113]">
                       <span>{{ pago.planes?.nombre ?? 'Suscripción' }} · {{ pago.metodo.toUpperCase() }}</span>
                       @if (pago.provider && pago.provider !== 'manual') {
-                        <span class="rounded border border-[#FFA3AE] bg-[#FFE8EB] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#8F0417]">
+                        <span class="rounded border border-[#DCE4EC] bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#334155]">
                           {{ pago.provider }}
                         </span>
                       }
@@ -252,7 +252,7 @@ import {
                       }
                     </p>
                   </div>
-                  <p class="font-mono text-sm font-semibold text-[#8F0417]">
+                  <p class="font-mono text-sm font-semibold text-[#1C242B]">
                     {{ formatPrecio(pago.monto, pago.moneda ?? d.negocio.moneda) }}
                   </p>
                 </div>
@@ -275,7 +275,7 @@ import {
                   <div class="space-y-0.5">
                     <p class="font-mono font-semibold text-[#1B1113]">
                       {{ ev.action }}
-                      <span class="ml-1.5 rounded border border-[#FFA3AE] bg-[#FFE8EB] px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase text-[#8F0417]">
+                      <span class="ml-1.5 rounded border border-[#DCE4EC] bg-[#F1F5F9] px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase text-[#334155]">
                         {{ ev.provider }}
                       </span>
                     </p>
@@ -431,7 +431,7 @@ export class SuperAdminNegocioDetallePage implements OnInit {
       case 'activa':
         return 'bg-[#EAF6F1] text-[#0F6B4B] border border-[#B6DFD0]';
       case 'trial':
-        return 'bg-[#FFE8EB] text-[#8F0417] border border-[#FFA3AE]';
+        return 'bg-[#EEF2F5] text-[#1C242B] border border-[#CBD5E1]';
       case 'vencida':
       case 'suspendida':
         return 'bg-[#5B0A14] text-[#FFE8EB]';

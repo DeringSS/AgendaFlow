@@ -53,7 +53,7 @@ function escapeHtml(value: unknown): string {
                 Pegalo en tu bio de Instagram, WhatsApp Business o imprimí el QR en tu local.
               </p>
             </div>
-            <div class="truncate rounded-xl border border-[#FFA3AE] bg-[#FFE8EB] px-3.5 py-2 font-mono text-sm text-[#8F0417]">
+            <div class="truncate rounded-xl border border-[#CBD5E1] bg-[#EEF2F5] px-3.5 py-2 font-mono text-sm text-[#1C242B]">
               {{ portalUrl() }}
             </div>
             <div class="flex flex-wrap gap-2">

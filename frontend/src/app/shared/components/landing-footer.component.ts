@@ -19,7 +19,7 @@ interface FooterActionLink {
   imports: [RouterLink, DsafLogoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <footer class="border-t border-[#8F0417] bg-[#5B0A14] pb-10 pt-14 text-[#FAF7F6]">
+    <footer class="border-t border-[#2D3A46] bg-[#1C242B] pb-10 pt-14 text-[#F1F5F9]">
       <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <div class="grid gap-12 md:grid-cols-[2fr_1fr_1fr]">
           <!-- Column 1: Brand & tagline -->
@@ -28,7 +28,7 @@ interface FooterActionLink {
               [routerLink]="['/']"
               fragment="inicio"
               aria-label="AgendaFlow DSAF, volver al inicio"
-              class="inline-flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFA3AE]"
+              class="inline-flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#CBD5E1]"
             >
               <app-dsaf-logo size="lg" variant="dark" />
             </a>
@@ -37,20 +37,20 @@ interface FooterActionLink {
               Sistema inteligente de citas en línea
             </p>
 
-            <p class="mt-3 max-w-md text-sm leading-relaxed text-[#FFE8EB]/90">
+            <p class="mt-3 max-w-md text-sm leading-relaxed text-[#CBD5E1]">
               Plataforma de reservas y gestión diseñada en Costa Rica para barberías,
               salones de belleza, estudios y clínicas que quieren atender mejor sin vivir
               pegados al teléfono.
             </p>
 
-            <p class="mt-5 font-mono text-xs text-[#FFA3AE]">
+            <p class="mt-5 font-mono text-xs text-[#94A3B8]">
               Operativo 24/7 · San José, Costa Rica
             </p>
           </div>
 
           <!-- Column 2: Explore -->
           <div>
-            <h2 class="mb-4 text-sm font-semibold text-[#FFA3AE]">
+            <h2 class="mb-4 text-sm font-semibold text-[#94A3B8]">
               Explora la plataforma
             </h2>
             <ul class="grid gap-2.5">
@@ -59,7 +59,7 @@ interface FooterActionLink {
                   <a
                     [routerLink]="['/']"
                     [fragment]="link.fragment"
-                    class="inline-flex items-center text-sm text-[#FFE8EB] transition-colors hover:text-white hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFA3AE]"
+                    class="inline-flex items-center text-sm text-[#E2E8F0] transition-colors hover:text-white hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#CBD5E1]"
                   >
                     {{ link.label }}
                   </a>
@@ -70,7 +70,7 @@ interface FooterActionLink {
 
           <!-- Column 3: Access & support -->
           <div>
-            <h2 class="mb-4 text-sm font-semibold text-[#FFA3AE]">
+            <h2 class="mb-4 text-sm font-semibold text-[#94A3B8]">
               Acceso y soporte
             </h2>
             <ul class="grid gap-3">
@@ -79,7 +79,7 @@ interface FooterActionLink {
                   <a
                     [routerLink]="[item.route]"
                     [fragment]="item.fragment"
-                    class="inline-flex items-center text-sm font-semibold text-white transition-colors hover:text-[#FFA3AE] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFA3AE]"
+                    class="inline-flex items-center text-sm font-semibold text-white transition-colors hover:text-[#CBD5E1] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#CBD5E1]"
                   >
                     {{ item.label }}
                   </a>
@@ -90,14 +90,14 @@ interface FooterActionLink {
         </div>
 
         <!-- Bottom divider & copyright -->
-        <div class="mt-12 border-t border-[#8F0417] pt-6">
-          <div class="flex flex-col items-center justify-between gap-2 text-center text-xs text-[#FFE8EB]/85 sm:flex-row sm:text-left">
+        <div class="mt-12 border-t border-[#2D3A46] pt-6">
+          <div class="flex flex-col items-center justify-between gap-2 text-center text-xs text-[#CBD5E1] sm:flex-row sm:text-left">
             <p>
               © {{ year }} <span class="font-semibold text-white">DSAF · AgendaFlow</span>.
               Todos los derechos reservados.
             </p>
-            <p class="font-mono text-[11px] text-[#FFA3AE]">
-              Costa Rica · Tarjeta y SINPE Móvil vía ONVO Pay
+            <p class="font-mono text-[11px] text-[#94A3B8]">
+              Costa Rica · Pagos seguros con tarjeta vía ONVO Pay
             </p>
           </div>
         </div>

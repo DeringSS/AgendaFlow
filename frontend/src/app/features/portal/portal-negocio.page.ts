@@ -95,7 +95,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                     }
                     <p class="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-[#6E5B5F]">
                       <span class="inline-flex items-center gap-1">
-                        <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-[#8F0417]" />
+                        <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-[#64748B]" />
                         {{ formatDuracion(s.duracion_min) }}
                       </span>
                       @if (s.requiere_adelanto && (s.adelanto_valor ?? 0) > 0) {
@@ -111,7 +111,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                     </p>
                   </div>
                   <div class="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-                    <span class="font-mono text-base font-semibold text-[#8F0417]">
+                    <span class="font-mono text-base font-semibold text-[#1C242B]">
                       {{ formatPrecio(s.precio, data.negocio.moneda) }}
                     </span>
                     <a
@@ -133,7 +133,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
               <div class="grid gap-3 sm:grid-cols-2">
                 @for (p of data.profesionales; track p.id) {
                   <div class="af-card flex items-start gap-3 rounded-2xl p-4">
-                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#FFA3AE] bg-[#FFE8EB] text-sm font-bold text-[#8F0417]">
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#CBD5E1] bg-[#EEF2F5] text-sm font-bold text-[#1C242B]">
                       {{ p.nombre.charAt(0).toUpperCase() }}
                     </div>
                     <div>
@@ -153,7 +153,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-lg font-bold text-[#1B1113]">Reseñas verificadas</h2>
                 @if (data.resenas_resumen && data.resenas_resumen.total > 0) {
-                  <span class="font-mono text-xs font-semibold text-[#8F0417]">
+                  <span class="font-mono text-xs font-semibold text-[#0F6B4B]">
                     ★ {{ data.resenas_resumen.promedio }} · {{ data.resenas_resumen.total }}
                     {{ data.resenas_resumen.total === 1 ? 'opinión' : 'opiniones' }}
                   </span>
@@ -172,7 +172,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                           }
                         </p>
                       </div>
-                      <span class="font-mono text-xs font-bold text-[#8F0417]">
+                      <span class="font-mono text-xs font-bold text-[#B45309]">
                         {{ '★'.repeat(r.calificacion) }}{{ '☆'.repeat(5 - r.calificacion) }}
                       </span>
                     </div>

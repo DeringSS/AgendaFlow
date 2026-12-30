@@ -17,8 +17,8 @@ import { LandingFooterComponent } from '../shared/components/landing-footer.comp
   standalone: true,
   imports: [RouterLink, RouterOutlet, DsafLogoComponent, LandingFooterComponent],
   template: `
-    <div class="flex min-h-screen flex-col bg-[var(--af-bg)] text-[var(--af-ink)]">
-      <header class="sticky top-0 z-30 border-b border-[var(--af-border)] bg-[var(--af-bg)]">
+    <div class="flex min-h-screen flex-col text-[var(--af-ink)]">
+      <header class="sticky top-0 z-30 border-b border-[var(--af-border)] bg-white/85 backdrop-blur-md">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <a
             [routerLink]="['/']"
@@ -41,7 +41,7 @@ import { LandingFooterComponent } from '../shared/components/landing-footer.comp
               <a
                 [routerLink]="['/']"
                 [fragment]="item.fragment"
-                class="whitespace-nowrap py-1 text-[15px] font-medium text-[#524245] transition-colors hover:text-[#8F0417]"
+                class="whitespace-nowrap py-1 text-[15px] font-medium text-[#475569] transition-colors hover:text-[#1C242B]"
               >
                 {{ item.label }}
               </a>
@@ -93,7 +93,7 @@ import { LandingFooterComponent } from '../shared/components/landing-footer.comp
                   [routerLink]="['/']"
                   [fragment]="item.fragment"
                   (click)="closeMenu()"
-                  class="rounded-lg px-3 py-2.5 text-sm font-medium text-[#1B1113] transition-colors hover:bg-[#F4EEED] hover:text-[#8F0417]"
+                  class="rounded-lg px-3 py-2.5 text-sm font-medium text-[#1C242B] transition-colors hover:bg-[#EEF2F5]"
                 >
                   {{ item.label }}
                 </a>
@@ -118,15 +118,15 @@ import { LandingFooterComponent } from '../shared/components/landing-footer.comp
           </div>
         }
 
-        <!-- Solid Ruby Red scroll progress indicator -->
+        <!-- Slate scroll progress indicator -->
         <div
           #progressRef
           aria-hidden="true"
-          class="h-[2px] w-full origin-left scale-x-0 bg-[#E11D3A] will-change-transform"
+          class="h-[2px] w-full origin-left scale-x-0 bg-[#1C242B] will-change-transform"
         ></div>
       </header>
 
-      <main class="relative flex-1 overflow-x-clip bg-[var(--af-bg)]">
+      <main class="relative flex-1 overflow-x-clip">
         <router-outlet />
       </main>
 

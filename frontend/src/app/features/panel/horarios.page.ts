@@ -48,7 +48,7 @@ const DIAS_ORDEN: Array<{ dia: number; label: string }> = [
             type="button"
             (click)="tab.set('semanal')"
             class="rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
-            [class]="tab() === 'semanal' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+            [class]="tab() === 'semanal' ? 'bg-[#1C242B] text-white' : 'text-[#475569] hover:text-[#1C242B]'"
           >
             Horario semanal
           </button>
@@ -56,13 +56,13 @@ const DIAS_ORDEN: Array<{ dia: number; label: string }> = [
             type="button"
             (click)="tab.set('bloqueos')"
             class="rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
-            [class]="tab() === 'bloqueos' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+            [class]="tab() === 'bloqueos' ? 'bg-[#1C242B] text-white' : 'text-[#475569] hover:text-[#1C242B]'"
           >
             Bloqueos puntuales
           </button>
         </div>
       } @else {
-        <p class="rounded-xl border border-[#FFA3AE] bg-[#FFE8EB] px-4 py-2.5 text-xs font-medium text-[#8F0417]">
+        <p class="rounded-xl border border-[#CBD5E1] bg-[#EEF2F5] px-4 py-2.5 text-xs font-medium text-[#1C242B]">
           Podés registrar y eliminar bloqueos personales en tu propia agenda (citas médicas, permisos o descansos).
         </p>
       }

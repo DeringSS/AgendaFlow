@@ -11,7 +11,7 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
   template: `
     <div class="mx-auto max-w-5xl px-4 py-14 sm:px-6">
       <div class="mb-10 max-w-2xl">
-        <p class="mb-2 text-sm font-medium text-[#8F0417]">Acceso demo en 1 clic</p>
+        <p class="mb-2 text-sm font-medium text-[#475569]">Acceso demo en 1 clic</p>
         <h1 class="ts-title text-3xl text-[#1B1113] sm:text-4xl">
           Probá AgendaFlow sin registrarte
         </h1>
@@ -25,14 +25,14 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
         <!-- Barbero / Admin -->
         <div class="af-card af-card-interactive flex flex-col justify-between gap-6 rounded-lg p-6">
           <div>
-            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[#FFA3AE] bg-[#FFE8EB] text-[#8F0417]">
+            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[#CBD5E1] bg-[#EEF2F5] text-[#1C242B]">
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
               </svg>
             </div>
-            <h2 class="text-lg font-bold text-[#1B1113]">Barbero / Admin</h2>
-            <p class="mt-1.5 text-sm leading-relaxed text-[#524245]">
-              Agenda del día en vivo, servicios, barberos, horarios y pagos de suscripción con tarjeta, SINPE y transferencia.
+            <h2 class="text-lg font-bold text-[#1C242B]">Barbero / Admin</h2>
+            <p class="mt-1.5 text-sm leading-relaxed text-[#475569]">
+              Agenda del día en vivo, servicios, barberos, horarios y pagos de suscripción con tarjeta vía ONVO Pay.
             </p>
           </div>
           <button
@@ -48,19 +48,19 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
         <!-- Cliente Final -->
         <div class="af-card af-card-interactive flex flex-col justify-between gap-6 rounded-lg p-6">
           <div>
-            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[#8F0417]/25 bg-[#5B0A14] text-[#FFE8EB]">
+            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[#1C242B]/20 bg-[#1C242B] text-white">
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
               </svg>
             </div>
-            <h2 class="text-lg font-bold text-[#1B1113]">Cliente Final</h2>
-            <p class="mt-1.5 text-sm leading-relaxed text-[#524245]">
+            <h2 class="text-lg font-bold text-[#1C242B]">Cliente Final</h2>
+            <p class="mt-1.5 text-sm leading-relaxed text-[#475569]">
               Portal público aislado de Barbería El Patrón. Reservá en segundos sin login ni descargas.
             </p>
           </div>
           <a
             routerLink="/b/barberia-el-patron"
-            class="inline-flex h-11 w-full items-center justify-center rounded-md bg-[#5B0A14] text-sm font-semibold text-white transition-colors hover:bg-[#8F0417] active:scale-[0.97]"
+            class="inline-flex h-11 w-full items-center justify-center rounded-md bg-[#1C242B] text-sm font-semibold text-white transition-colors hover:bg-[#28343F] active:scale-[0.97]"
           >
             Abrir portal de reservas
           </a>
@@ -69,7 +69,7 @@ import { getApiErrorMessage } from '../../shared/utils/format.util';
         <!-- Super-Admin -->
         <div class="af-card af-card-interactive flex flex-col justify-between gap-6 rounded-lg p-6">
           <div>
-            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--af-border-strong)] bg-[#F4EEED] text-[#5B0A14]">
+            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[#CBD5E1] bg-[#EEF2F5] text-[#1C242B]">
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
               </svg>

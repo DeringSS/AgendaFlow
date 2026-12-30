@@ -6,13 +6,16 @@ import { throwIfSupabaseError } from '../../common/filters/supabase-exception.fi
 import type { Json } from '../../common/types/database.types';
 import {
   ActualizarClienteDto,
+  ActualizarEstadoListaEsperaDto,
   ActualizarNegocioDto,
   ActualizarProfesionalDto,
+  ActualizarResenaDto,
   ActualizarServicioDto,
   AsignarServiciosDto,
   BloqueoDto,
   CambiarEstadoCitaDto,
   CrearCitaManualDto,
+  CrearInvitacionDto,
   GuardarHorarioDto,
   ProfesionalDto,
   ServicioDto,
@@ -39,6 +42,26 @@ export class PanelController {
     return data;
   }
 
+  @Get('reportes')
+  @ApiOperation({ summary: 'Reportes agregados por rango de fechas para el panel' })
+  async reportes(
+    @Query('negocioId') negocioId: string,
+    @Query('desde') desde: string,
+    @Query('hasta') hasta: string,
+    @AccessToken() token: string,
+  ) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .rpc('reporte_panel', {
+        p_negocio_id: negocioId,
+        p_desde: desde,
+        p_hasta: hasta,
+      });
+
+    throwIfSupabaseError(error);
+    return data;
+  }
+
   @Get('citas')
   @ApiOperation({ summary: 'Listar citas del negocio (filtrable por rango de fechas)' })
   async listarCitas(
@@ -51,7 +74,7 @@ export class PanelController {
       .getUserClient(token)
       .from('citas')
       .select(
-        'id, inicio_ts, fin_ts, ocupado_hasta, estado, origen, servicio_nombre_snapshot, duracion_congelada, precio_congelado, notas_cliente, notas_internas, clientes(id, nombre, whatsapp), profesionales(id, nombre)',
+        'id, inicio_ts, fin_ts, ocupado_hasta, estado, origen, servicio_nombre_snapshot, duracion_congelada, precio_congelado, adelanto_requerido, adelanto_pagado, expira_pago_en, notas_cliente, notas_internas, clientes(id, nombre, whatsapp), profesionales(id, nombre)',
       )
       .eq('negocio_id', negocioId)
       .order('inicio_ts', { ascending: true });
@@ -126,6 +149,9 @@ export class PanelController {
         precio: dto.precio,
         orden: dto.orden ?? 0,
         activo: dto.activo ?? true,
+        requiere_adelanto: dto.requiereAdelanto ?? false,
+        adelanto_tipo: dto.adelantoTipo ?? 'fijo',
+        adelanto_valor: dto.adelantoValor ?? 0,
       })
       .select()
       .single();
@@ -151,6 +177,9 @@ export class PanelController {
         ...(dto.precio !== undefined ? { precio: dto.precio } : {}),
         ...(dto.orden !== undefined ? { orden: dto.orden } : {}),
         ...(dto.activo !== undefined ? { activo: dto.activo } : {}),
+        ...(dto.requiereAdelanto !== undefined ? { requiere_adelanto: dto.requiereAdelanto } : {}),
+        ...(dto.adelantoTipo !== undefined ? { adelanto_tipo: dto.adelantoTipo } : {}),
+        ...(dto.adelantoValor !== undefined ? { adelanto_valor: dto.adelantoValor } : {}),
       })
       .eq('id', id)
       .select()
@@ -334,14 +363,11 @@ export class PanelController {
 
   // ---- Clientes & Negocio ----
   @Get('clientes')
-  @ApiOperation({ summary: 'Listar clientes del negocio' })
+  @ApiOperation({ summary: 'Listar clientes del negocio con estadísticas de visitas' })
   async listarClientes(@Query('negocioId') negocioId: string, @AccessToken() token: string) {
     const { data, error } = await this.supabase
       .getUserClient(token)
-      .from('clientes')
-      .select('*')
-      .eq('negocio_id', negocioId)
-      .order('nombre', { ascending: true });
+      .rpc('listar_clientes_panel', { p_negocio_id: negocioId });
     throwIfSupabaseError(error);
     return data ?? [];
   }
@@ -397,5 +423,135 @@ export class PanelController {
       .single();
     throwIfSupabaseError(error);
     return data;
+  }
+
+  // ---- Invitaciones de equipo (Fase 3) ----
+  @Get('invitaciones')
+  @ApiOperation({ summary: 'Listar invitaciones de profesionales del negocio' })
+  async listarInvitaciones(@Query('negocioId') negocioId: string, @AccessToken() token: string) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .from('invitaciones_miembro')
+      .select('id, negocio_id, profesional_id, email, token, estado, expira_en, created_at, profesionales(id, nombre)')
+      .eq('negocio_id', negocioId)
+      .order('created_at', { ascending: false });
+    throwIfSupabaseError(error);
+    return data ?? [];
+  }
+
+  @Post('invitaciones')
+  @ApiOperation({ summary: 'Crear una invitación por enlace para un profesional' })
+  async crearInvitacion(@Body() dto: CrearInvitacionDto, @AccessToken() token: string) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .rpc('crear_invitacion_profesional', {
+        p_negocio_id: dto.negocioId,
+        p_profesional_id: dto.profesionalId,
+        p_email: dto.email,
+      });
+    throwIfSupabaseError(error);
+    return data;
+  }
+
+  @Delete('invitaciones/:id')
+  @ApiOperation({ summary: 'Revocar una invitación pendiente' })
+  async revocarInvitacion(@Param('id') id: string, @AccessToken() token: string) {
+    const { error } = await this.supabase
+      .getUserClient(token)
+      .from('invitaciones_miembro')
+      .update({ estado: 'revocada' })
+      .eq('id', id);
+    throwIfSupabaseError(error);
+    return { ok: true };
+  }
+
+  // ---- Lista de espera (Fase 3) ----
+  @Get('lista-espera')
+  @ApiOperation({ summary: 'Listar clientes en lista de espera del negocio' })
+  async listarListaEspera(@Query('negocioId') negocioId: string, @AccessToken() token: string) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .from('lista_espera')
+      .select('id, negocio_id, servicio_id, profesional_id, fecha_deseada, nombre, whatsapp, email, notas, estado, notificado_en, created_at, servicios(id, nombre), profesionales(id, nombre)')
+      .eq('negocio_id', negocioId)
+      .order('fecha_deseada', { ascending: true })
+      .order('created_at', { ascending: true });
+    throwIfSupabaseError(error);
+    return data ?? [];
+  }
+
+  @Patch('lista-espera/:id')
+  @ApiOperation({ summary: 'Actualizar estado de una solicitud de lista de espera' })
+  async actualizarEstadoListaEspera(
+    @Param('id') id: string,
+    @Body() dto: ActualizarEstadoListaEsperaDto,
+    @AccessToken() token: string,
+  ) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .from('lista_espera')
+      .update({ estado: dto.estado })
+      .eq('id', id)
+      .select()
+      .single();
+    throwIfSupabaseError(error);
+    return data;
+  }
+
+  // ---- Reseñas verificadas (Fase 3) ----
+  @Get('resenas')
+  @ApiOperation({ summary: 'Listar reseñas verificadas del negocio' })
+  async listarResenas(@Query('negocioId') negocioId: string, @AccessToken() token: string) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .from('resenas')
+      .select('id, negocio_id, cita_id, cliente_nombre, calificacion, comentario, visible, created_at, profesionales(id, nombre), servicios(id, nombre)')
+      .eq('negocio_id', negocioId)
+      .order('created_at', { ascending: false });
+    throwIfSupabaseError(error);
+    return data ?? [];
+  }
+
+  @Patch('resenas/:id')
+  @ApiOperation({ summary: 'Mostrar u ocultar una reseña verificada en el portal público' })
+  async actualizarResena(
+    @Param('id') id: string,
+    @Body() dto: ActualizarResenaDto,
+    @AccessToken() token: string,
+  ) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .from('resenas')
+      .update({ visible: dto.visible })
+      .eq('id', id)
+      .select()
+      .single();
+    throwIfSupabaseError(error);
+    return data;
+  }
+
+  // ---- Recordatorios y notificaciones (Fase 3) ----
+  @Get('recordatorios')
+  @ApiOperation({ summary: 'Ver próximas citas (48 h) e historial de notificaciones' })
+  async listarRecordatorios(@Query('negocioId') negocioId: string, @AccessToken() token: string) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .rpc('listar_recordatorios_panel', { p_negocio_id: negocioId });
+    throwIfSupabaseError(error);
+    return data;
+  }
+
+  @Get('pagos-citas')
+  @ApiOperation({ summary: 'Listar adelantos/señas registrados de citas del negocio' })
+  async listarPagosCitas(@Query('negocioId') negocioId: string, @AccessToken() token: string) {
+    const { data, error } = await this.supabase
+      .getUserClient(token)
+      .from('pagos_cita')
+      .select('id, cita_id, monto, moneda, provider, metodo, provider_payment_intent_id, estado, pagado_en, created_at, citas(servicio_nombre_snapshot, inicio_ts, clientes(nombre))')
+      .eq('negocio_id', negocioId)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    throwIfSupabaseError(error);
+    return data ?? [];
   }
 }

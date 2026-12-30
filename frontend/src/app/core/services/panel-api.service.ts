@@ -9,8 +9,12 @@ import type {
   CitaPanel,
   Cliente,
   EstadoCitaAccion,
+  EstadoListaEspera,
   HorarioLaboral,
   IntervaloHorarioInput,
+  InvitacionCreada,
+  InvitacionMiembro,
+  ListaEsperaItem,
   Negocio,
   OnvoCardIntentResponse,
   OnvoSinpeInstructionResponse,
@@ -18,6 +22,9 @@ import type {
   PagoSuscripcion,
   Plan,
   Profesional,
+  RecordatoriosPanelResponse,
+  ReportePanel,
+  ResenaPanel,
   ResumenPanel,
   Servicio,
   VerificarSlugResponse,
@@ -48,11 +55,30 @@ export class PanelApiService {
     );
   }
 
+  crearSucursal(payload: {
+    nombre: string;
+    slug: string;
+    whatsapp?: string;
+    nombreProfesional?: string;
+  }): Promise<{ negocioId: string }> {
+    return firstValueFrom(
+      this.http.post<{ negocioId: string }>(`${this.apiUrl}/onboarding/sucursal`, payload),
+    );
+  }
+
   // ---- Agenda y Citas ----
   obtenerResumen(negocioId: string, fecha: string): Promise<ResumenPanel> {
     return firstValueFrom(
       this.http.get<ResumenPanel>(`${this.apiUrl}/panel/resumen`, {
         params: { negocioId, fecha },
+      }),
+    );
+  }
+
+  obtenerReporte(negocioId: string, desde: string, hasta: string): Promise<ReportePanel> {
+    return firstValueFrom(
+      this.http.get<ReportePanel>(`${this.apiUrl}/panel/reportes`, {
+        params: { negocioId, desde, hasta },
       }),
     );
   }
@@ -112,6 +138,9 @@ export class PanelApiService {
     precio: number;
     orden?: number;
     activo?: boolean;
+    requiereAdelanto?: boolean;
+    adelantoTipo?: 'fijo' | 'porcentaje';
+    adelantoValor?: number;
   }): Promise<Servicio> {
     return firstValueFrom(this.http.post<Servicio>(`${this.apiUrl}/panel/servicios`, payload));
   }
@@ -126,6 +155,9 @@ export class PanelApiService {
       precio?: number;
       orden?: number;
       activo?: boolean;
+      requiereAdelanto?: boolean;
+      adelantoTipo?: 'fijo' | 'porcentaje';
+      adelantoValor?: number;
     },
   ): Promise<Servicio> {
     return firstValueFrom(
@@ -267,6 +299,7 @@ export class PanelApiService {
         | 'ventana_reserva_dias'
         | 'cancelacion_limite_horas'
         | 'confirmacion_automatica'
+        | 'ocultar_branding'
       >
     >,
   ): Promise<Negocio> {
@@ -364,6 +397,86 @@ export class PanelApiService {
     if (negocioId) params['negocioId'] = negocioId;
     return firstValueFrom(
       this.http.get<BillingAuditEntry[]>(`${this.apiUrl}/billing/audit`, { params }),
+    );
+  }
+
+  // ---- Invitaciones de equipo (Fase 3) ----
+  listarInvitaciones(negocioId: string): Promise<InvitacionMiembro[]> {
+    return firstValueFrom(
+      this.http.get<InvitacionMiembro[]>(`${this.apiUrl}/panel/invitaciones`, {
+        params: { negocioId },
+      }),
+    );
+  }
+
+  crearInvitacion(payload: {
+    negocioId: string;
+    profesionalId: string;
+    email: string;
+  }): Promise<InvitacionCreada> {
+    return firstValueFrom(
+      this.http.post<InvitacionCreada>(`${this.apiUrl}/panel/invitaciones`, payload),
+    );
+  }
+
+  revocarInvitacion(id: string): Promise<{ ok: boolean }> {
+    return firstValueFrom(
+      this.http.delete<{ ok: boolean }>(`${this.apiUrl}/panel/invitaciones/${id}`),
+    );
+  }
+
+  aceptarInvitacion(token: string): Promise<{
+    ok: boolean;
+    negocio_id: string;
+    negocio_nombre: string;
+    profesional_id: string;
+  }> {
+    return firstValueFrom(
+      this.http.post<{
+        ok: boolean;
+        negocio_id: string;
+        negocio_nombre: string;
+        profesional_id: string;
+      }>(`${this.apiUrl}/invitaciones/${encodeURIComponent(token)}/aceptar`, {}),
+    );
+  }
+
+  // ---- Lista de espera (Fase 3) ----
+  listarListaEspera(negocioId: string): Promise<ListaEsperaItem[]> {
+    return firstValueFrom(
+      this.http.get<ListaEsperaItem[]>(`${this.apiUrl}/panel/lista-espera`, {
+        params: { negocioId },
+      }),
+    );
+  }
+
+  actualizarEstadoListaEspera(id: string, estado: EstadoListaEspera): Promise<ListaEsperaItem> {
+    return firstValueFrom(
+      this.http.patch<ListaEsperaItem>(`${this.apiUrl}/panel/lista-espera/${id}`, { estado }),
+    );
+  }
+
+  // ---- Reseñas verificadas (Fase 3) ----
+  listarResenas(negocioId: string): Promise<ResenaPanel[]> {
+    return firstValueFrom(
+      this.http.get<ResenaPanel[]>(`${this.apiUrl}/panel/resenas`, {
+        params: { negocioId },
+      }),
+    );
+  }
+
+  actualizarResena(id: string, visible: boolean): Promise<ResenaPanel> {
+    return firstValueFrom(
+      this.http.patch<ResenaPanel>(`${this.apiUrl}/panel/resenas/${id}`, { visible }),
+    );
+  }
+
+  // ---- Recordatorios y notificaciones (Fase 3) ----
+  listarRecordatorios(negocioId: string): Promise<RecordatoriosPanelResponse> {
+    return firstValueFrom(
+      this.http.get<RecordatoriosPanelResponse>(`${this.apiUrl}/panel/recordatorios`, {
+        params: { negocioId },
+      }),
     );
   }
 }

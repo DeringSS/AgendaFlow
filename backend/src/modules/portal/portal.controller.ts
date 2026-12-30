@@ -7,6 +7,7 @@ import {
   CrearCitaPublicaDto,
   DiasDisponiblesQueryDto,
   HorasDisponiblesQueryDto,
+  UnirseListaEsperaDto,
 } from './dto/portal.dto';
 
 @ApiTags('Portal Público')
@@ -71,6 +72,24 @@ export class PortalController {
       p_nombre: dto.nombre,
       p_whatsapp: dto.whatsapp,
       p_profesional_id: dto.profesionalId ?? undefined,
+      p_notas: dto.notas ?? undefined,
+    });
+
+    throwIfSupabaseError(error);
+    return data;
+  }
+
+  @Post(':slug/lista-espera')
+  @ApiOperation({ summary: 'Anotar cliente en lista de espera para una fecha sin cupos' })
+  async unirseListaEspera(@Param('slug') slug: string, @Body() dto: UnirseListaEsperaDto) {
+    const { data, error } = await this.supabase.getAnonClient().rpc('unirse_lista_espera', {
+      p_slug: slug,
+      p_servicio_id: dto.servicioId,
+      p_fecha: dto.fecha,
+      p_nombre: dto.nombre,
+      p_whatsapp: dto.whatsapp,
+      p_profesional_id: dto.profesionalId ?? undefined,
+      p_email: dto.email ?? undefined,
       p_notas: dto.notas ?? undefined,
     });
 

@@ -29,6 +29,11 @@ const DOMAIN_ERRORS: Record<string, { status: number; message: string }> = {
     status: HttpStatus.TOO_MANY_REQUESTS,
     message: 'Ya alcanzaste el máximo de 3 citas futuras activas en este negocio.',
   },
+  LIMITE_PROFESIONALES_ALCANZADO: {
+    status: HttpStatus.CONFLICT,
+    message:
+      'Alcanzaste el límite de profesionales activos de tu plan. Actualizá tu plan o desactivá otro profesional.',
+  },
   DATOS_INVALIDOS: {
     status: HttpStatus.BAD_REQUEST,
     message: 'Revisá los datos ingresados e intentá de nuevo.',
@@ -41,9 +46,66 @@ const DOMAIN_ERRORS: Record<string, { status: number; message: string }> = {
     status: HttpStatus.CONFLICT,
     message: 'Esta cita ya no puede cancelarse.',
   },
+  CITA_NO_REPROGRAMABLE: {
+    status: HttpStatus.CONFLICT,
+    message: 'Esta cita ya no puede reprogramarse.',
+  },
   FUERA_DE_PLAZO_CANCELACION: {
     status: HttpStatus.BAD_REQUEST,
     message: 'El plazo límite para cancelar esta cita ya pasó.',
+  },
+  FUERA_DE_PLAZO_REPROGRAMACION: {
+    status: HttpStatus.BAD_REQUEST,
+    message: 'El plazo límite para reprogramar esta cita ya pasó.',
+  },
+  LIMITE_REPROGRAMACIONES_ALCANZADO: {
+    status: HttpStatus.CONFLICT,
+    message: 'Esta cita ya alcanzó el máximo de 3 reprogramaciones en línea.',
+  },
+  INVITACION_INVALIDA: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Esta invitación no existe, ya fue usada o fue revocada.',
+  },
+  INVITACION_EXPIRADA: {
+    status: HttpStatus.GONE,
+    message: 'Esta invitación expiró. Pedile al dueño del negocio que te envíe una nueva.',
+  },
+  PROFESIONAL_YA_VINCULADO: {
+    status: HttpStatus.CONFLICT,
+    message: 'Este profesional ya tiene una cuenta de acceso vinculada.',
+  },
+  YA_EN_LISTA_ESPERA: {
+    status: HttpStatus.CONFLICT,
+    message: 'Ya estás anotado en la lista de espera para ese servicio y fecha.',
+  },
+  CITA_NO_RESENABLE: {
+    status: HttpStatus.CONFLICT,
+    message: 'Solo se pueden reseñar citas marcadas como completadas.',
+  },
+  RESENA_YA_EXISTE: {
+    status: HttpStatus.CONFLICT,
+    message: 'Ya enviaste una reseña para esta cita.',
+  },
+  PAGO_NO_REQUERIDO: {
+    status: HttpStatus.BAD_REQUEST,
+    message: 'Esta cita no requiere pago de adelanto.',
+  },
+  PAGO_EXPIRADO: {
+    status: HttpStatus.GONE,
+    message: 'El plazo para pagar el adelanto de esta cita expiró.',
+  },
+  ADELANTO_YA_PAGADO: {
+    status: HttpStatus.CONFLICT,
+    message: 'El adelanto de esta cita ya fue pagado.',
+  },
+  PLAN_NO_INCLUYE_FUNCION: {
+    status: HttpStatus.FORBIDDEN,
+    message: 'Tu plan actual no incluye esta función. Mejorá tu plan en Suscripción para habilitarla.',
+  },
+  DOWNGRADE_EXCEDE_PROFESIONALES: {
+    status: HttpStatus.CONFLICT,
+    message:
+      'Tenés más profesionales activos que el límite del plan elegido. Desactivá los excedentes antes de cambiar de plan.',
   },
   SLUG_NO_DISPONIBLE: {
     status: HttpStatus.CONFLICT,

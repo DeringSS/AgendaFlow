@@ -107,12 +107,15 @@ export type Database = {
       }
       citas: {
         Row: {
+          adelanto_pagado: number
+          adelanto_requerido: number
           buffer_congelado: number
           cancelada_en: string | null
           cliente_id: string
           created_at: string
           duracion_congelada: number
           estado: Database["public"]["Enums"]["estado_cita"]
+          expira_pago_en: string | null
           fin_ts: string
           id: string
           inicio_ts: string
@@ -124,6 +127,8 @@ export type Database = {
           origen: Database["public"]["Enums"]["origen_cita"]
           precio_congelado: number
           profesional_id: string
+          reprogramada_en: string | null
+          reprogramaciones_count: number
           servicio_id: string
           servicio_nombre_snapshot: string
           token_acceso: string
@@ -131,12 +136,15 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          adelanto_pagado?: number
+          adelanto_requerido?: number
           buffer_congelado?: number
           cancelada_en?: string | null
           cliente_id: string
           created_at?: string
           duracion_congelada: number
           estado?: Database["public"]["Enums"]["estado_cita"]
+          expira_pago_en?: string | null
           fin_ts: string
           id?: string
           inicio_ts: string
@@ -148,18 +156,23 @@ export type Database = {
           origen: Database["public"]["Enums"]["origen_cita"]
           precio_congelado: number
           profesional_id: string
+          reprogramada_en?: string | null
+          reprogramaciones_count?: number
           servicio_id: string
           servicio_nombre_snapshot: string
           token_acceso?: string
           updated_at?: string
         }
         Update: {
+          adelanto_pagado?: number
+          adelanto_requerido?: number
           buffer_congelado?: number
           cancelada_en?: string | null
           cliente_id?: string
           created_at?: string
           duracion_congelada?: number
           estado?: Database["public"]["Enums"]["estado_cita"]
+          expira_pago_en?: string | null
           fin_ts?: string
           id?: string
           inicio_ts?: string
@@ -171,6 +184,8 @@ export type Database = {
           origen?: Database["public"]["Enums"]["origen_cita"]
           precio_congelado?: number
           profesional_id?: string
+          reprogramada_en?: string | null
+          reprogramaciones_count?: number
           servicio_id?: string
           servicio_nombre_snapshot?: string
           token_acceso?: string
@@ -331,6 +346,269 @@ export type Database = {
           },
         ]
       }
+      invitaciones_miembro: {
+        Row: {
+          aceptada_en: string | null
+          aceptada_por: string | null
+          creada_por: string | null
+          created_at: string
+          email: string
+          estado: string
+          expira_en: string
+          id: string
+          negocio_id: string
+          profesional_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          aceptada_en?: string | null
+          aceptada_por?: string | null
+          creada_por?: string | null
+          created_at?: string
+          email: string
+          estado?: string
+          expira_en?: string
+          id?: string
+          negocio_id: string
+          profesional_id: string
+          token?: string
+        }
+        Update: {
+          aceptada_en?: string | null
+          aceptada_por?: string | null
+          creada_por?: string | null
+          created_at?: string
+          email?: string
+          estado?: string
+          expira_en?: string
+          id?: string
+          negocio_id?: string
+          profesional_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitaciones_miembro_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invitaciones_miembro_profesional_id_fkey"
+            columns: ["profesional_id"]
+            isOneToOne: false
+            referencedRelation: "profesionales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lista_espera: {
+        Row: {
+          created_at: string
+          email: string | null
+          estado: string
+          fecha_deseada: string
+          id: string
+          negocio_id: string
+          nombre: string
+          notas: string | null
+          notificado_en: string | null
+          profesional_id: string | null
+          servicio_id: string
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          estado?: string
+          fecha_deseada: string
+          id?: string
+          negocio_id: string
+          nombre: string
+          notas?: string | null
+          notificado_en?: string | null
+          profesional_id?: string | null
+          servicio_id: string
+          whatsapp: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          estado?: string
+          fecha_deseada?: string
+          id?: string
+          negocio_id?: string
+          nombre?: string
+          notas?: string | null
+          notificado_en?: string | null
+          profesional_id?: string | null
+          servicio_id?: string
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lista_espera_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lista_espera_profesional_id_fkey"
+            columns: ["profesional_id"]
+            isOneToOne: false
+            referencedRelation: "profesionales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lista_espera_servicio_id_fkey"
+            columns: ["servicio_id"]
+            isOneToOne: false
+            referencedRelation: "servicios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notificaciones_cita: {
+        Row: {
+          canal: string
+          cita_id: string | null
+          created_at: string
+          destinatario: string
+          enviado_en: string | null
+          error_detalle: string | null
+          estado: string
+          id: string
+          lista_espera_id: string | null
+          mensaje: string | null
+          negocio_id: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          canal: string
+          cita_id?: string | null
+          created_at?: string
+          destinatario: string
+          enviado_en?: string | null
+          error_detalle?: string | null
+          estado?: string
+          id?: string
+          lista_espera_id?: string | null
+          mensaje?: string | null
+          negocio_id: string
+          tipo: string
+        }
+        Update: {
+          canal?: string
+          cita_id?: string | null
+          created_at?: string
+          destinatario?: string
+          enviado_en?: string | null
+          error_detalle?: string | null
+          estado?: string
+          id?: string
+          lista_espera_id?: string | null
+          mensaje?: string | null
+          negocio_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificaciones_cita_cita_id_fkey"
+            columns: ["cita_id"]
+            isOneToOne: false
+            referencedRelation: "citas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notificaciones_cita_lista_espera_id_fkey"
+            columns: ["lista_espera_id"]
+            isOneToOne: false
+            referencedRelation: "lista_espera"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notificaciones_cita_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resenas: {
+        Row: {
+          calificacion: number
+          cita_id: string
+          cliente_nombre: string
+          comentario: string | null
+          created_at: string
+          id: string
+          negocio_id: string
+          profesional_id: string | null
+          servicio_id: string | null
+          visible: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          calificacion: number
+          cita_id: string
+          cliente_nombre: string
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          negocio_id: string
+          profesional_id?: string | null
+          servicio_id?: string | null
+          visible?: boolean
+        }
+        Update: {
+          calificacion?: number
+          cita_id?: string
+          cliente_nombre?: string
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          negocio_id?: string
+          profesional_id?: string | null
+          servicio_id?: string | null
+          visible?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resenas_cita_id_fkey"
+            columns: ["cita_id"]
+            isOneToOne: true
+            referencedRelation: "citas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resenas_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resenas_profesional_id_fkey"
+            columns: ["profesional_id"]
+            isOneToOne: false
+            referencedRelation: "profesionales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resenas_servicio_id_fkey"
+            columns: ["servicio_id"]
+            isOneToOne: false
+            referencedRelation: "servicios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       miembros_negocio: {
         Row: {
           activo: boolean
@@ -384,6 +662,7 @@ export type Database = {
           logo_url: string | null
           moneda: string
           nombre: string
+          ocultar_branding: boolean
           portada_url: string | null
           slug: string
           telefono: string | null
@@ -409,6 +688,7 @@ export type Database = {
           logo_url?: string | null
           moneda?: string
           nombre: string
+          ocultar_branding?: boolean
           portada_url?: string | null
           slug: string
           telefono?: string | null
@@ -433,6 +713,7 @@ export type Database = {
           logo_url?: string | null
           moneda?: string
           nombre?: string
+          ocultar_branding?: boolean
           portada_url?: string | null
           slug?: string
           telefono?: string | null
@@ -442,6 +723,64 @@ export type Database = {
           zona_horaria?: string
         }
         Relationships: []
+      }
+      pagos_cita: {
+        Row: {
+          cita_id: string
+          created_at: string
+          estado: string
+          id: string
+          metodo: string
+          moneda: string
+          monto: number
+          negocio_id: string
+          pagado_en: string | null
+          provider: string
+          provider_payment_intent_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cita_id: string
+          created_at?: string
+          estado?: string
+          id?: string
+          metodo?: string
+          moneda?: string
+          monto: number
+          negocio_id: string
+          pagado_en?: string | null
+          provider?: string
+          provider_payment_intent_id?: string | null
+        }
+        Update: {
+          cita_id?: string
+          created_at?: string
+          estado?: string
+          id?: string
+          metodo?: string
+          moneda?: string
+          monto?: number
+          negocio_id?: string
+          pagado_en?: string | null
+          provider?: string
+          provider_payment_intent_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pagos_cita_cita_id_fkey"
+            columns: ["cita_id"]
+            isOneToOne: false
+            referencedRelation: "citas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagos_cita_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pagos_suscripcion: {
         Row: {
@@ -538,40 +877,49 @@ export type Database = {
       planes: {
         Row: {
           activo: boolean
+          ciclo: string | null
           codigo: string
           created_at: string
           duracion_dias: number
+          features: Json
           id: string
           max_profesionales: number | null
           moneda: string
           nombre: string
           precio: number
           stripe_price_id: string | null
+          tier: string | null
         }
         ComputedFields: never
         Insert: {
           activo?: boolean
+          ciclo?: string | null
           codigo: string
           created_at?: string
           duracion_dias: number
+          features?: Json
           id?: string
           max_profesionales?: number | null
           moneda?: string
           nombre: string
           precio: number
           stripe_price_id?: string | null
+          tier?: string | null
         }
         Update: {
           activo?: boolean
+          ciclo?: string | null
           codigo?: string
           created_at?: string
           duracion_dias?: number
+          features?: Json
           id?: string
           max_profesionales?: number | null
           moneda?: string
           nombre?: string
           precio?: number
           stripe_price_id?: string | null
+          tier?: string | null
         }
         Relationships: []
       }
@@ -660,6 +1008,8 @@ export type Database = {
       servicios: {
         Row: {
           activo: boolean
+          adelanto_tipo: string
+          adelanto_valor: number
           buffer_min: number
           created_at: string
           descripcion: string | null
@@ -669,11 +1019,14 @@ export type Database = {
           nombre: string
           orden: number
           precio: number
+          requiere_adelanto: boolean
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           activo?: boolean
+          adelanto_tipo?: string
+          adelanto_valor?: number
           buffer_min?: number
           created_at?: string
           descripcion?: string | null
@@ -683,10 +1036,13 @@ export type Database = {
           nombre: string
           orden?: number
           precio: number
+          requiere_adelanto?: boolean
           updated_at?: string
         }
         Update: {
           activo?: boolean
+          adelanto_tipo?: string
+          adelanto_valor?: number
           buffer_min?: number
           created_at?: string
           descripcion?: string | null
@@ -696,6 +1052,7 @@ export type Database = {
           nombre?: string
           orden?: number
           precio?: number
+          requiere_adelanto?: boolean
           updated_at?: string
         }
         Relationships: [
@@ -799,6 +1156,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aceptar_invitacion_profesional: {
+        Args: { p_token: string }
+        Returns: Json
+      }
       billing_procesar_estado_webhook: {
         Args: {
           p_cancel_at_period_end?: boolean
@@ -857,6 +1218,17 @@ export type Database = {
         Args: { p_motivo?: string; p_token: string }
         Returns: Json
       }
+      confirmar_pago_cita_webhook: {
+        Args: {
+          p_cita_id: string
+          p_metodo: string
+          p_moneda: string
+          p_monto: number
+          p_negocio_id: string
+          p_payment_intent_id: string
+        }
+        Returns: Json
+      }
       crear_cita_manual: {
         Args: {
           p_cliente_nombre: string
@@ -881,9 +1253,59 @@ export type Database = {
         }
         Returns: Json
       }
+      crear_invitacion_profesional: {
+        Args: {
+          p_email: string
+          p_negocio_id: string
+          p_profesional_id: string
+        }
+        Returns: Json
+      }
+      crear_resena_por_token: {
+        Args: {
+          p_calificacion: number
+          p_comentario?: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      crear_sucursal: {
+        Args: {
+          p_nombre: string
+          p_nombre_profesional?: string
+          p_slug: string
+          p_whatsapp?: string
+        }
+        Returns: string
+      }
       guardar_horario_semanal: {
         Args: { p_intervalos: Json; p_profesional_id: string }
         Returns: undefined
+      }
+      listar_clientes_panel: {
+        Args: { p_negocio_id: string }
+        Returns: {
+          citas_completadas: number
+          created_at: string
+          dias_sin_visita: number | null
+          email: string | null
+          id: string
+          negocio_id: string
+          nombre: string
+          notas: string | null
+          total_citas: number
+          ultima_cita_ts: string | null
+          ultimo_servicio: string | null
+          whatsapp: string
+        }[]
+      }
+      listar_recordatorios_panel: {
+        Args: { p_negocio_id: string }
+        Returns: Json
+      }
+      obtener_cita_pago_interno: {
+        Args: { p_token: string }
+        Returns: Json
       }
       obtener_cita_por_token: { Args: { p_token: string }; Returns: Json }
       obtener_dias_disponibles: {
@@ -909,7 +1331,28 @@ export type Database = {
           inicio: string
         }[]
       }
+      obtener_invitacion_por_token: {
+        Args: { p_token: string }
+        Returns: Json
+      }
       obtener_portal: { Args: { p_slug: string }; Returns: Json }
+      obtener_recordatorios_pendientes: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      unirse_lista_espera: {
+        Args: {
+          p_email?: string
+          p_fecha: string
+          p_nombre: string
+          p_notas?: string
+          p_profesional_id?: string
+          p_servicio_id: string
+          p_slug: string
+          p_whatsapp: string
+        }
+        Returns: Json
+      }
       rango_horas_multirange: {
         Args: Record<PropertyKey, never>
         Returns: unknown
@@ -922,6 +1365,18 @@ export type Database = {
           p_whatsapp?: string
         }
         Returns: string
+      }
+      reporte_panel: {
+        Args: { p_desde: string; p_hasta: string; p_negocio_id: string }
+        Returns: Json
+      }
+      reprogramar_cita_por_token: {
+        Args: {
+          p_nuevo_inicio: string
+          p_nuevo_profesional_id?: string
+          p_token: string
+        }
+        Returns: Json
       }
       resumen_panel: {
         Args: { p_fecha: string; p_negocio_id: string }
@@ -965,11 +1420,16 @@ export type Database = {
         }
         Returns: Json
       }
+      verificar_cambio_plan: {
+        Args: { p_negocio_id: string; p_plan_id: string }
+        Returns: Json
+      }
       verificar_slug: { Args: { p_slug: string }; Returns: Json }
     }
     Enums: {
       estado_cita:
         | "pendiente"
+        | "pendiente_pago"
         | "confirmada"
         | "completada"
         | "cancelada_cliente"
@@ -1112,6 +1572,7 @@ export const Constants = {
     Enums: {
       estado_cita: [
         "pendiente",
+        "pendiente_pago",
         "confirmada",
         "completada",
         "cancelada_cliente",

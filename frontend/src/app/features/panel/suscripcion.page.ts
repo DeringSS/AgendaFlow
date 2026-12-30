@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -77,10 +77,19 @@ function ensureOnvoSdkLoaded(): Promise<void> {
   return onvoSdkLoadPromise;
 }
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 @Component({
   selector: 'app-suscripcion-page',
   standalone: true,
-  imports: [ReactiveFormsModule, AfIconComponent],
+  imports: [ReactiveFormsModule, RouterLink, AfIconComponent],
   template: `
     <div class="space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -236,8 +245,32 @@ function ensureOnvoSdkLoaded(): Promise<void> {
             </div>
           </div>
 
-          <div class="grid gap-4 sm:grid-cols-2">
-            @for (plan of planes(); track plan.id) {
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-[#524245]">
+              Si renovás antes de vencer (o durante tu prueba gratis), tus días restantes se acumulan automáticamente.
+            </p>
+            <div class="inline-flex rounded-lg border border-[var(--af-border)] bg-[#F4EEED] p-0.5 text-xs font-semibold">
+              <button
+                type="button"
+                (click)="cambiarCiclo('mensual')"
+                class="rounded-md px-3 py-1.5 transition-colors"
+                [class]="cicloSeleccionado() === 'mensual' ? 'bg-[#8F0417] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+              >
+                Mensual
+              </button>
+              <button
+                type="button"
+                (click)="cambiarCiclo('anual')"
+                class="rounded-md px-3 py-1.5 transition-colors"
+                [class]="cicloSeleccionado() === 'anual' ? 'bg-[#8F0417] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+              >
+                Anual (2 meses gratis)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid gap-4 lg:grid-cols-3">
+            @for (plan of planesVisibles(); track plan.id) {
               <button
                 type="button"
                 (click)="seleccionarPlan(plan)"
@@ -252,14 +285,14 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                   <div class="flex items-center justify-between gap-2">
                     <h3 class="font-bold text-[#1B1113]">{{ plan.nombre }}</h3>
                     <div class="flex items-center gap-1.5">
+                      @if (plan.tier === 'profesional') {
+                        <span class="rounded-full bg-[#5B0A14] px-2 py-0.5 text-[10px] font-bold text-[#FFE8EB]">
+                          Más elegido
+                        </span>
+                      }
                       @if (auth.suscripcion()?.plan_id === plan.id) {
                         <span class="rounded-full border border-[var(--af-border-strong)] bg-white px-2 py-0.5 text-[10px] font-semibold uppercase text-[#524245]">
                           Actual
-                        </span>
-                      }
-                      @if (selectedPlanId() === plan.id) {
-                        <span class="rounded-full bg-[#5B0A14] px-2 py-0.5 text-[10px] font-bold text-[#FFE8EB]">
-                          Elegido
                         </span>
                       }
                     </div>
@@ -270,9 +303,23 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                       / {{ plan.duracion_dias >= 360 ? 'año' : 'mes' }}
                     </span>
                   </p>
+                  @if (ahorroAnual(plan); as ahorro) {
+                    <p class="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#B6DFD0] bg-[#EAF6F1] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F6B4B]">
+                      <span>Ahorrás {{ formatPrecio(ahorro.monto, plan.moneda) }}</span>
+                      @if (ahorro.mesesGratis > 0) {
+                        <span>· {{ ahorro.mesesGratis }} {{ ahorro.mesesGratis === 1 ? 'mes gratis' : 'meses gratis' }}</span>
+                      }
+                    </p>
+                  }
                   <p class="mt-1.5 text-xs text-[#524245]">
-                    Hasta {{ plan.max_profesionales ?? 'múltiples' }} profesionales y citas ilimitadas.
+                    Hasta <strong class="font-mono">{{ plan.max_profesionales ?? 'múltiples' }}</strong> profesionales activos.
                   </p>
+                  @if (downgradeExcedente(plan) > 0) {
+                    <p class="mt-2 rounded-lg border border-[#F2D39C] bg-[#FEF6E7] px-2.5 py-1.5 text-[11px] font-semibold text-[#92400E]">
+                      Excede tu equipo actual por {{ downgradeExcedente(plan) }}
+                      {{ downgradeExcedente(plan) === 1 ? 'profesional' : 'profesionales' }}
+                    </p>
+                  }
                 </div>
               </button>
             }
@@ -281,7 +328,28 @@ function ensureOnvoSdkLoaded(): Promise<void> {
 
         <!-- Paso 2: Selección de método de pago y formulario -->
         @if (selectedPlan(); as plan) {
-          <section class="af-card space-y-4 rounded-2xl p-6">
+          @if (downgradeExcedente(plan) > 0) {
+            <div class="flex flex-col gap-3 rounded-2xl border border-[#FFA3AE] bg-[#FFE8EB] p-4 text-sm text-[#5B0A14] sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="font-bold">No podés bajar a {{ plan.nombre }} todavía</p>
+                <p class="mt-0.5 text-xs text-[#8F0417]">
+                  Tenés <strong class="font-mono">{{ auth.uso().profesionalesActivos }}</strong> profesionales activos y este plan permite hasta
+                  <strong class="font-mono">{{ plan.max_profesionales }}</strong>.
+                  Desactivá <strong class="font-mono">{{ downgradeExcedente(plan) }}</strong> en Equipo antes de pagar este plan.
+                </p>
+              </div>
+              <a
+                routerLink="/panel/profesionales"
+                class="af-btn-secondary inline-flex h-9 shrink-0 items-center justify-center rounded-lg px-3.5 text-xs font-semibold"
+              >
+                Ir a Profesionales
+              </a>
+            </div>
+          }
+          <section
+            class="af-card space-y-4 rounded-2xl p-6"
+            [class]="downgradeExcedente(plan) > 0 ? 'pointer-events-none opacity-60' : ''"
+          >
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--af-border)] pb-4">
               <div>
                 <h2 class="text-lg font-bold text-[#1B1113]">2. Elegí tu método de pago</h2>
@@ -683,9 +751,18 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                     }
                   </p>
                 </div>
-                <p class="font-mono text-sm font-semibold text-[#8F0417]">
-                  {{ formatPrecio(pago.monto, pago.moneda ?? auth.negocio()?.moneda) }}
-                </p>
+                <div class="flex items-center gap-3 sm:justify-end">
+                  <p class="font-mono text-sm font-semibold text-[#8F0417]">
+                    {{ formatPrecio(pago.monto, pago.moneda ?? auth.negocio()?.moneda) }}
+                  </p>
+                  <button
+                    type="button"
+                    (click)="imprimirComprobante(pago)"
+                    class="af-btn-secondary inline-flex h-8 items-center rounded-lg px-2.5 text-xs font-semibold"
+                  >
+                    Comprobante
+                  </button>
+                </div>
               </div>
             }
           </div>
@@ -722,9 +799,28 @@ export class SuscripcionPage implements OnInit, OnDestroy {
   readonly pagos = signal<PagoSuscripcion[]>([]);
 
   readonly selectedPlanId = signal<string | null>(null);
+  readonly cicloSeleccionado = signal<'mensual' | 'anual'>('mensual');
   readonly selectedMethod = signal<MetodoPagoTab>('tarjeta');
   readonly sinpeInstructions = signal<OnvoSinpeInstructionResponse | null>(null);
   readonly transferInstructions = signal<OnvoTransferInstructionResponse | null>(null);
+
+  readonly planesVisibles = computed(() => {
+    const ciclo = this.cicloSeleccionado();
+    const filtrados = this.planes().filter((p) => {
+      if (p.ciclo) return p.ciclo === ciclo;
+      return ciclo === 'anual' ? p.duracion_dias >= 360 : p.duracion_dias < 360;
+    });
+    const list = filtrados.length > 0 ? filtrados : this.planes();
+    const order: Record<string, number> = { basico: 1, profesional: 2, pro: 3 };
+    return [...list].sort(
+      (a, b) => (order[a.tier ?? ''] ?? 9) - (order[b.tier ?? ''] ?? 9) || a.precio - b.precio,
+    );
+  });
+
+  downgradeExcedente(plan: Plan): number {
+    if (plan.max_profesionales === null) return 0;
+    return Math.max(0, this.auth.uso().profesionalesActivos - plan.max_profesionales);
+  }
 
   readonly identificationTypes = IDENTIFICATION_TYPES;
   readonly formatPrecio = formatPrecio;
@@ -897,6 +993,15 @@ export class SuscripcionPage implements OnInit, OnDestroy {
     } finally {
       this.refreshing.set(false);
     }
+  }
+
+  cambiarCiclo(ciclo: 'mensual' | 'anual'): void {
+    const currentTier = this.selectedPlan()?.tier ?? null;
+    this.cicloSeleccionado.set(ciclo);
+    const visibles = this.planesVisibles();
+    if (visibles.length === 0) return;
+    const match = (currentTier ? visibles.find((p) => p.tier === currentTier) : null) ?? visibles[0];
+    this.seleccionarPlan(match);
   }
 
   seleccionarPlan(plan: Plan): void {
@@ -1120,6 +1225,106 @@ export class SuscripcionPage implements OnInit, OnDestroy {
     this.pollTimer = setTimeout(() => {
       void tick();
     }, 3000);
+  }
+
+  ahorroAnual(plan: Plan): { monto: number; mesesGratis: number } | null {
+    if (plan.duracion_dias < 360) return null;
+    const mensual =
+      this.planes().find(
+        (p) => p.duracion_dias < 360 && (!plan.tier || !p.tier || p.tier === plan.tier),
+      ) ?? null;
+    if (!mensual || mensual.precio <= 0) return null;
+    const ahorro = mensual.precio * 12 - plan.precio;
+    if (ahorro <= 0) return null;
+    return { monto: ahorro, mesesGratis: Math.round(ahorro / mensual.precio) };
+  }
+
+  imprimirComprobante(pago: PagoSuscripcion): void {
+    const win = window.open('', '_blank', 'width=720,height=840');
+    if (!win) {
+      this.toast.error('Permití ventanas emergentes para imprimir o guardar el comprobante en PDF.');
+      return;
+    }
+
+    const neg = this.auth.negocio();
+    const tz = neg?.zona_horaria;
+    const moneda = pago.moneda ?? neg?.moneda ?? 'CRC';
+    const ref = pago.referencia || pago.id;
+    const html = `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Comprobante ${escapeHtml(ref)} — AgendaFlow</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; color: #1b1113; margin: 40px; }
+    .box { border: 1.5px solid #d9cbd0; border-radius: 12px; padding: 28px; max-width: 620px; margin: 0 auto; }
+    .head { display: flex; justify-content: space-between; align-items: start; border-bottom: 1.5px solid #eee4e6; padding-bottom: 16px; }
+    .brand { font-size: 20px; font-weight: 800; color: #5b0a14; margin: 0; }
+    .muted { color: #6e5b5f; font-size: 12px; margin: 4px 0 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+    .label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6e5b5f; margin: 0; }
+    .val { font-size: 14px; font-weight: 600; margin: 4px 0 0; word-break: break-word; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .total { margin-top: 24px; padding-top: 16px; border-top: 1.5px solid #eee4e6; display: flex; justify-content: space-between; align-items: center; }
+    .amount { font-size: 22px; font-weight: 800; color: #8f0417; }
+    .foot { margin-top: 20px; font-size: 11px; color: #6e5b5f; }
+    @media print { body { margin: 16px; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="head">
+      <div>
+        <p class="brand">AgendaFlow</p>
+        <p class="muted">Comprobante interno de pago de suscripción</p>
+      </div>
+      <div style="text-align:right">
+        <p class="label">Fecha de registro</p>
+        <p class="val mono">${escapeHtml(formatFechaCorta(pago.created_at, tz))}</p>
+      </div>
+    </div>
+    <div class="grid">
+      <div>
+        <p class="label">Negocio</p>
+        <p class="val">${escapeHtml(neg?.nombre ?? '—')}</p>
+      </div>
+      <div>
+        <p class="label">Plan</p>
+        <p class="val">${escapeHtml(pago.planes?.nombre ?? 'Suscripción')}</p>
+      </div>
+      <div>
+        <p class="label">Método / Proveedor</p>
+        <p class="val">${escapeHtml(pago.metodo.toUpperCase())} · ${escapeHtml((pago.provider ?? 'manual').toUpperCase())}</p>
+      </div>
+      <div>
+        <p class="label">Referencia</p>
+        <p class="val mono">${escapeHtml(ref)}</p>
+      </div>
+      <div>
+        <p class="label">Periodo desde</p>
+        <p class="val mono">${escapeHtml(formatFechaCorta(pago.periodo_desde, tz))}</p>
+      </div>
+      <div>
+        <p class="label">Periodo hasta</p>
+        <p class="val mono">${escapeHtml(formatFechaCorta(pago.periodo_hasta, tz))}</p>
+      </div>
+    </div>
+    <div class="total">
+      <span class="label" style="font-size:13px;font-weight:700;color:#1b1113">Total pagado</span>
+      <span class="amount mono">${escapeHtml(formatPrecio(pago.monto, moneda))}</span>
+    </div>
+    <p class="foot">Documento informativo generado por AgendaFlow. No sustituye factura electrónica emitida ante Hacienda.</p>
+    <div class="no-print" style="margin-top:20px;text-align:right">
+      <button onclick="window.print()" style="padding:8px 16px;border-radius:8px;border:0;background:#5b0a14;color:#fff;font-weight:600;cursor:pointer">Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+</body>
+</html>`;
+
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
   }
 
   estadoBadgeClass(estado: string): string {

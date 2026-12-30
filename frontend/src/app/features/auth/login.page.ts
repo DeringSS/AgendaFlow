@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { getApiErrorMessage } from '../../shared/utils/format.util';
@@ -59,7 +59,11 @@ import { DsafLogoComponent } from '../../shared/components/dsaf-logo.component';
 
         <p class="text-center text-sm text-[#524245]">
           ¿Todavía no tenés cuenta?
-          <a routerLink="/registro" class="font-semibold text-[#8F0417] underline-offset-4 hover:underline">
+          <a
+            routerLink="/registro"
+            [queryParams]="redirectParam() ? { redirect: redirectParam() } : null"
+            class="font-semibold text-[#8F0417] underline-offset-4 hover:underline"
+          >
             Registrarse gratis
           </a>
         </p>
@@ -72,6 +76,7 @@ export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly submitting = signal(false);
 
@@ -80,6 +85,12 @@ export class LoginPage {
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
+  redirectParam(): string | null {
+    const target = this.route.snapshot.queryParamMap.get('redirect');
+    if (target && target.startsWith('/') && !target.startsWith('//')) return target;
+    return null;
+  }
+
   async submit(): Promise<void> {
     if (this.form.invalid) return;
     this.submitting.set(true);
@@ -87,7 +98,12 @@ export class LoginPage {
       const { email, password } = this.form.getRawValue();
       const me = await this.auth.login(email, password);
       this.toast.success('¡Bienvenido de vuelta!');
-      void this.router.navigate([me?.isSuperAdmin && !me.negocio ? '/superadmin' : '/panel']);
+      const redirect = this.redirectParam();
+      if (redirect) {
+        void this.router.navigateByUrl(redirect);
+      } else {
+        void this.router.navigate([me?.isSuperAdmin && !me.negocio ? '/superadmin' : '/panel']);
+      }
     } catch (err) {
       this.toast.error(getApiErrorMessage(err));
     } finally {

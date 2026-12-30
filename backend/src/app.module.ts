@@ -17,6 +17,9 @@ import { BillingController } from './modules/billing/billing.controller';
 import { BillingService } from './modules/billing/billing.service';
 import { StripeBillingProvider } from './modules/billing/providers/stripe-billing.provider';
 import { OnvoBillingProvider } from './modules/billing/providers/onvo-billing.provider';
+import { InvitacionesController } from './modules/invitaciones/invitaciones.controller';
+import { NotificacionesController } from './modules/notificaciones/notificaciones.controller';
+import { NotificacionesService } from './modules/notificaciones/notificaciones.service';
 
 @Module({
   imports: [
@@ -39,12 +42,15 @@ import { OnvoBillingProvider } from './modules/billing/providers/onvo-billing.pr
     PanelController,
     SuperAdminController,
     BillingController,
+    InvitacionesController,
+    NotificacionesController,
   ],
   providers: [
     AuthService,
     StripeBillingProvider,
     OnvoBillingProvider,
     BillingService,
+    NotificacionesService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: SupabaseAuthGuard },
   ],

@@ -52,6 +52,19 @@ export interface VerifiedStatusEvent {
   motivo: string | null;
 }
 
+export interface VerifiedCitaDepositEvent {
+  kind: 'cita_deposit';
+  provider: BillingProviderName;
+  eventId: string;
+  eventType: string;
+  citaId: string;
+  negocioId: string;
+  monto: number;
+  moneda: string;
+  metodo: string;
+  paymentIntentId: string;
+}
+
 export interface IgnoredWebhookEvent {
   kind: 'ignored';
   provider: BillingProviderName;
@@ -62,6 +75,7 @@ export interface IgnoredWebhookEvent {
 export type VerifiedWebhookResult =
   | VerifiedPaymentEvent
   | VerifiedStatusEvent
+  | VerifiedCitaDepositEvent
   | IgnoredWebhookEvent;
 
 export interface BillingProvider {

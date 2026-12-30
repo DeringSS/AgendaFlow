@@ -42,24 +42,30 @@ const DIAS_ORDEN: Array<{ dia: number; label: string }> = [
       </div>
 
       <!-- Tabs -->
-      <div class="inline-flex rounded-xl border border-[var(--af-border)] bg-[#F4EEED] p-1">
-        <button
-          type="button"
-          (click)="tab.set('semanal')"
-          class="rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
-          [class]="tab() === 'semanal' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
-        >
-          Horario semanal
-        </button>
-        <button
-          type="button"
-          (click)="tab.set('bloqueos')"
-          class="rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
-          [class]="tab() === 'bloqueos' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
-        >
-          Bloqueos puntuales
-        </button>
-      </div>
+      @if (auth.esAdmin()) {
+        <div class="inline-flex rounded-xl border border-[var(--af-border)] bg-[#F4EEED] p-1">
+          <button
+            type="button"
+            (click)="tab.set('semanal')"
+            class="rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
+            [class]="tab() === 'semanal' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+          >
+            Horario semanal
+          </button>
+          <button
+            type="button"
+            (click)="tab.set('bloqueos')"
+            class="rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
+            [class]="tab() === 'bloqueos' ? 'bg-[#E11D3A] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+          >
+            Bloqueos puntuales
+          </button>
+        </div>
+      } @else {
+        <p class="rounded-xl border border-[#FFA3AE] bg-[#FFE8EB] px-4 py-2.5 text-xs font-medium text-[#8F0417]">
+          Podés registrar y eliminar bloqueos personales en tu propia agenda (citas médicas, permisos o descansos).
+        </p>
+      }
 
       @if (loading()) {
         <div class="py-12 text-center text-sm text-[#6E5B5F]">Cargando horarios...</div>
@@ -173,20 +179,22 @@ const DIAS_ORDEN: Array<{ dia: number; label: string }> = [
           <form (ngSubmit)="crearBloqueo()" class="af-card space-y-4 rounded-2xl p-5">
             <h2 class="text-base font-bold text-[#1B1113]">Nuevo bloqueo</h2>
             <div class="grid gap-3 sm:grid-cols-2">
-              <div class="space-y-1.5">
-                <label for="bloq-prof" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Alcance</label>
-                <select
-                  id="bloq-prof"
-                  name="bloqueoProf"
-                  [(ngModel)]="bloqueoProfesionalId"
-                  class="af-input h-10 w-full rounded-xl px-3 text-sm"
-                >
-                  <option value="">Todo el negocio</option>
-                  @for (p of profesionales(); track p.id) {
-                    <option [value]="p.id">{{ p.nombre }}</option>
-                  }
-                </select>
-              </div>
+              @if (auth.esAdmin()) {
+                <div class="space-y-1.5">
+                  <label for="bloq-prof" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Alcance</label>
+                  <select
+                    id="bloq-prof"
+                    name="bloqueoProf"
+                    [(ngModel)]="bloqueoProfesionalId"
+                    class="af-input h-10 w-full rounded-xl px-3 text-sm"
+                  >
+                    <option value="">Todo el negocio</option>
+                    @for (p of profesionales(); track p.id) {
+                      <option [value]="p.id">{{ p.nombre }}</option>
+                    }
+                  </select>
+                </div>
+              }
               <div class="space-y-1.5">
                 <label for="bloq-motivo" class="block text-xs font-semibold uppercase tracking-wider text-[#524245]">Motivo (opcional)</label>
                 <input
@@ -256,7 +264,7 @@ const DIAS_ORDEN: Array<{ dia: number; label: string }> = [
                   </div>
                   <button
                     type="button"
-                    [disabled]="!auth.negocioOperativo()"
+                    [disabled]="!auth.negocioOperativo() || (auth.esProfesional() && b.profesional_id !== auth.miProfesionalId())"
                     (click)="eliminarBloqueo(b.id)"
                     class="af-btn-danger h-8 rounded-lg px-3 text-xs disabled:opacity-50"
                   >
@@ -303,18 +311,28 @@ export class HorariosPage implements OnInit {
       this.loading.set(false);
       return;
     }
+    if (this.auth.esProfesional()) {
+      this.tab.set('bloqueos');
+      this.bloqueoProfesionalId = this.auth.miProfesionalId() ?? '';
+    }
     try {
       const [profs, bloqs] = await Promise.all([
         this.api.listarProfesionales(neg.id),
         this.api.listarBloqueos(neg.id),
       ]);
       this.profesionales.set(profs);
-      this.bloqueos.set(bloqs);
+      this.bloqueos.set(
+        this.auth.esProfesional()
+          ? bloqs.filter((b) => !b.profesional_id || b.profesional_id === this.auth.miProfesionalId())
+          : bloqs,
+      );
 
-      const first = profs.find((p) => p.activo) ?? profs[0];
-      if (first) {
-        this.selectedProfesionalId.set(first.id);
-        await this.loadHorariosFor(first.id);
+      if (this.auth.esAdmin()) {
+        const first = profs.find((p) => p.activo) ?? profs[0];
+        if (first) {
+          this.selectedProfesionalId.set(first.id);
+          await this.loadHorariosFor(first.id);
+        }
       }
     } catch (err) {
       this.toast.error(getApiErrorMessage(err));

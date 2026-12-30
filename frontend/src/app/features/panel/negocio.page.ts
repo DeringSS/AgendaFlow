@@ -1,15 +1,25 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import QRCode from 'qrcode';
 import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
 import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/format.util';
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 @Component({
   selector: 'app-negocio-page',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="space-y-6">
       <div>
@@ -69,6 +79,14 @@ import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/for
                 class="af-btn-secondary h-9 rounded-lg px-3.5 text-xs font-semibold disabled:opacity-50"
               >
                 Descargar QR (PNG)
+              </button>
+              <button
+                type="button"
+                [disabled]="!qrDataUrl()"
+                (click)="imprimirPosterQr()"
+                class="af-btn-secondary h-9 rounded-lg px-3.5 text-xs font-semibold disabled:opacity-50"
+              >
+                Imprimir póster QR
               </button>
             </div>
           </div>
@@ -170,6 +188,43 @@ import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/for
                   formControlName="color_primario"
                   class="af-input h-10 flex-1 rounded-xl px-3 font-mono text-sm uppercase"
                 />
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <div class="flex flex-col gap-2 rounded-xl border border-[var(--af-border)] bg-[#FAF7F6] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <label
+                  class="flex items-start gap-2.5 text-sm text-[#1B1113]"
+                  [class]="auth.tieneFeature('marca_blanca') ? 'cursor-pointer' : 'opacity-65'"
+                >
+                  <input
+                    type="checkbox"
+                    formControlName="ocultar_branding"
+                    [disabled]="!auth.tieneFeature('marca_blanca')"
+                    class="mt-0.5 h-4 w-4 rounded"
+                  />
+                  <span>
+                    <span class="inline-flex flex-wrap items-center gap-2 font-semibold">
+                      Marca blanca
+                      @if (!auth.tieneFeature('marca_blanca')) {
+                        <span class="rounded-full bg-[#5B0A14] px-2 py-0.5 text-[10px] font-bold text-[#FFE8EB]">
+                          Estudio Pro
+                        </span>
+                      }
+                    </span>
+                    <span class="block text-xs text-[#524245]">
+                      Ocultá el sello “Reservas impulsadas por AgendaFlow” en tu portal público y póster QR.
+                    </span>
+                  </span>
+                </label>
+                @if (!auth.tieneFeature('marca_blanca')) {
+                  <a
+                    routerLink="/panel/suscripcion"
+                    class="af-btn-secondary inline-flex h-8 shrink-0 items-center justify-center rounded-lg px-3 text-xs font-semibold"
+                  >
+                    Mejorar plan
+                  </a>
+                }
               </div>
             </div>
           </div>
@@ -277,6 +332,7 @@ export class NegocioPage implements OnInit {
     ventana_reserva_dias: [30, [Validators.required, Validators.min(1), Validators.max(365)]],
     cancelacion_limite_horas: [2, [Validators.required, Validators.min(0), Validators.max(168)]],
     confirmacion_automatica: [true],
+    ocultar_branding: [false],
   });
 
   async ngOnInit(): Promise<void> {
@@ -297,6 +353,7 @@ export class NegocioPage implements OnInit {
       ventana_reserva_dias: neg.ventana_reserva_dias,
       cancelacion_limite_horas: neg.cancelacion_limite_horas,
       confirmacion_automatica: neg.confirmacion_automatica,
+      ocultar_branding: Boolean(neg.ocultar_branding),
     });
 
     const url = `${window.location.origin}/b/${neg.slug}`;
@@ -328,6 +385,92 @@ export class NegocioPage implements OnInit {
     link.click();
   }
 
+  async imprimirPosterQr(): Promise<void> {
+    const neg = this.auth.negocio();
+    const url = this.portalUrl();
+    if (!neg || !url) return;
+
+    const win = window.open('', '_blank', 'width=820,height=980');
+    if (!win) {
+      this.toast.error('Permití ventanas emergentes para abrir el póster imprimible.');
+      return;
+    }
+
+    let hiResQr = this.qrDataUrl();
+    try {
+      hiResQr = await QRCode.toDataURL(url, { width: 720, margin: 2 });
+    } catch {
+      // usar QR ya generado
+    }
+
+    const accent = /^#[0-9a-fA-F]{6}$/.test(neg.color_primario) ? neg.color_primario : '#5B0A14';
+    const html = `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Póster QR — ${escapeHtml(neg.nombre)}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 32px; background: #faf7f6; color: #1b1113; }
+    .poster { max-width: 680px; margin: 0 auto; background: #fff; border: 3px solid ${accent}; border-radius: 20px; overflow: hidden; text-align: center; }
+    .band { background: ${accent}; color: #fff; padding: 36px 28px; }
+    .brand { margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { margin: 10px 0 0; font-size: 16px; opacity: 0.92; }
+    .body { padding: 40px 28px 34px; }
+    .cta { margin: 0 0 22px; font-size: 24px; font-weight: 700; color: #1b1113; }
+    .qr-wrap { display: inline-block; padding: 18px; border: 2px solid #e7dadb; border-radius: 18px; background: #fff; }
+    .qr-wrap img { display: block; width: 320px; height: 320px; }
+    .url { display: inline-block; margin-top: 22px; padding: 10px 18px; border-radius: 10px; background: #faf7f6; border: 1px solid #d9cbd0; font-family: ui-monospace, Menlo, monospace; font-size: 15px; font-weight: 600; color: ${accent}; }
+    .meta { margin-top: 18px; font-size: 14px; color: #524245; line-height: 1.5; }
+    .foot { margin-top: 24px; padding-top: 16px; border-top: 1px solid #eee4e6; font-size: 12px; color: #6e5b5f; }
+    .no-print { margin: 20px auto 0; max-width: 680px; text-align: center; }
+    @media print { body { background: #fff; padding: 0; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="poster">
+    <div class="band">
+      <h1 class="brand">${escapeHtml(neg.nombre)}</h1>
+      <p class="sub">Agendá tu cita en línea en segundos — sin esperas</p>
+    </div>
+    <div class="body">
+      <p class="cta">Escaneá este código con tu cámara</p>
+      <div class="qr-wrap">
+        <img src="${hiResQr}" alt="Código QR de reservas" />
+      </div>
+      <div>
+        <span class="url">${escapeHtml(url)}</span>
+      </div>
+      ${
+        neg.direccion || neg.instagram || neg.whatsapp
+          ? `<p class="meta">${[
+              neg.direccion ? escapeHtml(neg.direccion) : '',
+              neg.instagram ? `Instagram: ${escapeHtml(neg.instagram)}` : '',
+              neg.whatsapp ? `WhatsApp: ${escapeHtml(neg.whatsapp)}` : '',
+            ]
+              .filter(Boolean)
+              .join('<br />')}</p>`
+          : ''
+      }
+      ${
+        neg.ocultar_branding
+          ? ''
+          : '<p class="foot">Powered by AgendaFlow · Reservas 24/7 sin descargar apps</p>'
+      }
+    </div>
+  </div>
+  <div class="no-print">
+    <button onclick="window.print()" style="padding:12px 24px;border-radius:10px;border:0;background:${accent};color:#fff;font-size:15px;font-weight:700;cursor:pointer">Imprimir / Guardar PDF</button>
+  </div>
+</body>
+</html>`;
+
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+  }
+
   async save(): Promise<void> {
     const neg = this.auth.negocio();
     if (!neg || this.form.invalid) return;
@@ -349,6 +492,7 @@ export class NegocioPage implements OnInit {
         ventana_reserva_dias: Number(raw.ventana_reserva_dias),
         cancelacion_limite_horas: Number(raw.cancelacion_limite_horas),
         confirmacion_automatica: raw.confirmacion_automatica,
+        ocultar_branding: raw.ocultar_branding,
       });
       await this.auth.loadMe();
       this.toast.success('Configuración guardada');

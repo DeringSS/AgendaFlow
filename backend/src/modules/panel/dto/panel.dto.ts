@@ -4,6 +4,7 @@ import {
   IsArray,
   IsBoolean,
   IsDateString,
+  IsEmail,
   IsIn,
   IsInt,
   IsNumber,
@@ -109,6 +110,22 @@ export class ServicioDto {
   @IsOptional()
   @IsBoolean()
   activo?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  requiereAdelanto?: boolean;
+
+  @ApiPropertyOptional({ enum: ['fijo', 'porcentaje'] })
+  @IsOptional()
+  @IsIn(['fijo', 'porcentaje'])
+  adelantoTipo?: 'fijo' | 'porcentaje';
+
+  @ApiPropertyOptional({ example: 25 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  adelantoValor?: number;
 }
 
 export class ActualizarServicioDto {
@@ -154,6 +171,22 @@ export class ActualizarServicioDto {
   @IsOptional()
   @IsBoolean()
   activo?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  requiereAdelanto?: boolean;
+
+  @ApiPropertyOptional({ enum: ['fijo', 'porcentaje'] })
+  @IsOptional()
+  @IsIn(['fijo', 'porcentaje'])
+  adelantoTipo?: 'fijo' | 'porcentaje';
+
+  @ApiPropertyOptional({ example: 25 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  adelantoValor?: number;
 }
 
 export class ProfesionalDto {
@@ -356,4 +389,36 @@ export class ActualizarNegocioDto {
   @IsOptional()
   @IsBoolean()
   confirmacion_automatica?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  ocultar_branding?: boolean;
+}
+
+export class CrearInvitacionDto {
+  @ApiProperty()
+  @IsUUID()
+  negocioId: string;
+
+  @ApiProperty()
+  @IsUUID()
+  profesionalId: string;
+
+  @ApiProperty({ example: 'barbero@tu-negocio.com' })
+  @IsEmail()
+  @MaxLength(160)
+  email: string;
+}
+
+export class ActualizarEstadoListaEsperaDto {
+  @ApiProperty({ enum: ['esperando', 'notificado', 'reservado', 'expirado'] })
+  @IsIn(['esperando', 'notificado', 'reservado', 'expirado'])
+  estado: 'esperando' | 'notificado' | 'reservado' | 'expirado';
+}
+
+export class ActualizarResenaDto {
+  @ApiProperty()
+  @IsBoolean()
+  visible: boolean;
 }

@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../core/config/environment';
+import { PortalBrandingService } from '../../core/services/portal-branding.service';
 import type { PortalPayload } from '../../core/models/api.models';
 import { formatDuracion, formatPrecio } from '../../shared/utils/format.util';
 import { AfIconComponent } from '../../shared/components/af-icon.component';
@@ -31,7 +32,15 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                 {{ data.negocio.nombre.charAt(0).toUpperCase() }}
               </div>
               <div class="min-w-0 flex-1">
-                <h1 class="text-2xl font-bold tracking-tight">{{ data.negocio.nombre }}</h1>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h1 class="text-2xl font-bold tracking-tight">{{ data.negocio.nombre }}</h1>
+                  @if (data.resenas_resumen && data.resenas_resumen.total > 0) {
+                    <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-white ring-1 ring-white/30">
+                      ★ {{ data.resenas_resumen.promedio }}
+                      <span class="opacity-85">({{ data.resenas_resumen.total }})</span>
+                    </span>
+                  }
+                </div>
                 @if (data.negocio.descripcion) {
                   <p class="mt-1 text-sm text-white/90">{{ data.negocio.descripcion }}</p>
                 }
@@ -84,9 +93,21 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
                     @if (s.descripcion) {
                       <p class="mt-0.5 text-sm text-[#524245]">{{ s.descripcion }}</p>
                     }
-                    <p class="mt-2 inline-flex items-center gap-1 font-mono text-xs text-[#6E5B5F]">
-                      <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-[#8F0417]" />
-                      {{ formatDuracion(s.duracion_min) }}
+                    <p class="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-[#6E5B5F]">
+                      <span class="inline-flex items-center gap-1">
+                        <app-icon name="clock" sizeClass="h-3.5 w-3.5 text-[#8F0417]" />
+                        {{ formatDuracion(s.duracion_min) }}
+                      </span>
+                      @if (s.requiere_adelanto && (s.adelanto_valor ?? 0) > 0) {
+                        <span class="rounded-full border border-[#F2D39C] bg-[#FEF6E7] px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">
+                          Seña:
+                          {{
+                            s.adelanto_tipo === 'porcentaje'
+                              ? s.adelanto_valor + '%'
+                              : formatPrecio(s.adelanto_valor!, data.negocio.moneda)
+                          }}
+                        </span>
+                      }
                     </p>
                   </div>
                   <div class="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
@@ -126,14 +147,52 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
               </div>
             </section>
           }
+
+          @if (data.resenas && data.resenas.length > 0) {
+            <section class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-bold text-[#1B1113]">Reseñas verificadas</h2>
+                @if (data.resenas_resumen && data.resenas_resumen.total > 0) {
+                  <span class="font-mono text-xs font-semibold text-[#8F0417]">
+                    ★ {{ data.resenas_resumen.promedio }} · {{ data.resenas_resumen.total }}
+                    {{ data.resenas_resumen.total === 1 ? 'opinión' : 'opiniones' }}
+                  </span>
+                }
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                @for (r of data.resenas; track r.id) {
+                  <div class="af-card space-y-2 rounded-2xl p-4">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <p class="text-sm font-bold text-[#1B1113]">{{ r.cliente_nombre }}</p>
+                        <p class="text-[11px] text-[#6E5B5F]">
+                          {{ r.servicio_nombre ?? 'Cita completada' }}
+                          @if (r.profesional_nombre) {
+                            <span> · {{ r.profesional_nombre }}</span>
+                          }
+                        </p>
+                      </div>
+                      <span class="font-mono text-xs font-bold text-[#8F0417]">
+                        {{ '★'.repeat(r.calificacion) }}{{ '☆'.repeat(5 - r.calificacion) }}
+                      </span>
+                    </div>
+                    @if (r.comentario) {
+                      <p class="text-xs text-[#524245]">“{{ r.comentario }}”</p>
+                    }
+                  </div>
+                }
+              </div>
+            </section>
+          }
         }
       </div>
     }
   `,
 })
-export class PortalNegocioPage implements OnInit {
+export class PortalNegocioPage implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
+  private readonly branding = inject(PortalBrandingService);
 
   readonly loading = signal(true);
   readonly portal = signal<PortalPayload | null>(null);
@@ -147,10 +206,16 @@ export class PortalNegocioPage implements OnInit {
         this.http.get<PortalPayload>(`${environment.apiUrl}/portal/${encodeURIComponent(slug)}`),
       );
       this.portal.set(data);
+      this.branding.hideBranding.set(Boolean(data.negocio.ocultar_branding));
     } catch {
       this.portal.set(null);
+      this.branding.hideBranding.set(false);
     } finally {
       this.loading.set(false);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.branding.hideBranding.set(false);
   }
 }

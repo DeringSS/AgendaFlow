@@ -1,3 +1,16 @@
+export type PlanFeatureKey =
+  | 'portal_publico'
+  | 'qr_descargable'
+  | 'reprogramacion_token'
+  | 'login_profesional'
+  | 'recordatorios_email'
+  | 'reportes_completos'
+  | 'lista_espera'
+  | 'resenas_verificadas'
+  | 'adelantos_onvo'
+  | 'multi_sucursal'
+  | 'marca_blanca';
+
 export interface Plan {
   id: string;
   codigo: string;
@@ -6,6 +19,14 @@ export interface Plan {
   moneda: string;
   duracion_dias: number;
   max_profesionales: number | null;
+  tier?: 'basico' | 'profesional' | 'pro' | null;
+  ciclo?: 'mensual' | 'anual' | null;
+  features?: Record<string, boolean>;
+}
+
+export interface UsoPlan {
+  profesionalesActivos: number;
+  maxProfesionales: number | null;
 }
 
 export interface AuthUser {
@@ -47,6 +68,15 @@ export interface Negocio {
   ventana_reserva_dias: number;
   cancelacion_limite_horas: number;
   confirmacion_automatica: boolean;
+  ocultar_branding?: boolean;
+  activo: boolean;
+}
+
+export interface NegocioResumen {
+  id: string;
+  nombre: string;
+  slug: string;
+  rol: 'owner' | 'admin' | 'profesional';
   activo: boolean;
 }
 
@@ -68,9 +98,16 @@ export interface AuthMeResponse {
   user: AuthUser;
   isSuperAdmin: boolean;
   miembro: { id: string; negocio_id: string; rol: 'owner' | 'admin' | 'profesional' } | null;
+  miProfesionalId?: string | null;
+  negocios?: NegocioResumen[];
   negocio: Negocio | null;
   suscripcion: Suscripcion | null;
+  plan?: Plan | null;
+  features?: Record<string, boolean>;
   negocioOperativo: boolean;
+  enPeriodoGracia?: boolean;
+  horasGraciaRestantes?: number;
+  uso?: UsoPlan;
 }
 
 export interface PortalPayload {
@@ -91,6 +128,7 @@ export interface PortalPayload {
     | 'moneda'
     | 'zona_horaria'
     | 'ventana_reserva_dias'
+    | 'ocultar_branding'
   >;
   servicios: Array<{
     id: string;
@@ -98,6 +136,9 @@ export interface PortalPayload {
     descripcion: string | null;
     duracion_min: number;
     precio: number;
+    requiere_adelanto?: boolean;
+    adelanto_tipo?: 'fijo' | 'porcentaje';
+    adelanto_valor?: number;
   }>;
   profesionales: Array<{
     id: string;
@@ -106,6 +147,11 @@ export interface PortalPayload {
     bio: string | null;
     servicio_ids: string[];
   }>;
+  resenas_resumen?: {
+    promedio: number;
+    total: number;
+  };
+  resenas?: ResenaPublica[];
 }
 
 export interface ResumenPanel {
@@ -130,6 +176,9 @@ export interface CitaPanel {
   servicio_nombre_snapshot: string;
   duracion_congelada: number;
   precio_congelado: number;
+  adelanto_requerido?: number;
+  adelanto_pagado?: number;
+  expira_pago_en?: string | null;
   notas_cliente?: string | null;
   notas_internas?: string | null;
   clientes: { id: string; nombre: string; whatsapp: string } | null;
@@ -157,11 +206,15 @@ export interface Servicio {
   precio: number;
   orden: number;
   activo: boolean;
+  requiere_adelanto?: boolean;
+  adelanto_tipo?: 'fijo' | 'porcentaje';
+  adelanto_valor?: number;
 }
 
 export interface Profesional {
   id: string;
   negocio_id: string;
+  user_id?: string | null;
   nombre: string;
   foto_url: string | null;
   bio: string | null;
@@ -202,6 +255,46 @@ export interface Cliente {
   email: string | null;
   notas: string | null;
   created_at: string;
+  total_citas?: number;
+  citas_completadas?: number;
+  ultima_cita_ts?: string | null;
+  ultimo_servicio?: string | null;
+  dias_sin_visita?: number | null;
+}
+
+export interface ReportePanel {
+  resumen: {
+    total: number;
+    pendientes: number;
+    confirmadas: number;
+    completadas: number;
+    canceladas: number;
+    no_asistio: number;
+    tasa_no_asistio: number;
+    ingreso_estimado: number;
+    ingreso_real: number;
+    ticket_promedio: number;
+  };
+  por_profesional: Array<{
+    profesional_id: string;
+    nombre: string;
+    total_citas: number;
+    completadas: number;
+    no_asistio: number;
+    ingreso_real: number;
+  }>;
+  por_servicio: Array<{
+    servicio_nombre: string;
+    total_citas: number;
+    completadas: number;
+    ingreso_real: number;
+  }>;
+  por_dia: Array<{
+    fecha: string;
+    total_citas: number;
+    completadas: number;
+    ingreso_real: number;
+  }>;
 }
 
 export interface PagoSuscripcion {
@@ -225,18 +318,34 @@ export interface CitaCreadaPublica {
   servicio: string;
   precio: number;
   profesional: string;
+  adelanto_requerido?: number;
+  expira_pago_en?: string | null;
+  requiere_pago?: boolean;
 }
 
 export interface CitaToken {
   estado: string;
   inicio: string;
   fin: string;
+  servicio_id?: string;
   servicio: string;
   duracion_min: number;
   precio: number;
+  adelanto_requerido?: number;
+  adelanto_pagado?: number;
+  expira_pago_en?: string | null;
   cliente_nombre: string;
+  profesional_id?: string;
   profesional: string;
+  reprogramaciones_count?: number;
   puede_cancelar: boolean;
+  puede_reprogramar?: boolean;
+  puede_resenar?: boolean;
+  resena?: {
+    calificacion: number;
+    comentario: string | null;
+    created_at: string;
+  } | null;
   negocio: {
     slug: string;
     nombre: string;
@@ -248,6 +357,8 @@ export interface CitaToken {
     moneda: string;
     zona_horaria: string;
     cancelacion_limite_horas: number;
+    ventana_reserva_dias?: number;
+    ocultar_branding?: boolean;
   };
 }
 
@@ -328,4 +439,106 @@ export interface BillingAuditEntry {
   ip_address: string | null;
   metadata: Record<string, unknown>;
   created_at: string;
+}
+
+export interface InvitacionMiembro {
+  id: string;
+  negocio_id: string;
+  profesional_id: string;
+  email: string;
+  token: string;
+  estado: 'pendiente' | 'aceptada' | 'revocada' | 'expirada';
+  expira_en: string;
+  created_at: string;
+  profesionales?: { id: string; nombre: string } | null;
+}
+
+export interface InvitacionCreada {
+  id: string;
+  token: string;
+  email: string;
+  estado: string;
+  expira_en: string;
+  profesional_id: string;
+  profesional_nombre: string;
+}
+
+export interface InvitacionPublica {
+  estado: 'pendiente' | 'aceptada' | 'revocada' | 'expirada';
+  expira_en: string;
+  email_enmascarado: string;
+  negocio_nombre: string;
+  negocio_slug: string;
+  profesional_nombre: string;
+}
+
+export type EstadoListaEspera = 'esperando' | 'notificado' | 'reservado' | 'expirado';
+
+export interface ListaEsperaItem {
+  id: string;
+  negocio_id: string;
+  servicio_id: string;
+  profesional_id: string | null;
+  fecha_deseada: string;
+  nombre: string;
+  whatsapp: string;
+  email: string | null;
+  notas: string | null;
+  estado: EstadoListaEspera;
+  notificado_en: string | null;
+  created_at: string;
+  servicios?: { id: string; nombre: string } | null;
+  profesionales?: { id: string; nombre: string } | null;
+}
+
+export interface ResenaPublica {
+  id: string;
+  cliente_nombre: string;
+  calificacion: number;
+  comentario: string | null;
+  profesional_nombre: string | null;
+  servicio_nombre: string | null;
+  created_at: string;
+}
+
+export interface ResenaPanel {
+  id: string;
+  negocio_id: string;
+  cita_id: string;
+  cliente_nombre: string;
+  calificacion: number;
+  comentario: string | null;
+  visible: boolean;
+  created_at: string;
+  profesionales?: { id: string; nombre: string } | null;
+  servicios?: { id: string; nombre: string } | null;
+}
+
+export interface RecordatoriosPanelResponse {
+  proximas_citas: Array<{
+    cita_id: string;
+    inicio_ts: string;
+    estado: string;
+    servicio: string;
+    profesional: string;
+    cliente_nombre: string;
+    cliente_whatsapp: string;
+    cliente_email: string | null;
+    token_acceso: string;
+    recordatorio_24h_enviado: boolean;
+    recordatorio_2h_enviado: boolean;
+  }>;
+  notificaciones_recientes: Array<{
+    id: string;
+    cita_id: string | null;
+    lista_espera_id: string | null;
+    tipo: 'recordatorio_24h' | 'recordatorio_2h' | 'waitlist_disponible';
+    canal: 'email' | 'whatsapp';
+    destinatario: string;
+    mensaje: string | null;
+    estado: 'pendiente' | 'enviada' | 'fallida';
+    error_detalle: string | null;
+    enviado_en: string | null;
+    created_at: string;
+  }>;
 }

@@ -186,7 +186,7 @@ import {
                 >
                   @for (plan of planes(); track plan.id) {
                     <option [value]="plan.id">
-                      {{ plan.nombre }} ({{ plan.duracion_dias }} días)
+                      {{ plan.nombre }} · hasta {{ plan.max_profesionales ?? '∞' }} prof. ({{ plan.duracion_dias }} días)
                     </option>
                   }
                 </select>

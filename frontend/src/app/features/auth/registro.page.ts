@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { getApiErrorMessage } from '../../shared/utils/format.util';
@@ -73,7 +73,11 @@ import { DsafLogoComponent } from '../../shared/components/dsaf-logo.component';
 
         <p class="text-center text-sm text-[#524245]">
           ¿Ya tenés cuenta?
-          <a routerLink="/login" class="font-semibold text-[#8F0417] underline-offset-4 hover:underline">
+          <a
+            routerLink="/login"
+            [queryParams]="redirectParam() ? { redirect: redirectParam() } : null"
+            class="font-semibold text-[#8F0417] underline-offset-4 hover:underline"
+          >
             Iniciá sesión
           </a>
         </p>
@@ -86,6 +90,7 @@ export class RegistroPage {
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly submitting = signal(false);
 
@@ -95,15 +100,27 @@ export class RegistroPage {
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
+  redirectParam(): string | null {
+    const target = this.route.snapshot.queryParamMap.get('redirect');
+    if (target && target.startsWith('/') && !target.startsWith('//')) return target;
+    return null;
+  }
+
   async submit(): Promise<void> {
     if (this.form.invalid) return;
     this.submitting.set(true);
     try {
       const { nombreCompleto, email, password } = this.form.getRawValue();
       const res = await this.auth.register(nombreCompleto, email, password);
+      const redirect = this.redirectParam();
       if (res.requiresEmailConfirmation) {
         this.toast.success('Revisá tu correo para confirmar tu cuenta.');
-        void this.router.navigate(['/login']);
+        void this.router.navigate(['/login'], {
+          queryParams: redirect ? { redirect } : undefined,
+        });
+      } else if (redirect) {
+        this.toast.success('¡Cuenta creada! Confirmá tu invitación.');
+        void this.router.navigateByUrl(redirect);
       } else {
         this.toast.success('¡Cuenta creada! Configuremos tu negocio.');
         void this.router.navigate(['/onboarding']);

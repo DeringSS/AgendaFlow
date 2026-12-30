@@ -20,6 +20,14 @@ export const negocioGuard: CanActivateFn = async () => {
   return true;
 };
 
+export const adminOnlyGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  await auth.ensureInitialized();
+  if (!auth.isAuthenticated()) return router.createUrlTree(['/login']);
+  return auth.esAdmin() ? true : router.createUrlTree(['/panel']);
+};
+
 export const superAdminGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);

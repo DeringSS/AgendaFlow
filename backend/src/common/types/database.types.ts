@@ -538,40 +538,49 @@ export type Database = {
       planes: {
         Row: {
           activo: boolean
+          ciclo: string | null
           codigo: string
           created_at: string
           duracion_dias: number
+          features: Json
           id: string
           max_profesionales: number | null
           moneda: string
           nombre: string
           precio: number
           stripe_price_id: string | null
+          tier: string | null
         }
         ComputedFields: never
         Insert: {
           activo?: boolean
+          ciclo?: string | null
           codigo: string
           created_at?: string
           duracion_dias: number
+          features?: Json
           id?: string
           max_profesionales?: number | null
           moneda?: string
           nombre: string
           precio: number
           stripe_price_id?: string | null
+          tier?: string | null
         }
         Update: {
           activo?: boolean
+          ciclo?: string | null
           codigo?: string
           created_at?: string
           duracion_dias?: number
+          features?: Json
           id?: string
           max_profesionales?: number | null
           moneda?: string
           nombre?: string
           precio?: number
           stripe_price_id?: string | null
+          tier?: string | null
         }
         Relationships: []
       }

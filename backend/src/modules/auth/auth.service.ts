@@ -88,23 +88,53 @@ export class AuthService {
         miembro: null,
         negocio: null,
         suscripcion: null,
+        plan: null,
         negocioOperativo: false,
+        enPeriodoGracia: false,
+        horasGraciaRestantes: 0,
+        uso: { profesionalesActivos: 0, maxProfesionales: null },
       };
     }
 
-    const [negocioRes, suscripcionRes] = await Promise.all([
+    const [negocioRes, suscripcionRes, profCountRes] = await Promise.all([
       client.from('negocios').select('*').eq('id', miembro.negocio_id).maybeSingle(),
       client.from('suscripciones').select('*').eq('negocio_id', miembro.negocio_id).maybeSingle(),
+      client
+        .from('profesionales')
+        .select('id', { count: 'exact', head: true })
+        .eq('negocio_id', miembro.negocio_id)
+        .eq('activo', true),
     ]);
 
     const negocio = negocioRes.data ?? null;
     const suscripcion = suscripcionRes.data ?? null;
+    const planRes = suscripcion?.plan_id
+      ? await client.from('planes').select('*').eq('id', suscripcion.plan_id).maybeSingle()
+      : { data: null };
+    const plan = planRes.data ?? null;
+
+    const GRACE_MS = 48 * 60 * 60 * 1000;
+    const now = Date.now();
+    const finMs = suscripcion ? new Date(suscripcion.fecha_fin).getTime() : 0;
+
+    const enPeriodoGracia = Boolean(
+      negocio?.activo &&
+        suscripcion?.estado === 'activa' &&
+        finMs <= now &&
+        finMs + GRACE_MS > now,
+    );
+    const horasGraciaRestantes = enPeriodoGracia
+      ? Math.max(1, Math.ceil((finMs + GRACE_MS - now) / 3_600_000))
+      : 0;
     const negocioOperativo = Boolean(
       negocio?.activo &&
         suscripcion &&
-        (suscripcion.estado === 'trial' || suscripcion.estado === 'activa') &&
-        new Date(suscripcion.fecha_fin).getTime() > Date.now(),
+        ((suscripcion.estado === 'trial' && finMs > now) ||
+          (suscripcion.estado === 'activa' && finMs + GRACE_MS > now)),
     );
+    const maxProfesionales =
+      plan?.max_profesionales ?? (suscripcion?.estado === 'trial' ? 7 : null);
+    const profesionalesActivos = profCountRes.count ?? 0;
 
     return {
       user: { id: user.id, email: user.email, userMetadata: user.user_metadata },
@@ -112,7 +142,11 @@ export class AuthService {
       miembro,
       negocio,
       suscripcion,
+      plan,
       negocioOperativo,
+      enPeriodoGracia,
+      horasGraciaRestantes,
+      uso: { profesionalesActivos, maxProfesionales },
     };
   }
 }

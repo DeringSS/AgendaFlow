@@ -29,6 +29,11 @@ const DOMAIN_ERRORS: Record<string, { status: number; message: string }> = {
     status: HttpStatus.TOO_MANY_REQUESTS,
     message: 'Ya alcanzaste el máximo de 3 citas futuras activas en este negocio.',
   },
+  LIMITE_PROFESIONALES_ALCANZADO: {
+    status: HttpStatus.CONFLICT,
+    message:
+      'Alcanzaste el límite de profesionales activos de tu plan. Actualizá tu plan o desactivá otro profesional.',
+  },
   DATOS_INVALIDOS: {
     status: HttpStatus.BAD_REQUEST,
     message: 'Revisá los datos ingresados e intentá de nuevo.',

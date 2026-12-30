@@ -544,3 +544,23 @@ agendaflow/
 2. **¿TypeScript (recomendado) o JavaScript?**
 3. **Estado inicial de las citas**: ¿`confirmada` automáticamente o `pendiente` hasta que el barbero la acepte? (Propongo configurable por negocio, default `confirmada`).
 4. **Nombres de código**: BD en español (como tu documento) y carpetas técnicas en inglés (`components`, `hooks`). ¿Te parece bien?
+
+---
+
+## 6. Evolución v2 implementada (Fases 1–5)
+
+| Fase | Nuevas capacidades y artefactos |
+|---|---|
+| **Fase 1** | Columnas `tier`, `ciclo`, `features jsonb` en `planes`; trigger atómico `validar_limite_profesionales`; acumulación de días al renovar anticipadamente (incluido `trial`); periodo de gracia de 48 h en suscripciones `activa`; comprobantes imprimibles. |
+| **Fase 2** | Reprogramación por token (`reprogramar_cita_por_token`, máx. 3 cambios), reportes mensuales + CSV (`reporte_panel`), filtro de clientes inactivos (`>30 d`, `listar_clientes_panel`) con WhatsApp, póster QR imprimible y botón "Repetir esta cita". |
+| **Fase 3** | Rol individual `profesional` con invitaciones (`invitaciones_miembro`) y RLS aislado a sus citas/bloqueos; cola de recordatorios 24 h / 2 h (`notificaciones_cita` + Resend/WA); lista de espera automática (`lista_espera`); reseñas verificadas (`resenas`). |
+| **Fase 4** | Adelantos/señas por servicio vía ONVO Pay (`estado_cita = 'pendiente_pago'`, tabla `pagos_cita`, liberación cada 5 min con `pg_cron`); multi-sucursal (`crear_sucursal` + selector en sidebar); marca blanca (`ocultar_branding`). |
+| **Fase 5** | Matriz comercial de 3 planes (6 filas mensual/anual), feature gating en BD/NestJS/Angular (`PLAN_NO_INCLUYE_FUNCION`), downgrade seguro (`verificar_cambio_plan` + bloqueo en checkout) y actualización de Landing, Suscripción y Super-Admin. |
+
+### Matriz comercial final
+
+| Plan | Mensual | Anual | Profesionales activos | Funciones clave |
+| :--- | :---: | :---: | :---: | :--- |
+| **Básico** | ₡7 900 | ₡79 000 | **Hasta 3** | Portal `/b/:slug`, QR, citas ilimitadas, reprogramar/cancelar por token, clientes |
+| **Profesional** *(Más elegido)* | ₡14 900 | ₡149 000 | **Hasta 7** | + Login por profesional, recordatorios 24 h / 2 h, reportes CSV, lista de espera y reseñas verificadas |
+| **Estudio Pro** | ₡24 900 | ₡249 000 | **Hasta 15** | + Adelantos/señas ONVO Pay, multi-sucursal y marca blanca |

@@ -9,6 +9,7 @@ import type {
   Negocio,
   NegocioResumen,
   Plan,
+  PlanFeatureKey,
   RegisterResponse,
   Suscripcion,
   UsoPlan,
@@ -31,6 +32,7 @@ export class AuthService {
   readonly negocio = signal<Negocio | null>(null);
   readonly suscripcion = signal<Suscripcion | null>(null);
   readonly plan = signal<Plan | null>(null);
+  readonly features = signal<Record<string, boolean>>({});
   readonly negocioOperativo = signal(false);
   readonly enPeriodoGracia = signal(false);
   readonly horasGraciaRestantes = signal(0);
@@ -126,6 +128,7 @@ export class AuthService {
       this.saveActiveNegocioId(me.negocio?.id ?? null);
       this.suscripcion.set(me.suscripcion);
       this.plan.set(me.plan ?? null);
+      this.features.set(me.features ?? {});
       this.negocioOperativo.set(me.negocioOperativo);
       this.enPeriodoGracia.set(Boolean(me.enPeriodoGracia));
       this.horasGraciaRestantes.set(me.horasGraciaRestantes ?? 0);
@@ -181,6 +184,18 @@ export class AuthService {
     return this.loadMe(negocioId);
   }
 
+  tieneFeature(key: PlanFeatureKey): boolean {
+    const map = this.features();
+    if (Object.keys(map).length > 0) {
+      return Boolean(map[key]);
+    }
+    const planFeatures = this.plan()?.features;
+    if (planFeatures && Object.keys(planFeatures).length > 0) {
+      return Boolean(planFeatures[key]);
+    }
+    return false;
+  }
+
   logout(): void {
     this.saveToken(null);
     this.saveActiveNegocioId(null);
@@ -192,6 +207,7 @@ export class AuthService {
     this.negocio.set(null);
     this.suscripcion.set(null);
     this.plan.set(null);
+    this.features.set({});
     this.negocioOperativo.set(false);
     this.enPeriodoGracia.set(false);
     this.horasGraciaRestantes.set(0);

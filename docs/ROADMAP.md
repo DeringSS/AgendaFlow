@@ -10,7 +10,7 @@ Plan de 5 fases para endurecer facturación, ampliar la utilidad diaria, automat
 | **Fase 2** | Completada | Reprogramar citas por token, reportes mensuales + CSV, clientes inactivos (>30 d), póster imprimible con QR |
 | **Fase 3** | Completada | Login por profesional (`rol = profesional`), recordatorios automáticos (24 h / 2 h), lista de espera y reseñas verificadas |
 | **Fase 4** | Completada | Cobro de adelantos/señas (ONVO Pay), multi-sucursal y marca blanca |
-| **Fase 5** | Pendiente | Matriz comercial de 3 planes (6 registros mensual/anual), gating por features, downgrade seguro y actualización de Landing/Suscripción/Super-Admin |
+| **Fase 5** | Completada | Matriz comercial de 3 planes (6 registros mensual/anual), gating por features, downgrade seguro y actualización de Landing/Suscripción/Super-Admin |
 
 ---
 

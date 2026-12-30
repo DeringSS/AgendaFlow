@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -22,7 +23,7 @@ type AutoTab = 'recordatorios' | 'espera' | 'resenas';
 @Component({
   selector: 'app-automatizaciones-page',
   standalone: true,
-  imports: [AfIconComponent],
+  imports: [RouterLink, AfIconComponent],
   template: `
     <div class="space-y-6">
       <div>
@@ -68,7 +69,23 @@ type AutoTab = 'recordatorios' | 'espera' | 'resenas';
         </button>
       </div>
 
-      @if (loading()) {
+      @if (!auth.tieneFeature('lista_espera') && !auth.tieneFeature('recordatorios_email')) {
+        <div class="af-card space-y-3 rounded-2xl border-[#FFA3AE] bg-[#FFE8EB] p-8 text-center">
+          <span class="inline-flex rounded-full bg-[#5B0A14] px-3 py-1 text-[11px] font-bold uppercase text-[#FFE8EB]">
+            Plan Profesional
+          </span>
+          <h2 class="text-xl font-bold text-[#1B1113]">Recordatorios, lista de espera y reseñas verificadas</h2>
+          <p class="mx-auto max-w-md text-sm text-[#524245]">
+            Activá las automatizaciones anti no-show mejorando tu cuenta al plan Profesional o Estudio Pro.
+          </p>
+          <a
+            routerLink="/panel/suscripcion"
+            class="af-btn-primary mt-2 inline-flex h-10 items-center justify-center rounded-xl px-5 text-sm font-semibold"
+          >
+            Mejorar plan en Suscripción
+          </a>
+        </div>
+      } @else if (loading()) {
         <div class="py-12 text-center text-sm text-[#6E5B5F]">Cargando automatizaciones...</div>
       } @else if (tab() === 'recordatorios') {
         <div class="space-y-6">
@@ -380,6 +397,10 @@ export class AutomatizacionesPage implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    if (!this.auth.tieneFeature('lista_espera') && !this.auth.tieneFeature('recordatorios_email')) {
+      this.loading.set(false);
+      return;
+    }
     await this.loadAll();
   }
 

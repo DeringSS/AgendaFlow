@@ -333,22 +333,42 @@ interface FaqItem {
         </div>
       </section>
 
-      <!-- 6. Planes en colones -->
+      <!-- 6. Planes en colones (matriz de 3 tiers × mensual / anual) -->
       <section id="planes" class="scroll-mt-20 overflow-x-clip border-y border-[var(--af-border)] bg-white py-16 sm:py-24">
-        <div class="mx-auto max-w-4xl px-4 sm:px-6">
-          <div class="mb-12 max-w-2xl" appScrollReveal="up">
-            <h2 class="ts-title text-3xl text-[#1B1113] sm:text-4xl">
-              Precios claros en colones, sin letra pequeña
-            </h2>
-            <p class="mt-3 text-base text-[#524245]">
-              Empezá con 14 días gratis sin tarjeta. Cuando decidás continuar, elegí el plan que
-              mejor se adapte a tu ritmo.
-            </p>
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+          <div class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div class="max-w-2xl" appScrollReveal="up">
+              <h2 class="ts-title text-3xl text-[#1B1113] sm:text-4xl">
+                Precios claros en colones, sin letra pequeña
+              </h2>
+              <p class="mt-3 text-base text-[#524245]">
+                Empezá con 14 días gratis sin tarjeta. Elegí el plan ideal según el tamaño de tu equipo.
+              </p>
+            </div>
+
+            <div class="inline-flex w-fit rounded-lg border border-[var(--af-border)] bg-[#F4EEED] p-1">
+              <button
+                type="button"
+                (click)="cicloPlanes.set('mensual')"
+                class="rounded-md px-4 py-2 text-xs font-semibold transition-colors sm:text-sm"
+                [class]="cicloPlanes() === 'mensual' ? 'bg-[#8F0417] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+              >
+                Mensual
+              </button>
+              <button
+                type="button"
+                (click)="cicloPlanes.set('anual')"
+                class="rounded-md px-4 py-2 text-xs font-semibold transition-colors sm:text-sm"
+                [class]="cicloPlanes() === 'anual' ? 'bg-[#8F0417] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+              >
+                Anual (2 meses gratis)
+              </button>
+            </div>
           </div>
 
           @if (loadingPlanes()) {
-            <div class="grid gap-6 sm:grid-cols-2">
-              @for (s of [1, 2]; track s) {
+            <div class="grid gap-6 lg:grid-cols-3">
+              @for (s of [1, 2, 3]; track s) {
                 <div class="af-card animate-pulse space-y-5 rounded-lg p-7">
                   <div class="h-5 w-32 rounded bg-[#F4EEED]"></div>
                   <div class="h-9 w-44 rounded bg-[#F4EEED]"></div>
@@ -361,21 +381,24 @@ interface FaqItem {
                 </div>
               }
             </div>
-          } @else if (planes().length > 0) {
-            <div class="grid gap-6 sm:grid-cols-2">
-              @for (plan of planes(); track plan.id) {
+          } @else if (planesVisibles().length > 0) {
+            <div class="grid gap-6 lg:grid-cols-3">
+              @for (plan of planesVisibles(); track plan.id) {
                 <div
-                  class="af-card flex flex-col justify-between gap-6 overflow-hidden rounded-lg"
-                  [class]="plan.codigo === 'anual' ? 'border-[#5B0A14]' : ''"
+                  class="af-card flex flex-col justify-between overflow-hidden rounded-lg"
+                  [class]="esPlanDestacado(plan) ? 'border-[#5B0A14] ring-1 ring-[#5B0A14]/15' : ''"
                 >
-                  @if (plan.codigo === 'anual') {
+                  @if (esPlanDestacado(plan)) {
                     <div class="bg-[#5B0A14] px-6 py-2 text-xs font-semibold text-[#FFE8EB]">
                       Más elegido
                     </div>
                   }
                   <div class="flex flex-1 flex-col justify-between gap-6 p-7">
                     <div>
-                      <h3 class="text-xl font-bold text-[#1B1113]">{{ plan.nombre }}</h3>
+                      <h3 class="text-xl font-bold text-[#1B1113]">{{ planTitulo(plan) }}</h3>
+                      <p class="mt-1 text-xs font-semibold text-[#8F0417]">
+                        Hasta {{ plan.max_profesionales ?? 'múltiples' }} profesionales activos
+                      </p>
                       <p class="mt-4 font-mono text-3xl font-semibold text-[#1B1113]">
                         {{ formatPrecio(plan.precio, plan.moneda) }}
                         <span class="font-sans text-sm font-normal text-[#6E5B5F]">
@@ -383,16 +406,18 @@ interface FaqItem {
                         </span>
                       </p>
                       <ul class="mt-6 space-y-2.5 text-sm text-[#524245]">
-                        <li>Portal público aislado con tu marca y QR</li>
-                        <li>Hasta {{ plan.max_profesionales ?? 'múltiples' }} profesionales</li>
-                        <li>Citas ilimitadas sin choques de horario</li>
-                        <li>Directorio de clientes e historial completo</li>
+                        @for (feat of planBullets(plan); track feat) {
+                          <li class="flex items-start gap-2">
+                            <span class="mt-0.5 text-[#0F6B4B]">✓</span>
+                            <span>{{ feat }}</span>
+                          </li>
+                        }
                       </ul>
                     </div>
                     <a
                       routerLink="/registro"
                       class="inline-flex h-11 w-full items-center justify-center rounded-md text-sm font-semibold"
-                      [class]="plan.codigo === 'anual' ? 'ts-button' : 'af-btn-secondary'"
+                      [class]="esPlanDestacado(plan) ? 'ts-button' : 'af-btn-secondary'"
                     >
                       Empezar prueba de 14 días
                     </a>
@@ -486,11 +511,62 @@ export class LandingPage implements OnInit {
   private readonly http = inject(HttpClient);
 
   readonly planes = signal<Plan[]>([]);
+  readonly cicloPlanes = signal<'mensual' | 'anual'>('mensual');
   readonly loadingPlanes = signal(true);
   readonly selectedPreviewIndex = signal(0);
   readonly selectedSlot = signal('2:30 PM');
   readonly openFaqIndex = signal<number | null>(0);
   readonly formatPrecio = formatPrecio;
+
+  readonly planesVisibles = computed(() => {
+    const ciclo = this.cicloPlanes();
+    const filtrados = this.planes().filter((p) => {
+      if (p.ciclo) return p.ciclo === ciclo;
+      return ciclo === 'anual' ? p.duracion_dias >= 360 : p.duracion_dias < 360;
+    });
+    const list = filtrados.length > 0 ? filtrados : this.planes();
+    const order: Record<string, number> = { basico: 1, profesional: 2, pro: 3 };
+    return [...list].sort(
+      (a, b) => (order[a.tier ?? ''] ?? 9) - (order[b.tier ?? ''] ?? 9) || a.precio - b.precio,
+    );
+  });
+
+  esPlanDestacado(plan: Plan): boolean {
+    return plan.tier === 'profesional' || plan.codigo === 'anual';
+  }
+
+  planTitulo(plan: Plan): string {
+    if (plan.tier === 'basico') return 'Básico';
+    if (plan.tier === 'profesional') return 'Profesional';
+    if (plan.tier === 'pro') return 'Estudio Pro';
+    return plan.nombre;
+  }
+
+  planBullets(plan: Plan): string[] {
+    if (plan.tier === 'basico') {
+      return [
+        'Portal /b/tu-negocio, QR y citas ilimitadas',
+        'Anti-doble-reserva automática',
+        'Ver, cancelar y reprogramar por enlace',
+        'Directorio de clientes y resumen del día',
+      ];
+    }
+    if (plan.tier === 'pro') {
+      return [
+        'Todo lo del plan Profesional',
+        'Adelantos / señas en línea vía ONVO Pay',
+        'Multi-sucursal con selector unificado',
+        'Marca blanca (sin sello de AgendaFlow)',
+      ];
+    }
+    return [
+      'Todo lo del plan Básico',
+      'Login individual por profesional',
+      'Recordatorios 24 h / 2 h (Email + WA)',
+      'Reportes mensuales, CSV y clientes inactivos',
+      'Lista de espera y reseñas verificadas',
+    ];
+  }
 
   readonly steps = [
     {

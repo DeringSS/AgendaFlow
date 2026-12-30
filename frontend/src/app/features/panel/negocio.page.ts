@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import QRCode from 'qrcode';
 import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
@@ -18,7 +19,7 @@ function escapeHtml(value: unknown): string {
 @Component({
   selector: 'app-negocio-page',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="space-y-6">
       <div>
@@ -191,19 +192,40 @@ function escapeHtml(value: unknown): string {
             </div>
 
             <div class="sm:col-span-2">
-              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--af-border)] bg-[#FAF7F6] p-3.5 text-sm text-[#1B1113]">
-                <input
-                  type="checkbox"
-                  formControlName="ocultar_branding"
-                  class="mt-0.5 h-4 w-4 rounded"
-                />
-                <span>
-                  <span class="block font-semibold">Marca blanca</span>
-                  <span class="block text-xs text-[#524245]">
-                    Ocultá el sello “Reservas impulsadas por AgendaFlow” en tu portal público y póster QR.
+              <div class="flex flex-col gap-2 rounded-xl border border-[var(--af-border)] bg-[#FAF7F6] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <label
+                  class="flex items-start gap-2.5 text-sm text-[#1B1113]"
+                  [class]="auth.tieneFeature('marca_blanca') ? 'cursor-pointer' : 'opacity-65'"
+                >
+                  <input
+                    type="checkbox"
+                    formControlName="ocultar_branding"
+                    [disabled]="!auth.tieneFeature('marca_blanca')"
+                    class="mt-0.5 h-4 w-4 rounded"
+                  />
+                  <span>
+                    <span class="inline-flex flex-wrap items-center gap-2 font-semibold">
+                      Marca blanca
+                      @if (!auth.tieneFeature('marca_blanca')) {
+                        <span class="rounded-full bg-[#5B0A14] px-2 py-0.5 text-[10px] font-bold text-[#FFE8EB]">
+                          Estudio Pro
+                        </span>
+                      }
+                    </span>
+                    <span class="block text-xs text-[#524245]">
+                      Ocultá el sello “Reservas impulsadas por AgendaFlow” en tu portal público y póster QR.
+                    </span>
                   </span>
-                </span>
-              </label>
+                </label>
+                @if (!auth.tieneFeature('marca_blanca')) {
+                  <a
+                    routerLink="/panel/suscripcion"
+                    class="af-btn-secondary inline-flex h-8 shrink-0 items-center justify-center rounded-lg px-3 text-xs font-semibold"
+                  >
+                    Mejorar plan
+                  </a>
+                }
+              </div>
             </div>
           </div>
         </div>

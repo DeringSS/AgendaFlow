@@ -111,14 +111,24 @@ import { formatDuracion, formatFechaHoraLocal, getApiErrorMessage } from '../../
                         <p class="mt-0.5 text-xs text-[#524245]">{{ p.bio }}</p>
                       }
                       @if (!p.user_id) {
-                        <button
-                          type="button"
-                          [disabled]="!auth.negocioOperativo()"
-                          (click)="openInvite(p)"
-                          class="mt-1.5 inline-flex items-center text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline disabled:opacity-50"
-                        >
-                          Invitar acceso a su agenda →
-                        </button>
+                        @if (auth.tieneFeature('login_profesional')) {
+                          <button
+                            type="button"
+                            [disabled]="!auth.negocioOperativo()"
+                            (click)="openInvite(p)"
+                            class="mt-1.5 inline-flex items-center text-xs font-semibold text-[#8F0417] underline-offset-4 hover:underline disabled:opacity-50"
+                          >
+                            Invitar acceso a su agenda →
+                          </button>
+                        } @else {
+                          <a
+                            routerLink="/panel/suscripcion"
+                            class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8F0417] underline-offset-4 hover:underline"
+                          >
+                            <span class="rounded-full bg-[#FFE8EB] px-2 py-0.5 text-[10px] text-[#8F0417]">Profesional</span>
+                            Invitar acceso individual
+                          </a>
+                        }
                       }
                     </div>
                   </div>

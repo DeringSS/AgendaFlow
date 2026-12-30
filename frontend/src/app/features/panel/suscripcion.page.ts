@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -89,7 +89,7 @@ function escapeHtml(value: unknown): string {
 @Component({
   selector: 'app-suscripcion-page',
   standalone: true,
-  imports: [ReactiveFormsModule, AfIconComponent],
+  imports: [ReactiveFormsModule, RouterLink, AfIconComponent],
   template: `
     <div class="space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -245,12 +245,32 @@ function escapeHtml(value: unknown): string {
             </div>
           </div>
 
-          <p class="text-xs text-[#524245]">
-            Si renovás antes de vencer (o durante tu prueba gratis), tus días restantes se acumulan automáticamente.
-          </p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-[#524245]">
+              Si renovás antes de vencer (o durante tu prueba gratis), tus días restantes se acumulan automáticamente.
+            </p>
+            <div class="inline-flex rounded-lg border border-[var(--af-border)] bg-[#F4EEED] p-0.5 text-xs font-semibold">
+              <button
+                type="button"
+                (click)="cambiarCiclo('mensual')"
+                class="rounded-md px-3 py-1.5 transition-colors"
+                [class]="cicloSeleccionado() === 'mensual' ? 'bg-[#8F0417] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+              >
+                Mensual
+              </button>
+              <button
+                type="button"
+                (click)="cambiarCiclo('anual')"
+                class="rounded-md px-3 py-1.5 transition-colors"
+                [class]="cicloSeleccionado() === 'anual' ? 'bg-[#8F0417] text-white' : 'text-[#524245] hover:text-[#1B1113]'"
+              >
+                Anual (2 meses gratis)
+              </button>
+            </div>
+          </div>
 
-          <div class="grid gap-4 sm:grid-cols-2">
-            @for (plan of planes(); track plan.id) {
+          <div class="grid gap-4 lg:grid-cols-3">
+            @for (plan of planesVisibles(); track plan.id) {
               <button
                 type="button"
                 (click)="seleccionarPlan(plan)"
@@ -265,14 +285,14 @@ function escapeHtml(value: unknown): string {
                   <div class="flex items-center justify-between gap-2">
                     <h3 class="font-bold text-[#1B1113]">{{ plan.nombre }}</h3>
                     <div class="flex items-center gap-1.5">
+                      @if (plan.tier === 'profesional') {
+                        <span class="rounded-full bg-[#5B0A14] px-2 py-0.5 text-[10px] font-bold text-[#FFE8EB]">
+                          Más elegido
+                        </span>
+                      }
                       @if (auth.suscripcion()?.plan_id === plan.id) {
                         <span class="rounded-full border border-[var(--af-border-strong)] bg-white px-2 py-0.5 text-[10px] font-semibold uppercase text-[#524245]">
                           Actual
-                        </span>
-                      }
-                      @if (selectedPlanId() === plan.id) {
-                        <span class="rounded-full bg-[#5B0A14] px-2 py-0.5 text-[10px] font-bold text-[#FFE8EB]">
-                          Elegido
                         </span>
                       }
                     </div>
@@ -292,8 +312,14 @@ function escapeHtml(value: unknown): string {
                     </p>
                   }
                   <p class="mt-1.5 text-xs text-[#524245]">
-                    Hasta {{ plan.max_profesionales ?? 'múltiples' }} profesionales y citas ilimitadas.
+                    Hasta <strong class="font-mono">{{ plan.max_profesionales ?? 'múltiples' }}</strong> profesionales activos.
                   </p>
+                  @if (downgradeExcedente(plan) > 0) {
+                    <p class="mt-2 rounded-lg border border-[#F2D39C] bg-[#FEF6E7] px-2.5 py-1.5 text-[11px] font-semibold text-[#92400E]">
+                      Excede tu equipo actual por {{ downgradeExcedente(plan) }}
+                      {{ downgradeExcedente(plan) === 1 ? 'profesional' : 'profesionales' }}
+                    </p>
+                  }
                 </div>
               </button>
             }
@@ -302,7 +328,28 @@ function escapeHtml(value: unknown): string {
 
         <!-- Paso 2: Selección de método de pago y formulario -->
         @if (selectedPlan(); as plan) {
-          <section class="af-card space-y-4 rounded-2xl p-6">
+          @if (downgradeExcedente(plan) > 0) {
+            <div class="flex flex-col gap-3 rounded-2xl border border-[#FFA3AE] bg-[#FFE8EB] p-4 text-sm text-[#5B0A14] sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="font-bold">No podés bajar a {{ plan.nombre }} todavía</p>
+                <p class="mt-0.5 text-xs text-[#8F0417]">
+                  Tenés <strong class="font-mono">{{ auth.uso().profesionalesActivos }}</strong> profesionales activos y este plan permite hasta
+                  <strong class="font-mono">{{ plan.max_profesionales }}</strong>.
+                  Desactivá <strong class="font-mono">{{ downgradeExcedente(plan) }}</strong> en Equipo antes de pagar este plan.
+                </p>
+              </div>
+              <a
+                routerLink="/panel/profesionales"
+                class="af-btn-secondary inline-flex h-9 shrink-0 items-center justify-center rounded-lg px-3.5 text-xs font-semibold"
+              >
+                Ir a Profesionales
+              </a>
+            </div>
+          }
+          <section
+            class="af-card space-y-4 rounded-2xl p-6"
+            [class]="downgradeExcedente(plan) > 0 ? 'pointer-events-none opacity-60' : ''"
+          >
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--af-border)] pb-4">
               <div>
                 <h2 class="text-lg font-bold text-[#1B1113]">2. Elegí tu método de pago</h2>
@@ -752,9 +799,28 @@ export class SuscripcionPage implements OnInit, OnDestroy {
   readonly pagos = signal<PagoSuscripcion[]>([]);
 
   readonly selectedPlanId = signal<string | null>(null);
+  readonly cicloSeleccionado = signal<'mensual' | 'anual'>('mensual');
   readonly selectedMethod = signal<MetodoPagoTab>('tarjeta');
   readonly sinpeInstructions = signal<OnvoSinpeInstructionResponse | null>(null);
   readonly transferInstructions = signal<OnvoTransferInstructionResponse | null>(null);
+
+  readonly planesVisibles = computed(() => {
+    const ciclo = this.cicloSeleccionado();
+    const filtrados = this.planes().filter((p) => {
+      if (p.ciclo) return p.ciclo === ciclo;
+      return ciclo === 'anual' ? p.duracion_dias >= 360 : p.duracion_dias < 360;
+    });
+    const list = filtrados.length > 0 ? filtrados : this.planes();
+    const order: Record<string, number> = { basico: 1, profesional: 2, pro: 3 };
+    return [...list].sort(
+      (a, b) => (order[a.tier ?? ''] ?? 9) - (order[b.tier ?? ''] ?? 9) || a.precio - b.precio,
+    );
+  });
+
+  downgradeExcedente(plan: Plan): number {
+    if (plan.max_profesionales === null) return 0;
+    return Math.max(0, this.auth.uso().profesionalesActivos - plan.max_profesionales);
+  }
 
   readonly identificationTypes = IDENTIFICATION_TYPES;
   readonly formatPrecio = formatPrecio;
@@ -927,6 +993,15 @@ export class SuscripcionPage implements OnInit, OnDestroy {
     } finally {
       this.refreshing.set(false);
     }
+  }
+
+  cambiarCiclo(ciclo: 'mensual' | 'anual'): void {
+    const currentTier = this.selectedPlan()?.tier ?? null;
+    this.cicloSeleccionado.set(ciclo);
+    const visibles = this.planesVisibles();
+    if (visibles.length === 0) return;
+    const match = (currentTier ? visibles.find((p) => p.tier === currentTier) : null) ?? visibles[0];
+    this.seleccionarPlan(match);
   }
 
   seleccionarPlan(plan: Plan): void {

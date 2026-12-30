@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -25,7 +26,7 @@ function csvCell(value: unknown): string {
 @Component({
   selector: 'app-reportes-page',
   standalone: true,
-  imports: [FormsModule, AfIconComponent],
+  imports: [FormsModule, RouterLink, AfIconComponent],
   template: `
     <div class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -36,17 +37,36 @@ function csvCell(value: unknown): string {
           </p>
         </div>
 
-        <button
-          type="button"
-          [disabled]="!reporte() || loading()"
-          (click)="exportarCsv()"
-          class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-50"
-        >
-          <app-icon name="download" sizeClass="h-4 w-4 text-[#8F0417]" />
-          <span>Exportar CSV</span>
-        </button>
+        @if (auth.tieneFeature('reportes_completos')) {
+          <button
+            type="button"
+            [disabled]="!reporte() || loading()"
+            (click)="exportarCsv()"
+            class="af-btn-secondary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-50"
+          >
+            <app-icon name="download" sizeClass="h-4 w-4 text-[#8F0417]" />
+            <span>Exportar CSV</span>
+          </button>
+        }
       </div>
 
+      @if (!auth.tieneFeature('reportes_completos')) {
+        <div class="af-card space-y-3 rounded-2xl border-[#FFA3AE] bg-[#FFE8EB] p-8 text-center">
+          <span class="inline-flex rounded-full bg-[#5B0A14] px-3 py-1 text-[11px] font-bold uppercase text-[#FFE8EB]">
+            Plan Profesional
+          </span>
+          <h2 class="text-xl font-bold text-[#1B1113]">Reportes mensuales y exportación CSV</h2>
+          <p class="mx-auto max-w-md text-sm text-[#524245]">
+            Medí ingresos reales, tasa de inasistencia y rendimiento por profesional desde el plan Profesional (hasta 7 profesionales activos).
+          </p>
+          <a
+            routerLink="/panel/suscripcion"
+            class="af-btn-primary mt-2 inline-flex h-10 items-center justify-center rounded-xl px-5 text-sm font-semibold"
+          >
+            Mejorar plan en Suscripción
+          </a>
+        </div>
+      } @else {
       <!-- Filtros de rango -->
       <div class="af-card flex flex-col gap-4 rounded-2xl p-4 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex flex-wrap gap-2">
@@ -282,6 +302,7 @@ function csvCell(value: unknown): string {
           </section>
         }
       }
+      }
     </div>
   `,
 })
@@ -300,6 +321,10 @@ export class ReportesPage implements OnInit {
   readonly formatPrecio = formatPrecio;
 
   async ngOnInit(): Promise<void> {
+    if (!this.auth.tieneFeature('reportes_completos')) {
+      this.loading.set(false);
+      return;
+    }
     await this.aplicarPreset('30d');
   }
 

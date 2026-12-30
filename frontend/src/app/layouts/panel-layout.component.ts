@@ -54,9 +54,12 @@ interface PanelNavItem {
               <button
                 type="button"
                 (click)="openSucursalModal()"
-                class="flex h-7 w-full items-center justify-center rounded-lg border border-dashed border-[#FFA3AE] bg-white text-[11px] font-semibold text-[#8F0417] transition-colors hover:bg-[#FFE8EB]"
+                class="flex h-7 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#FFA3AE] bg-white text-[11px] font-semibold text-[#8F0417] transition-colors hover:bg-[#FFE8EB]"
               >
-                + Nueva sucursal
+                <span>+ Nueva sucursal</span>
+                @if (!auth.tieneFeature('multi_sucursal')) {
+                  <span class="rounded bg-[#5B0A14] px-1 py-0.5 text-[9px] font-bold uppercase text-[#FFE8EB]">Pro</span>
+                }
               </button>
             }
           </div>
@@ -366,6 +369,11 @@ export class PanelLayoutComponent {
   }
 
   openSucursalModal(): void {
+    if (!this.auth.tieneFeature('multi_sucursal')) {
+      this.toast.show('Multi-sucursal está incluido en el plan Estudio Pro.', 'info');
+      void this.router.navigate(['/panel/suscripcion']);
+      return;
+    }
     this.sucNombre = '';
     this.sucSlug = '';
     this.sucWhatsapp = '';

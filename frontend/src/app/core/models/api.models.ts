@@ -1,3 +1,16 @@
+export type PlanFeatureKey =
+  | 'portal_publico'
+  | 'qr_descargable'
+  | 'reprogramacion_token'
+  | 'login_profesional'
+  | 'recordatorios_email'
+  | 'reportes_completos'
+  | 'lista_espera'
+  | 'resenas_verificadas'
+  | 'adelantos_onvo'
+  | 'multi_sucursal'
+  | 'marca_blanca';
+
 export interface Plan {
   id: string;
   codigo: string;
@@ -90,6 +103,7 @@ export interface AuthMeResponse {
   negocio: Negocio | null;
   suscripcion: Suscripcion | null;
   plan?: Plan | null;
+  features?: Record<string, boolean>;
   negocioOperativo: boolean;
   enPeriodoGracia?: boolean;
   horasGraciaRestantes?: number;

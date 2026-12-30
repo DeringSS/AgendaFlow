@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -10,7 +11,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
 @Component({
   selector: 'app-servicios-page',
   standalone: true,
-  imports: [ReactiveFormsModule, AfIconComponent],
+  imports: [ReactiveFormsModule, RouterLink, AfIconComponent],
   template: `
     <div class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -206,10 +207,28 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
               </label>
 
               <div class="space-y-3 rounded-xl border border-[var(--af-border)] bg-[#FAF7F6] p-3.5">
-                <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#1B1113]">
-                  <input type="checkbox" formControlName="requiereAdelanto" class="h-4 w-4 rounded" />
-                  Requerir adelanto / seña al reservar
-                </label>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    class="flex items-center gap-2 text-sm font-semibold text-[#1B1113]"
+                    [class]="auth.tieneFeature('adelantos_onvo') ? 'cursor-pointer' : 'opacity-65'"
+                  >
+                    <input
+                      type="checkbox"
+                      formControlName="requiereAdelanto"
+                      [disabled]="!auth.tieneFeature('adelantos_onvo')"
+                      class="h-4 w-4 rounded"
+                    />
+                    Requerir adelanto / seña al reservar
+                  </label>
+                  @if (!auth.tieneFeature('adelantos_onvo')) {
+                    <a
+                      routerLink="/panel/suscripcion"
+                      class="rounded-full bg-[#5B0A14] px-2.5 py-0.5 text-[10px] font-bold text-[#FFE8EB] hover:opacity-90"
+                    >
+                      Estudio Pro · Mejorar
+                    </a>
+                  }
+                </div>
 
                 @if (form.controls.requiereAdelanto.value) {
                   <div class="grid grid-cols-2 gap-3">

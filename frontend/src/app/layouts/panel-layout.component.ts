@@ -125,6 +125,37 @@ interface PanelNavItem {
                 Ver plan
               </a>
             </div>
+          } @else if (auth.enPeriodoGracia()) {
+            <div class="flex flex-col gap-3 rounded-xl border border-[#FFA3AE] bg-[#FFE8EB] p-4 text-[#5B0A14] sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="text-sm font-bold text-[#5B0A14]">
+                  Tu suscripción venció — periodo de gracia activo ({{ auth.horasGraciaRestantes() }}
+                  {{ auth.horasGraciaRestantes() === 1 ? 'hora restante' : 'horas restantes' }})
+                </p>
+                <p class="text-xs text-[#8F0417]">
+                  Tus clientes aún pueden reservar. Renová ahora para evitar que tu portal público se pause.
+                </p>
+              </div>
+              <a
+                routerLink="/panel/suscripcion"
+                class="af-btn-primary inline-flex shrink-0 items-center justify-center rounded-lg px-3.5 py-1.5 text-xs font-semibold"
+              >
+                Renovar ahora
+              </a>
+            </div>
+          } @else if (auth.porVencer()) {
+            <div class="flex flex-col gap-3 rounded-xl border border-[#F2D39C] bg-[#FEF6E7] p-3.5 text-[#92400E] sm:flex-row sm:items-center sm:justify-between">
+              <p class="text-xs font-medium">
+                Tu plan vence en <strong class="font-mono text-[#78350F]">{{ auth.diasRestantes() }}</strong>
+                {{ auth.diasRestantes() === 1 ? 'día' : 'días' }}. Si renovás hoy, los días restantes se acumulan automáticamente.
+              </p>
+              <a
+                routerLink="/panel/suscripcion"
+                class="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#92400E] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#78350F]"
+              >
+                Renovar plan
+              </a>
+            </div>
           }
           <router-outlet />
         </main>

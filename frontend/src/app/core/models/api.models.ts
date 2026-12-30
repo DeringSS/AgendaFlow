@@ -6,6 +6,14 @@ export interface Plan {
   moneda: string;
   duracion_dias: number;
   max_profesionales: number | null;
+  tier?: 'basico' | 'profesional' | 'pro' | null;
+  ciclo?: 'mensual' | 'anual' | null;
+  features?: Record<string, boolean>;
+}
+
+export interface UsoPlan {
+  profesionalesActivos: number;
+  maxProfesionales: number | null;
 }
 
 export interface AuthUser {
@@ -70,7 +78,11 @@ export interface AuthMeResponse {
   miembro: { id: string; negocio_id: string; rol: 'owner' | 'admin' | 'profesional' } | null;
   negocio: Negocio | null;
   suscripcion: Suscripcion | null;
+  plan?: Plan | null;
   negocioOperativo: boolean;
+  enPeriodoGracia?: boolean;
+  horasGraciaRestantes?: number;
+  uso?: UsoPlan;
 }
 
 export interface PortalPayload {

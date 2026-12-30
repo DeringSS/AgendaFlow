@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -9,7 +10,7 @@ import { formatDuracion, getApiErrorMessage } from '../../shared/utils/format.ut
 @Component({
   selector: 'app-profesionales-page',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -21,13 +22,54 @@ import { formatDuracion, getApiErrorMessage } from '../../shared/utils/format.ut
         </div>
         <button
           type="button"
-          [disabled]="!auth.negocioOperativo()"
+          [disabled]="!auth.negocioOperativo() || limiteAlcanzado()"
           (click)="openCreate()"
-          class="af-btn-primary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm"
+          class="af-btn-primary inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm disabled:opacity-50"
         >
           + Nuevo profesional
         </button>
       </div>
+
+      @if (maxProfesionales(); as limite) {
+        <div
+          class="af-card flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between"
+          [class]="limiteAlcanzado() ? 'border-[#FFA3AE] bg-[#FFE8EB]' : ''"
+        >
+          <div class="min-w-0 flex-1 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-[#1B1113]">
+                Cupo de profesionales activos
+              </span>
+              <span
+                class="font-mono font-semibold"
+                [class]="limiteAlcanzado() ? 'text-[#8F0417]' : 'text-[#524245]'"
+              >
+                {{ activosCount() }} / {{ limite }}
+              </span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-[#F4EEED]">
+              <div
+                class="h-full rounded-full transition-all duration-200"
+                [class]="limiteAlcanzado() ? 'bg-[#E11D3A]' : 'bg-[#8F0417]'"
+                [style.width.%]="porcentajeCupo()"
+              ></div>
+            </div>
+            @if (limiteAlcanzado()) {
+              <p class="text-xs text-[#5B0A14]">
+                Alcanzaste el límite de profesionales activos de tu plan. Desactivá uno existente o mejorá tu plan para agregar más.
+              </p>
+            }
+          </div>
+          @if (limiteAlcanzado()) {
+            <a
+              routerLink="/panel/suscripcion"
+              class="af-btn-primary inline-flex h-9 shrink-0 items-center justify-center rounded-lg px-3.5 text-xs font-semibold"
+            >
+              Mejorar plan
+            </a>
+          }
+        </div>
+      }
 
       @if (loading()) {
         <div class="py-12 text-center text-sm text-[#6E5B5F]">Cargando equipo...</div>
@@ -208,6 +250,22 @@ export class ProfesionalesPage implements OnInit {
   readonly servicios = signal<Servicio[]>([]);
   private readonly asignaciones = signal<Record<string, string[]>>({});
 
+  readonly activosCount = computed(() =>
+    this.loading()
+      ? this.auth.uso().profesionalesActivos
+      : this.profesionales().filter((p) => p.activo).length,
+  );
+  readonly maxProfesionales = computed(() => this.auth.uso().maxProfesionales);
+  readonly limiteAlcanzado = computed(() => {
+    const limite = this.maxProfesionales();
+    return limite !== null && this.activosCount() >= limite;
+  });
+  readonly porcentajeCupo = computed(() => {
+    const limite = this.maxProfesionales();
+    if (!limite || limite <= 0) return 0;
+    return Math.min(100, Math.round((this.activosCount() / limite) * 100));
+  });
+
   readonly formatDuracion = formatDuracion;
 
   readonly form = this.fb.nonNullable.group({
@@ -324,7 +382,7 @@ export class ProfesionalesPage implements OnInit {
         this.toast.success('Profesional agregado');
       }
       this.modalOpen.set(false);
-      await this.load();
+      await Promise.all([this.load(), this.auth.loadMe()]);
     } catch (err) {
       this.toast.error(getApiErrorMessage(err));
     } finally {
@@ -337,7 +395,7 @@ export class ProfesionalesPage implements OnInit {
     try {
       await this.api.eliminarProfesional(p.id);
       this.toast.success('Profesional eliminado');
-      await this.load();
+      await Promise.all([this.load(), this.auth.loadMe()]);
     } catch (err) {
       this.toast.error(getApiErrorMessage(err, 'No se pudo eliminar (puede tener citas asociadas).'));
     }

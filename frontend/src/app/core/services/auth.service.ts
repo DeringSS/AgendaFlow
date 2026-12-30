@@ -7,8 +7,10 @@ import type {
   AuthUser,
   LoginResponse,
   Negocio,
+  Plan,
   RegisterResponse,
   Suscripcion,
+  UsoPlan,
 } from '../models/api.models';
 
 const TOKEN_KEY = 'agendaflow_access_token';
@@ -23,11 +25,28 @@ export class AuthService {
   readonly isSuperAdmin = signal(false);
   readonly negocio = signal<Negocio | null>(null);
   readonly suscripcion = signal<Suscripcion | null>(null);
+  readonly plan = signal<Plan | null>(null);
   readonly negocioOperativo = signal(false);
+  readonly enPeriodoGracia = signal(false);
+  readonly horasGraciaRestantes = signal(0);
+  readonly uso = signal<UsoPlan>({ profesionalesActivos: 0, maxProfesionales: null });
   readonly loading = signal(false);
   readonly initialized = signal(false);
 
   readonly isAuthenticated = computed(() => Boolean(this.token() && this.user()));
+  readonly diasRestantes = computed(() => {
+    const fin = this.suscripcion()?.fecha_fin;
+    if (!fin) return 0;
+    const diff = new Date(fin).getTime() - Date.now();
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+  });
+  readonly porVencer = computed(
+    () =>
+      this.negocioOperativo() &&
+      !this.enPeriodoGracia() &&
+      this.diasRestantes() > 0 &&
+      this.diasRestantes() <= 5,
+  );
 
   private readToken(): string | null {
     try {
@@ -67,7 +86,11 @@ export class AuthService {
       this.isSuperAdmin.set(me.isSuperAdmin);
       this.negocio.set(me.negocio);
       this.suscripcion.set(me.suscripcion);
+      this.plan.set(me.plan ?? null);
       this.negocioOperativo.set(me.negocioOperativo);
+      this.enPeriodoGracia.set(Boolean(me.enPeriodoGracia));
+      this.horasGraciaRestantes.set(me.horasGraciaRestantes ?? 0);
+      this.uso.set(me.uso ?? { profesionalesActivos: 0, maxProfesionales: null });
       return me;
     } catch {
       this.logout();
@@ -120,6 +143,10 @@ export class AuthService {
     this.isSuperAdmin.set(false);
     this.negocio.set(null);
     this.suscripcion.set(null);
+    this.plan.set(null);
     this.negocioOperativo.set(false);
+    this.enPeriodoGracia.set(false);
+    this.horasGraciaRestantes.set(0);
+    this.uso.set({ profesionalesActivos: 0, maxProfesionales: null });
   }
 }

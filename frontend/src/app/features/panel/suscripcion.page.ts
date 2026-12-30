@@ -77,6 +77,15 @@ function ensureOnvoSdkLoaded(): Promise<void> {
   return onvoSdkLoadPromise;
 }
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 @Component({
   selector: 'app-suscripcion-page',
   standalone: true,
@@ -236,6 +245,10 @@ function ensureOnvoSdkLoaded(): Promise<void> {
             </div>
           </div>
 
+          <p class="text-xs text-[#524245]">
+            Si renovás antes de vencer (o durante tu prueba gratis), tus días restantes se acumulan automáticamente.
+          </p>
+
           <div class="grid gap-4 sm:grid-cols-2">
             @for (plan of planes(); track plan.id) {
               <button
@@ -270,6 +283,14 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                       / {{ plan.duracion_dias >= 360 ? 'año' : 'mes' }}
                     </span>
                   </p>
+                  @if (ahorroAnual(plan); as ahorro) {
+                    <p class="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#B6DFD0] bg-[#EAF6F1] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F6B4B]">
+                      <span>Ahorrás {{ formatPrecio(ahorro.monto, plan.moneda) }}</span>
+                      @if (ahorro.mesesGratis > 0) {
+                        <span>· {{ ahorro.mesesGratis }} {{ ahorro.mesesGratis === 1 ? 'mes gratis' : 'meses gratis' }}</span>
+                      }
+                    </p>
+                  }
                   <p class="mt-1.5 text-xs text-[#524245]">
                     Hasta {{ plan.max_profesionales ?? 'múltiples' }} profesionales y citas ilimitadas.
                   </p>
@@ -683,9 +704,18 @@ function ensureOnvoSdkLoaded(): Promise<void> {
                     }
                   </p>
                 </div>
-                <p class="font-mono text-sm font-semibold text-[#8F0417]">
-                  {{ formatPrecio(pago.monto, pago.moneda ?? auth.negocio()?.moneda) }}
-                </p>
+                <div class="flex items-center gap-3 sm:justify-end">
+                  <p class="font-mono text-sm font-semibold text-[#8F0417]">
+                    {{ formatPrecio(pago.monto, pago.moneda ?? auth.negocio()?.moneda) }}
+                  </p>
+                  <button
+                    type="button"
+                    (click)="imprimirComprobante(pago)"
+                    class="af-btn-secondary inline-flex h-8 items-center rounded-lg px-2.5 text-xs font-semibold"
+                  >
+                    Comprobante
+                  </button>
+                </div>
               </div>
             }
           </div>
@@ -1120,6 +1150,106 @@ export class SuscripcionPage implements OnInit, OnDestroy {
     this.pollTimer = setTimeout(() => {
       void tick();
     }, 3000);
+  }
+
+  ahorroAnual(plan: Plan): { monto: number; mesesGratis: number } | null {
+    if (plan.duracion_dias < 360) return null;
+    const mensual =
+      this.planes().find(
+        (p) => p.duracion_dias < 360 && (!plan.tier || !p.tier || p.tier === plan.tier),
+      ) ?? null;
+    if (!mensual || mensual.precio <= 0) return null;
+    const ahorro = mensual.precio * 12 - plan.precio;
+    if (ahorro <= 0) return null;
+    return { monto: ahorro, mesesGratis: Math.round(ahorro / mensual.precio) };
+  }
+
+  imprimirComprobante(pago: PagoSuscripcion): void {
+    const win = window.open('', '_blank', 'width=720,height=840');
+    if (!win) {
+      this.toast.error('Permití ventanas emergentes para imprimir o guardar el comprobante en PDF.');
+      return;
+    }
+
+    const neg = this.auth.negocio();
+    const tz = neg?.zona_horaria;
+    const moneda = pago.moneda ?? neg?.moneda ?? 'CRC';
+    const ref = pago.referencia || pago.id;
+    const html = `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Comprobante ${escapeHtml(ref)} — AgendaFlow</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; color: #1b1113; margin: 40px; }
+    .box { border: 1.5px solid #d9cbd0; border-radius: 12px; padding: 28px; max-width: 620px; margin: 0 auto; }
+    .head { display: flex; justify-content: space-between; align-items: start; border-bottom: 1.5px solid #eee4e6; padding-bottom: 16px; }
+    .brand { font-size: 20px; font-weight: 800; color: #5b0a14; margin: 0; }
+    .muted { color: #6e5b5f; font-size: 12px; margin: 4px 0 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+    .label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6e5b5f; margin: 0; }
+    .val { font-size: 14px; font-weight: 600; margin: 4px 0 0; word-break: break-word; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .total { margin-top: 24px; padding-top: 16px; border-top: 1.5px solid #eee4e6; display: flex; justify-content: space-between; align-items: center; }
+    .amount { font-size: 22px; font-weight: 800; color: #8f0417; }
+    .foot { margin-top: 20px; font-size: 11px; color: #6e5b5f; }
+    @media print { body { margin: 16px; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="head">
+      <div>
+        <p class="brand">AgendaFlow</p>
+        <p class="muted">Comprobante interno de pago de suscripción</p>
+      </div>
+      <div style="text-align:right">
+        <p class="label">Fecha de registro</p>
+        <p class="val mono">${escapeHtml(formatFechaCorta(pago.created_at, tz))}</p>
+      </div>
+    </div>
+    <div class="grid">
+      <div>
+        <p class="label">Negocio</p>
+        <p class="val">${escapeHtml(neg?.nombre ?? '—')}</p>
+      </div>
+      <div>
+        <p class="label">Plan</p>
+        <p class="val">${escapeHtml(pago.planes?.nombre ?? 'Suscripción')}</p>
+      </div>
+      <div>
+        <p class="label">Método / Proveedor</p>
+        <p class="val">${escapeHtml(pago.metodo.toUpperCase())} · ${escapeHtml((pago.provider ?? 'manual').toUpperCase())}</p>
+      </div>
+      <div>
+        <p class="label">Referencia</p>
+        <p class="val mono">${escapeHtml(ref)}</p>
+      </div>
+      <div>
+        <p class="label">Periodo desde</p>
+        <p class="val mono">${escapeHtml(formatFechaCorta(pago.periodo_desde, tz))}</p>
+      </div>
+      <div>
+        <p class="label">Periodo hasta</p>
+        <p class="val mono">${escapeHtml(formatFechaCorta(pago.periodo_hasta, tz))}</p>
+      </div>
+    </div>
+    <div class="total">
+      <span class="label" style="font-size:13px;font-weight:700;color:#1b1113">Total pagado</span>
+      <span class="amount mono">${escapeHtml(formatPrecio(pago.monto, moneda))}</span>
+    </div>
+    <p class="foot">Documento informativo generado por AgendaFlow. No sustituye factura electrónica emitida ante Hacienda.</p>
+    <div class="no-print" style="margin-top:20px;text-align:right">
+      <button onclick="window.print()" style="padding:8px 16px;border-radius:8px;border:0;background:#5b0a14;color:#fff;font-weight:600;cursor:pointer">Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+</body>
+</html>`;
+
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
   }
 
   estadoBadgeClass(estado: string): string {

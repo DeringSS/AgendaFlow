@@ -22,7 +22,7 @@ insert into public.miembros_negocio (negocio_id, user_id, rol)
 values ('cccccccc-0000-4000-8000-000000000010', 'cccccccc-0000-4000-8000-000000000001', 'owner');
 
 insert into public.suscripciones (negocio_id, estado, fecha_inicio, fecha_fin)
-values ('cccccccc-0000-4000-8000-000000000010', 'activa', now() - interval '31 days', now() - interval '1 hour');
+values ('cccccccc-0000-4000-8000-000000000010', 'activa', now() - interval '33 days', now() - interval '49 hours');
 
 insert into public.servicios (id, negocio_id, nombre, duracion_min, precio)
 values ('cccccccc-0000-4000-8000-000000000020', 'cccccccc-0000-4000-8000-000000000010', 'Corte', 30, 5000);

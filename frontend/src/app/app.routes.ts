@@ -106,6 +106,11 @@ export const routes: Routes = [
           import('./features/panel/clientes.page').then((m) => m.ClientesPage),
       },
       {
+        path: 'reportes',
+        loadComponent: () =>
+          import('./features/panel/reportes.page').then((m) => m.ReportesPage),
+      },
+      {
         path: 'negocio',
         loadComponent: () => import('./features/panel/negocio.page').then((m) => m.NegocioPage),
       },

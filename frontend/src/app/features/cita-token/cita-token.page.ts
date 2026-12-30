@@ -6,10 +6,13 @@ import { ToastService } from '../../core/services/toast.service';
 import type { CitaToken } from '../../core/models/api.models';
 import {
   formatDuracion,
+  formatFechaDiaCalendario,
   formatFechaLargaLocal,
   formatHoraLocal,
   formatPrecio,
   getApiErrorMessage,
+  hoyEnZona,
+  sumarDiasYyyyMmDd,
 } from '../../shared/utils/format.util';
 import {
   buildGoogleCalendarUrl,
@@ -127,6 +130,119 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
           </div>
         }
 
+        <!-- Reprogramación en línea -->
+        @if (c.puede_reprogramar && c.servicio_id) {
+          <div class="af-card rounded-2xl p-5">
+            @if (!showRescheduleForm()) {
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p class="text-sm font-bold text-[#1B1113]">¿Necesitás cambiar el día o la hora?</p>
+                  <p class="text-xs text-[#524245]">
+                    Podés reprogramar hasta {{ c.negocio.cancelacion_limite_horas }} horas antes
+                    ({{ 3 - (c.reprogramaciones_count ?? 0) }}
+                    {{ 3 - (c.reprogramaciones_count ?? 0) === 1 ? 'cambio disponible' : 'cambios disponibles' }}).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  (click)="abrirReprogramar()"
+                  class="af-btn-secondary h-9 shrink-0 rounded-lg px-4 text-xs font-semibold"
+                >
+                  Reprogramar cita
+                </button>
+              </div>
+            } @else {
+              <div class="space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-sm font-bold text-[#1B1113]">Elegí una nueva fecha y hora</p>
+                  <button
+                    type="button"
+                    (click)="showRescheduleForm.set(false)"
+                    class="text-xs font-semibold text-[#6E5B5F] hover:text-[#1B1113]"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+
+                @if (loadingDias()) {
+                  <p class="text-xs text-[#6E5B5F]">Buscando días disponibles...</p>
+                } @else if (diasDisponibles().length === 0) {
+                  <p class="rounded-xl border border-[#F2D39C] bg-[#FEF6E7] p-3 text-xs text-[#92400E]">
+                    No hay días con espacios libres en la ventana de reserva.
+                  </p>
+                } @else {
+                  <div class="space-y-2">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E5B5F]">Fecha</p>
+                    <div class="flex flex-wrap gap-2">
+                      @for (dia of diasDisponibles(); track dia) {
+                        @let d = formatFechaDiaCalendario(dia);
+                        <button
+                          type="button"
+                          (click)="elegirDia(dia)"
+                          class="rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition-colors"
+                          [class]="
+                            nuevaFecha() === dia
+                              ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#8F0417]'
+                              : 'border-[var(--af-border-strong)] bg-white text-[#524245] hover:border-[#8F0417]'
+                          "
+                        >
+                          {{ d.diaSemana }} {{ d.diaNum }} {{ d.mes }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+
+                @if (nuevaFecha()) {
+                  <div class="space-y-2">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E5B5F]">Hora</p>
+                    @if (loadingHoras()) {
+                      <p class="text-xs text-[#6E5B5F]">Cargando horarios libres...</p>
+                    } @else if (horasDisponibles().length === 0) {
+                      <p class="text-xs text-[#6E5B5F]">No quedan horas libres para ese día.</p>
+                    } @else {
+                      <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                        @for (hora of horasDisponibles(); track hora) {
+                          <button
+                            type="button"
+                            (click)="nuevaHora.set(hora)"
+                            class="rounded-lg border px-2 py-2 font-mono text-xs font-semibold transition-colors"
+                            [class]="
+                              nuevaHora() === hora
+                                ? 'border-[#E11D3A] bg-[#E11D3A] text-white'
+                                : 'border-[var(--af-border-strong)] bg-[#FAF7F6] text-[#1B1113] hover:border-[#8F0417]'
+                            "
+                          >
+                            {{ formatHoraLocal(hora, c.negocio.zona_horaria) }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+
+                <div class="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    (click)="showRescheduleForm.set(false)"
+                    class="af-btn-secondary h-9 rounded-lg px-4 text-xs font-semibold"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    [disabled]="!nuevaHora() || rescheduling()"
+                    (click)="confirmarReprogramacion()"
+                    class="af-btn-primary h-9 rounded-lg px-4 text-xs disabled:opacity-50"
+                  >
+                    {{ rescheduling() ? 'Reprogramando...' : 'Confirmar nuevo horario' }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
         <!-- Cancelación -->
         @if (c.puede_cancelar) {
           <div class="af-card rounded-2xl p-5">
@@ -198,12 +314,24 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
           </div>
         }
 
-        <div class="flex justify-center pt-1">
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
+          @if (!esActiva() && c.servicio_id) {
+            <a
+              [routerLink]="['/b', c.negocio.slug, 'reservar']"
+              [queryParams]="{
+                servicio: c.servicio_id,
+                profesional: c.profesional_id || null,
+              }"
+              class="af-btn-primary inline-flex h-10 items-center rounded-xl px-5 text-sm font-semibold"
+            >
+              Repetir esta cita
+            </a>
+          }
           <a
             [routerLink]="['/b', c.negocio.slug]"
             class="text-sm font-semibold text-[#8F0417] underline-offset-4 hover:underline"
           >
-            {{ esActiva() ? '← Volver a ' + c.negocio.nombre : 'Agendar nueva cita en ' + c.negocio.nombre }}
+            {{ esActiva() ? '← Volver a ' + c.negocio.nombre : 'Ir al portal de ' + c.negocio.nombre }}
           </a>
         </div>
       </div>
@@ -218,6 +346,14 @@ export class CitaTokenPage implements OnInit {
   readonly loading = signal(true);
   readonly canceling = signal(false);
   readonly showCancelForm = signal(false);
+  readonly showRescheduleForm = signal(false);
+  readonly loadingDias = signal(false);
+  readonly loadingHoras = signal(false);
+  readonly rescheduling = signal(false);
+  readonly diasDisponibles = signal<string[]>([]);
+  readonly horasDisponibles = signal<string[]>([]);
+  readonly nuevaFecha = signal('');
+  readonly nuevaHora = signal('');
   readonly token = signal('');
   readonly cita = signal<CitaToken | null>(null);
   motivo = '';
@@ -226,6 +362,7 @@ export class CitaTokenPage implements OnInit {
   readonly formatDuracion = formatDuracion;
   readonly formatHoraLocal = formatHoraLocal;
   readonly formatFechaLargaLocal = formatFechaLargaLocal;
+  readonly formatFechaDiaCalendario = formatFechaDiaCalendario;
 
   readonly esActiva = computed(() => {
     const estado = this.cita()?.estado;
@@ -303,6 +440,79 @@ export class CitaTokenPage implements OnInit {
       details: `Profesional: ${c.profesional}\nGestionar cita: ${window.location.href}`,
     });
     this.toast.success('Archivo .ics descargado');
+  }
+
+  async abrirReprogramar(): Promise<void> {
+    const c = this.cita();
+    if (!c?.servicio_id) return;
+    this.showCancelForm.set(false);
+    this.showRescheduleForm.set(true);
+    this.nuevaFecha.set('');
+    this.nuevaHora.set('');
+    this.horasDisponibles.set([]);
+    this.loadingDias.set(true);
+    try {
+      const desde = hoyEnZona(c.negocio.zona_horaria);
+      const ventana = Math.min(30, Math.max(7, c.negocio.ventana_reserva_dias ?? 30));
+      const hasta = sumarDiasYyyyMmDd(desde, ventana);
+      const res = await this.api.obtenerDias(c.negocio.slug, {
+        servicioId: c.servicio_id,
+        profesionalId: c.profesional_id,
+        desde,
+        hasta,
+      });
+      this.diasDisponibles.set(res.map((r) => r.fecha));
+    } catch (err) {
+      this.toast.error(getApiErrorMessage(err));
+    } finally {
+      this.loadingDias.set(false);
+    }
+  }
+
+  async elegirDia(fecha: string): Promise<void> {
+    const c = this.cita();
+    if (!c?.servicio_id) return;
+    this.nuevaFecha.set(fecha);
+    this.nuevaHora.set('');
+    this.loadingHoras.set(true);
+    try {
+      const res = await this.api.obtenerHoras(c.negocio.slug, {
+        servicioId: c.servicio_id,
+        profesionalId: c.profesional_id,
+        fecha,
+      });
+      this.horasDisponibles.set(res.map((r) => r.inicio));
+    } catch (err) {
+      this.toast.error(getApiErrorMessage(err));
+    } finally {
+      this.loadingHoras.set(false);
+    }
+  }
+
+  async confirmarReprogramacion(): Promise<void> {
+    const c = this.cita();
+    const inicio = this.nuevaHora();
+    if (!c || !inicio) return;
+    this.rescheduling.set(true);
+    try {
+      const updated = await this.api.reprogramarCitaPorToken(
+        this.token(),
+        inicio,
+        c.profesional_id,
+      );
+      this.cita.set(updated);
+      this.showRescheduleForm.set(false);
+      this.nuevaFecha.set('');
+      this.nuevaHora.set('');
+      this.toast.success('Tu cita fue reprogramada');
+    } catch (err) {
+      this.toast.error(getApiErrorMessage(err));
+      if (this.nuevaFecha()) {
+        await this.elegirDia(this.nuevaFecha());
+      }
+    } finally {
+      this.rescheduling.set(false);
+    }
   }
 
   async cancelarCita(): Promise<void> {

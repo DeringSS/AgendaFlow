@@ -17,7 +17,7 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
         <div>
           <h1 class="text-2xl font-bold text-[#1B1113]">Clientes</h1>
           <p class="text-sm text-[#524245]">
-            Directorio automático de clientes que reservan en tu negocio.
+            Directorio automático de clientes, historial de visitas y recuperación de inactivos.
           </p>
         </div>
         <label for="cli-search" class="sr-only">Buscar cliente</label>
@@ -31,43 +31,108 @@ import { AfIconComponent } from '../../shared/components/af-icon.component';
         />
       </div>
 
+      <!-- Filtros de retención -->
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          (click)="filtro.set('todos')"
+          class="h-9 rounded-lg border px-3 text-xs font-semibold transition-colors"
+          [class]="
+            filtro() === 'todos'
+              ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#8F0417]'
+              : 'border-[var(--af-border-strong)] bg-white text-[#524245] hover:border-[#8F0417]'
+          "
+        >
+          Todos ({{ clientes().length }})
+        </button>
+        <button
+          type="button"
+          (click)="filtro.set('inactivos')"
+          class="h-9 rounded-lg border px-3 text-xs font-semibold transition-colors"
+          [class]="
+            filtro() === 'inactivos'
+              ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#8F0417]'
+              : 'border-[var(--af-border-strong)] bg-white text-[#524245] hover:border-[#8F0417]'
+          "
+        >
+          Inactivos (&gt;30 días) ({{ inactivosCount() }})
+        </button>
+        <button
+          type="button"
+          (click)="filtro.set('frecuentes')"
+          class="h-9 rounded-lg border px-3 text-xs font-semibold transition-colors"
+          [class]="
+            filtro() === 'frecuentes'
+              ? 'border-[#E11D3A] bg-[#FFE8EB] text-[#8F0417]'
+              : 'border-[var(--af-border-strong)] bg-white text-[#524245] hover:border-[#8F0417]'
+          "
+        >
+          Frecuentes (≥3) ({{ frecuentesCount() }})
+        </button>
+      </div>
+
       @if (loading()) {
         <div class="py-12 text-center text-sm text-[#6E5B5F]">Cargando clientes...</div>
       } @else if (filteredClientes().length === 0) {
         <div class="af-card rounded-2xl border-dashed border-[var(--af-border-strong)] px-6 py-12 text-center text-sm text-[#524245]">
-          {{ search() ? 'Sin resultados para tu búsqueda.' : 'Aún no hay clientes registrados.' }}
+          {{
+            search() || filtro() !== 'todos'
+              ? 'Sin resultados para el filtro seleccionado.'
+              : 'Aún no hay clientes registrados.'
+          }}
         </div>
       } @else {
         <div class="space-y-2.5">
           @for (c of filteredClientes(); track c.id) {
             <div class="af-card af-card-interactive flex flex-col justify-between gap-3 rounded-2xl p-4 sm:flex-row sm:items-center">
-              <div class="min-w-0 space-y-0.5">
-                <p class="font-bold text-[#1B1113]">{{ c.nombre }}</p>
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="font-bold text-[#1B1113]">{{ c.nombre }}</p>
+                  @if ((c.total_citas ?? 0) > 0) {
+                    <span class="rounded-full border border-[var(--af-border)] bg-[#FAF7F6] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#524245]">
+                      {{ c.total_citas }} {{ c.total_citas === 1 ? 'cita' : 'citas' }}
+                    </span>
+                  }
+                  @if (esInactivo(c)) {
+                    <span class="rounded-full border border-[#F2D39C] bg-[#FEF6E7] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#92400E]">
+                      Hace {{ c.dias_sin_visita }} días
+                    </span>
+                  }
+                </div>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6E5B5F]">
                   <span class="font-mono font-medium text-[#8F0417]">{{ c.whatsapp }}</span>
                   @if (c.email) {
                     <span>• {{ c.email }}</span>
                   }
-                  <span>
-                    • Desde {{ formatFechaCorta(c.created_at, auth.negocio()?.zona_horaria) }}
-                  </span>
+                  @if (c.ultima_cita_ts) {
+                    <span>
+                      • Última: {{ formatFechaCorta(c.ultima_cita_ts, auth.negocio()?.zona_horaria) }}
+                      @if (c.ultimo_servicio) {
+                        ({{ c.ultimo_servicio }})
+                      }
+                    </span>
+                  } @else {
+                    <span>
+                      • Desde {{ formatFechaCorta(c.created_at, auth.negocio()?.zona_horaria) }}
+                    </span>
+                  }
                 </div>
                 @if (c.notas) {
-                  <p class="flex items-center gap-1.5 pt-1 text-xs text-[#524245]">
+                  <p class="flex items-center gap-1.5 pt-0.5 text-xs text-[#524245]">
                     <app-icon name="note" sizeClass="h-3.5 w-3.5 shrink-0 text-[#8F0417]" />
                     <span>{{ c.notas }}</span>
                   </p>
                 }
               </div>
 
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <a
-                  [href]="waLink(c.whatsapp)"
+                  [href]="esInactivo(c) ? waReactivarLink(c) : waLink(c.whatsapp)"
                   target="_blank"
                   rel="noreferrer"
                   class="inline-flex h-9 items-center rounded-lg border border-[#B6DFD0] bg-[#EAF6F1] px-3 text-xs font-semibold text-[#0F6B4B] transition-colors hover:bg-[#d7efe5]"
                 >
-                  WhatsApp
+                  {{ esInactivo(c) ? 'Recuperar por WhatsApp' : 'WhatsApp' }}
                 </a>
                 <button
                   type="button"
@@ -157,17 +222,28 @@ export class ClientesPage implements OnInit {
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly search = signal('');
+  readonly filtro = signal<'todos' | 'inactivos' | 'frecuentes'>('todos');
   readonly clientes = signal<Cliente[]>([]);
   readonly editing = signal<Cliente | null>(null);
 
   readonly formatFechaCorta = formatFechaCorta;
 
+  readonly inactivosCount = computed(
+    () => this.clientes().filter((c) => this.esInactivo(c)).length,
+  );
+  readonly frecuentesCount = computed(
+    () => this.clientes().filter((c) => (c.total_citas ?? 0) >= 3).length,
+  );
+
   readonly filteredClientes = computed(() => {
     const q = this.search().trim().toLowerCase();
-    if (!q) return this.clientes();
-    return this.clientes().filter(
-      (c) => c.nombre.toLowerCase().includes(q) || c.whatsapp.toLowerCase().includes(q),
-    );
+    const modo = this.filtro();
+    return this.clientes().filter((c) => {
+      if (modo === 'inactivos' && !this.esInactivo(c)) return false;
+      if (modo === 'frecuentes' && (c.total_citas ?? 0) < 3) return false;
+      if (!q) return true;
+      return c.nombre.toLowerCase().includes(q) || c.whatsapp.toLowerCase().includes(q);
+    });
   });
 
   readonly form = this.fb.nonNullable.group({
@@ -201,8 +277,19 @@ export class ClientesPage implements OnInit {
     this.search.set(target.value);
   }
 
+  esInactivo(c: Cliente): boolean {
+    return typeof c.dias_sin_visita === 'number' && c.dias_sin_visita > 30;
+  }
+
   waLink(whatsapp: string): string {
     return `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}`;
+  }
+
+  waReactivarLink(c: Cliente): string {
+    const neg = this.auth.negocio();
+    const portal = neg ? `${window.location.origin}/b/${neg.slug}` : '';
+    const msg = `Hola ${c.nombre}, te saludamos de ${neg?.nombre ?? 'nuestro local'}. Hace un tiempo no nos visitás y nos encantaría volver a atenderte. Podés agendar tu próxima cita aquí: ${portal}`;
+    return `https://wa.me/${c.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`;
   }
 
   openEdit(c: Cliente): void {

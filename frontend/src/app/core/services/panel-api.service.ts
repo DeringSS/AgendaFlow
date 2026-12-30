@@ -18,6 +18,7 @@ import type {
   PagoSuscripcion,
   Plan,
   Profesional,
+  ReportePanel,
   ResumenPanel,
   Servicio,
   VerificarSlugResponse,
@@ -53,6 +54,14 @@ export class PanelApiService {
     return firstValueFrom(
       this.http.get<ResumenPanel>(`${this.apiUrl}/panel/resumen`, {
         params: { negocioId, fecha },
+      }),
+    );
+  }
+
+  obtenerReporte(negocioId: string, desde: string, hasta: string): Promise<ReportePanel> {
+    return firstValueFrom(
+      this.http.get<ReportePanel>(`${this.apiUrl}/panel/reportes`, {
+        params: { negocioId, desde, hasta },
       }),
     );
   }

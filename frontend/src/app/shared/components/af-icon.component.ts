@@ -17,7 +17,8 @@ export type AfIconName =
   | 'download'
   | 'chat'
   | 'sparkles'
-  | 'check';
+  | 'check'
+  | 'chart';
 
 @Component({
   selector: 'app-icon',
@@ -110,6 +111,10 @@ export type AfIconName =
         }
         @case ('check') {
           <path d="M5 12.5l4.5 4.5L19 7.5" />
+        }
+        @case ('chart') {
+          <path d="M4 20h16" />
+          <path d="M7 16v-5M12 16V6M17 16v-8" />
         }
       }
     </svg>

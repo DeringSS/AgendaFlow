@@ -6,6 +6,15 @@ import { PanelApiService } from '../../core/services/panel-api.service';
 import { ToastService } from '../../core/services/toast.service';
 import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/format.util';
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 @Component({
   selector: 'app-negocio-page',
   standalone: true,
@@ -69,6 +78,14 @@ import { getApiErrorMessage, normalizarWhatsappCR } from '../../shared/utils/for
                 class="af-btn-secondary h-9 rounded-lg px-3.5 text-xs font-semibold disabled:opacity-50"
               >
                 Descargar QR (PNG)
+              </button>
+              <button
+                type="button"
+                [disabled]="!qrDataUrl()"
+                (click)="imprimirPosterQr()"
+                class="af-btn-secondary h-9 rounded-lg px-3.5 text-xs font-semibold disabled:opacity-50"
+              >
+                Imprimir póster QR
               </button>
             </div>
           </div>
@@ -326,6 +343,88 @@ export class NegocioPage implements OnInit {
     link.href = dataUrl;
     link.download = `qr-${slug}.png`;
     link.click();
+  }
+
+  async imprimirPosterQr(): Promise<void> {
+    const neg = this.auth.negocio();
+    const url = this.portalUrl();
+    if (!neg || !url) return;
+
+    const win = window.open('', '_blank', 'width=820,height=980');
+    if (!win) {
+      this.toast.error('Permití ventanas emergentes para abrir el póster imprimible.');
+      return;
+    }
+
+    let hiResQr = this.qrDataUrl();
+    try {
+      hiResQr = await QRCode.toDataURL(url, { width: 720, margin: 2 });
+    } catch {
+      // usar QR ya generado
+    }
+
+    const accent = /^#[0-9a-fA-F]{6}$/.test(neg.color_primario) ? neg.color_primario : '#5B0A14';
+    const html = `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Póster QR — ${escapeHtml(neg.nombre)}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 32px; background: #faf7f6; color: #1b1113; }
+    .poster { max-width: 680px; margin: 0 auto; background: #fff; border: 3px solid ${accent}; border-radius: 20px; overflow: hidden; text-align: center; }
+    .band { background: ${accent}; color: #fff; padding: 36px 28px; }
+    .brand { margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { margin: 10px 0 0; font-size: 16px; opacity: 0.92; }
+    .body { padding: 40px 28px 34px; }
+    .cta { margin: 0 0 22px; font-size: 24px; font-weight: 700; color: #1b1113; }
+    .qr-wrap { display: inline-block; padding: 18px; border: 2px solid #e7dadb; border-radius: 18px; background: #fff; }
+    .qr-wrap img { display: block; width: 320px; height: 320px; }
+    .url { display: inline-block; margin-top: 22px; padding: 10px 18px; border-radius: 10px; background: #faf7f6; border: 1px solid #d9cbd0; font-family: ui-monospace, Menlo, monospace; font-size: 15px; font-weight: 600; color: ${accent}; }
+    .meta { margin-top: 18px; font-size: 14px; color: #524245; line-height: 1.5; }
+    .foot { margin-top: 24px; padding-top: 16px; border-top: 1px solid #eee4e6; font-size: 12px; color: #6e5b5f; }
+    .no-print { margin: 20px auto 0; max-width: 680px; text-align: center; }
+    @media print { body { background: #fff; padding: 0; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="poster">
+    <div class="band">
+      <h1 class="brand">${escapeHtml(neg.nombre)}</h1>
+      <p class="sub">Agendá tu cita en línea en segundos — sin esperas</p>
+    </div>
+    <div class="body">
+      <p class="cta">Escaneá este código con tu cámara</p>
+      <div class="qr-wrap">
+        <img src="${hiResQr}" alt="Código QR de reservas" />
+      </div>
+      <div>
+        <span class="url">${escapeHtml(url)}</span>
+      </div>
+      ${
+        neg.direccion || neg.instagram || neg.whatsapp
+          ? `<p class="meta">${[
+              neg.direccion ? escapeHtml(neg.direccion) : '',
+              neg.instagram ? `Instagram: ${escapeHtml(neg.instagram)}` : '',
+              neg.whatsapp ? `WhatsApp: ${escapeHtml(neg.whatsapp)}` : '',
+            ]
+              .filter(Boolean)
+              .join('<br />')}</p>`
+          : ''
+      }
+      <p class="foot">Powered by AgendaFlow · Reservas 24/7 sin descargar apps</p>
+    </div>
+  </div>
+  <div class="no-print">
+    <button onclick="window.print()" style="padding:12px 24px;border-radius:10px;border:0;background:${accent};color:#fff;font-size:15px;font-weight:700;cursor:pointer">Imprimir / Guardar PDF</button>
+  </div>
+</body>
+</html>`;
+
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
   }
 
   async save(): Promise<void> {

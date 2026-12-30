@@ -83,4 +83,17 @@ export class PortalApiService {
       ),
     );
   }
+
+  reprogramarCitaPorToken(
+    token: string,
+    inicio: string,
+    profesionalId?: string,
+  ): Promise<CitaToken> {
+    return firstValueFrom(
+      this.http.post<CitaToken>(
+        `${this.apiUrl}/citas/token/${encodeURIComponent(token)}/reprogramar`,
+        { inicio, profesionalId: profesionalId || undefined },
+      ),
+    );
+  }
 }

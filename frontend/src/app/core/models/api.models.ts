@@ -214,6 +214,46 @@ export interface Cliente {
   email: string | null;
   notas: string | null;
   created_at: string;
+  total_citas?: number;
+  citas_completadas?: number;
+  ultima_cita_ts?: string | null;
+  ultimo_servicio?: string | null;
+  dias_sin_visita?: number | null;
+}
+
+export interface ReportePanel {
+  resumen: {
+    total: number;
+    pendientes: number;
+    confirmadas: number;
+    completadas: number;
+    canceladas: number;
+    no_asistio: number;
+    tasa_no_asistio: number;
+    ingreso_estimado: number;
+    ingreso_real: number;
+    ticket_promedio: number;
+  };
+  por_profesional: Array<{
+    profesional_id: string;
+    nombre: string;
+    total_citas: number;
+    completadas: number;
+    no_asistio: number;
+    ingreso_real: number;
+  }>;
+  por_servicio: Array<{
+    servicio_nombre: string;
+    total_citas: number;
+    completadas: number;
+    ingreso_real: number;
+  }>;
+  por_dia: Array<{
+    fecha: string;
+    total_citas: number;
+    completadas: number;
+    ingreso_real: number;
+  }>;
 }
 
 export interface PagoSuscripcion {
@@ -243,12 +283,16 @@ export interface CitaToken {
   estado: string;
   inicio: string;
   fin: string;
+  servicio_id?: string;
   servicio: string;
   duracion_min: number;
   precio: number;
   cliente_nombre: string;
+  profesional_id?: string;
   profesional: string;
+  reprogramaciones_count?: number;
   puede_cancelar: boolean;
+  puede_reprogramar?: boolean;
   negocio: {
     slug: string;
     nombre: string;
@@ -260,6 +304,7 @@ export interface CitaToken {
     moneda: string;
     zona_horaria: string;
     cancelacion_limite_horas: number;
+    ventana_reserva_dias?: number;
   };
 }
 

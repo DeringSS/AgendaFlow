@@ -440,10 +440,19 @@ export class ReservarPage implements OnInit {
       this.portal.set(data);
 
       const servicioParam = this.route.snapshot.queryParamMap.get('servicio');
+      const profesionalParam = this.route.snapshot.queryParamMap.get('profesional');
       if (data.disponible && servicioParam) {
         const match = data.servicios.find((s) => s.id === servicioParam);
         if (match) {
           await this.selectServicio(match);
+          if (profesionalParam) {
+            const profMatch = data.profesionales.find(
+              (p) => p.id === profesionalParam && p.servicio_ids.includes(match.id),
+            );
+            if (profMatch) {
+              await this.selectProfesional(profMatch);
+            }
+          }
         }
       }
     } catch {

@@ -193,6 +193,7 @@ export class PanelLayoutComponent {
     { to: '/panel/profesionales', label: 'Profesionales', icon: 'user', exact: false },
     { to: '/panel/horarios', label: 'Horarios', icon: 'clock', exact: false },
     { to: '/panel/clientes', label: 'Clientes', icon: 'users', exact: false },
+    { to: '/panel/reportes', label: 'Reportes', icon: 'chart', exact: false },
     { to: '/panel/negocio', label: 'Mi negocio', icon: 'settings', exact: false },
     { to: '/panel/suscripcion', label: 'Suscripción', icon: 'card', exact: false },
   ];
